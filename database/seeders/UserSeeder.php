@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Role;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -16,12 +17,19 @@ class UserSeeder extends Seeder {
      */
     public function run() {
         User::factory([
-            'name' => "Robert Duchmol",
-            'email' => "robert.duchmol@domain.fr",
+            'name' => "Commissaire",
+            'email' => "admin@domain.fr",
             'email_verified_at' => now(),
             'password' => Hash::make('GrosSecret'),
-            'admin' => true,
             'remember_token' => Str::random(10),
+            'role' => Role::ADMIN->value,
+        ])->create();User::factory([
+            'name' => "Commissaire",
+            'email' => "commissaire@domain.fr",
+            'email_verified_at' => now(),
+            'password' => Hash::make('GrosSecret'),
+            'remember_token' => Str::random(10),
+            'role' => Role::COMMISSAIRE->value,
         ])->create();
         User::factory(3)->create();
     }

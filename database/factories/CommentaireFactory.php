@@ -18,7 +18,7 @@ class CommentaireFactory extends Factory {
         $created_at = $this->faker->dateTimeBetween('-10 months', '-15 days');
         return [
             'titre' => $this->faker->words(4, true),
-            'contenu' => Utils::html(),
+            'contenu' => $this->faker->paragraph(),
             'created_at' => $created_at,
             'updated_at' => $this->faker->dateTimeBetween($created_at,'now')
         ];

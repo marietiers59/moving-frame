@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('oeuvre_tag', function (Blueprint $table) {
-            $table->unsignedBigInteger('tag_id');
-            $table->unsignedBigInteger('oeuvre_id');
-            $table->foreign('tag_id')->references('id')->on('tags')->onDelete('cascade');
-            $table->foreign('oeuvre_id')->references('id')->on('oeuvres')->onDelete('cascade');
+        Schema::create('parcours', function (Blueprint $table) {
+            $table->unsignedBigInteger('salle_courante_id');
+            $table->unsignedBigInteger('salle_suivante_id');
+            $table->foreign('salle_courante_id')->references('id')->on('salles')->onDelete('cascade');
+            $table->foreign('salle_suivante_id')->references('id')->on('salles')->onDelete('cascade');
         });
     }
 
