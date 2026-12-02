@@ -33,7 +33,7 @@
         <p>Dans notre cas <code>APP_URL=http://marathon.ipa.iutlens.local/~but24_groupeT</code> et
             <code>ASSET_URL=http://marathon.ipa.iutlens.local/~but24_groupeT</code>.</p>
         <pre><code>&lt;img class="img-land" src="{{Storage::url('images/surfer.jpg')}}" alt="Surfer"&gt;</code></pre>
-        <img class="img-land" src="{{Storage::url('images/surfer.jpg')}}" alt="Surfer">
+        <img class="img-land" src="{{Storage::url('surfer.jpg')}}" alt="Surfer">
 
         <h2>Les polices de caractères</h2>
         <h3>Police locale</h3>

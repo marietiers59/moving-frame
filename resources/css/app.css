@@ -1,9 +1,46 @@
-@import 'tailwindcss';
+.container {
+    display: flex;
+    flex-direction: column;
+    width: 1024px;
+    margin: 0 auto;
+    min-height: 50rem;
+}
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+.welcome {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 4rem;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    font-size: 5rem;
+    height: 30vh;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+.illustration {
+    display: flex;
+    justify-content: center;
+}
+
+.illustration .photo {
+    display: block;
+    width: 100px;
+}
+
+.illustration .oeuvre {
+    display: block;
+    height: 40vh;
+}
+
+.shadow {
+    font-family: shadow;
+}
+
+.logo {
+    width: 32px;
+}
+.img-land {
+    width: 256px;
 }
