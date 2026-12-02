@@ -4,7 +4,7 @@ namespace App;
 
 enum Role: string
 {
-    case USER = 'ROLE_USER';
-    case ADMIN = 'ROLE_ADMIN';
-    case COMMISSAIRE = 'ROLE_COMMISSAIRE';
+    case USER = 'USER';
+    case ADMIN = 'ADMIN';
+    case COMMISSAIRE = 'COMMISSAIRE';
 }
