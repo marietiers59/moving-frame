@@ -2,6 +2,7 @@
 
 @section("contenu")
     @vite(['resources/css/test-vite.css'])
+    @fonts()
 
     <div class="container">
         <h1>Test de Vite</h1>
@@ -30,14 +31,44 @@
         <p><strong>Attention : </strong> il faut avoir mis à jour la variable d'environnement <code>APP_URL</code> et
             <code>ASSET_URL</code> sur la
             machine de déploiement.</p>
-        <p>Dans notre cas <code>APP_URL=http://marathon.ipa.iutlens.local/~but24_groupeT</code> et
-            <code>ASSET_URL=http://marathon.ipa.iutlens.local/~but24_groupeT</code>.</p>
+        <p>Dans notre cas <code>APP_URL=http://marathon.ipa.iutlens.local/~but26_groupeT</code> et
+            <code>ASSET_URL=http://marathon.ipa.iutlens.local/~but26_groupeT</code>.</p>
         <pre><code>&lt;img class="img-land" src="{{Storage::url('images/surfer.jpg')}}" alt="Surfer"&gt;</code></pre>
         <img class="img-land" src="{{Storage::url('surfer.jpg')}}" alt="Surfer">
 
         <h2>Les polices de caractères</h2>
         <h3>Police locale</h3>
+        <p>Le fichier de police est stocké dans <code>resources/fonts/Shadows_Into_Light_Two/</code> et est déclaré
+            directement dans <code>resources/css/test-vite.css</code> :</p>
+        <pre><code class="language-css">@font-face {
+    font-family: 'Shadow';
+    font-style: normal;
+    src: url("../fonts/Shadows_Into_Light_Two/ShadowsIntoLightTwo-Regular.ttf") format('truetype');
+}</code></pre>
+        <p>Vite réécrit automatiquement l'URL de la police lors de la compilation, à condition que le fichier soit bien
+            atteint par le <code>import.meta.glob</code> présent dans <code>resources/js/app.js</code>.</p>
         <p class="shadow">Utilisation d'une police de caractères différente</p>
+
+        <h3>Police distante (Bunny Fonts) gérée par Vite</h3>
+        <p>Il est aussi possible de laisser Vite télécharger, optimiser et servir une police Google/Bunny Fonts.
+            Il suffit de la déclarer dans <code>vite.config.js</code> :</p>
+        <pre><code class="language-javascript">import { bunny } from 'laravel-vite-plugin/fonts';
+
+laravel({
+    // ...
+    fonts: [
+        bunny('Redacted Script', {
+            weights: [400],
+        }),
+    ],
+});</code></pre>
+        <p>puis d'injecter les balises de préchargement et le <code>&lt;style&gt;</code> généré par Vite grâce à la
+            directive <code>@@fonts()</code> dans la vue, et d'utiliser le nom de la police dans son CSS :</p>
+        <pre><code class="language-css">.redact {
+    font-size: 48px;
+    font-family: 'Redacted Script', serif;
+}</code></pre>
+        <p class="redact">Utilisation d'une police distante gérée par Vite</p>
 
 
         <h2>Utilisation de javascript</h2>

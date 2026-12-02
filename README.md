@@ -119,6 +119,16 @@ cp .env.example .env
 # DB_USERNAME=but25_groupeXX
 # DB_PASSWORD=password_but25_groupeXX
 #
+# L'application n'est pas servie à la racine du domaine mais dans un sous-répertoire
+# (http://marathon.ipa.iutlens.local/~but25_groupeXX). APP_URL et ASSET_URL doivent donc
+# TOUTES LES DEUX contenir ce chemin complet, y compris le sous-répertoire :
+#
+# APP_URL=http://marathon.ipa.iutlens.local/~but25_groupeXX
+# ASSET_URL=http://marathon.ipa.iutlens.local/~but25_groupeXX
+#
+# Et le disque utilisé pour les fichiers "uploadés" doit être "public" (pas "local") :
+#
+# FILESYSTEM_DISK=public
 #
 #########################################################
 
@@ -146,8 +156,21 @@ php artisan storage:link
 
 php artisan db:seed
 
+# Installation des outils pour la construction du front et compilation des assets.
+# IMPORTANT : ASSET_URL doit déjà être correctement positionnée dans le .env ci-dessus
+# AVANT cette étape, car elle est figée en dur dans les CSS compilés (polices notamment) :
+# relancer `npm run build` si vous modifiez APP_URL/ASSET_URL après coup.
+
+npm install
+npm run build
+
 ```
 
 À partir de là, votre site doit être visible avec l'url : `http://marathon/~but25_groupeXX` avec `XX` votre numéro
 de groupe.
+
+> **Attention** : si vous utilisez `php artisan config:cache` sur la machine marathon, les valeurs de `.env`
+> (notamment `APP_URL`, `ASSET_URL`, `FILESYSTEM_DISK`) sont figées dans `bootstrap/cache/config.php`. Toute
+> modification ultérieure du `.env` doit être suivie d'un nouveau `php artisan config:cache` (ou
+> `php artisan config:clear`), sinon les anciennes valeurs restent utilisées silencieusement.
 
