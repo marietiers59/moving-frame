@@ -17,7 +17,7 @@ class UserSeeder extends Seeder {
      */
     public function run() {
         User::factory([
-            'name' => "Commissaire",
+            'name' => "Administrateur",
             'email' => "admin@domain.fr",
             'email_verified_at' => now(),
             'password' => Hash::make('GrosSecret'),

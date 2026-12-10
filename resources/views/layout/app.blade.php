@@ -15,7 +15,7 @@
     <a href="#">Contact</a>
 
     @auth
-        {{Auth::user()->name}}
+        ---{{Auth::user()->name}}---
         <a href="{{route("logout")}}"
            onclick="document.getElementById('logout').submit(); return false;">Logout</a>
         <form id="logout" action="{{route("logout")}}" method="post">
