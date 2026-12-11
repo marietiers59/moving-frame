@@ -1,4 +1,4 @@
-import.meta.glob([
+export const assets = import.meta.glob([
     '../images/**',
     '../fonts/**',
 ]);

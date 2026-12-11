@@ -95,6 +95,9 @@ Pour modifier ces 2 variables, il faut
 
    ![](./resources/docs/images/cle_ssh_private_key.png)
 
+**Sélectionnez l'option "Visible" dans la catégorie "Visibility, protection et masquage" pour que la variable soit
+accessible dans les _pipelines_ de votre projet.**
+
 ### Commandes sur la machine marathon
 
 Lors du premier déploiement, vous devez initialiser l'environnement de votre site sur le serveur marathon.
