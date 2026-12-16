@@ -22,6 +22,13 @@
     <nav class="site-header__nav" aria-label="Menu principal">
         {{-- Recherche des œuvres (#27) --}}
         <a class="site-header__lien" href="{{ route('oeuvres.index') }}">Rechercher une œuvre</a>
+        {{-- Liens de gestion (#51) : affichés seulement si la policy l'autorise --}}
+        @can('viewAny', App\Models\Salle::class)
+            <a class="site-header__lien" href="{{ route('salles.index') }}">Gérer les salles</a>
+        @endcan
+        @can('viewAny', App\Models\Tag::class)
+            <a class="site-header__lien" href="{{ route('tags.index') }}">Gérer les tags</a>
+        @endcan
     </nav>
 
     @auth

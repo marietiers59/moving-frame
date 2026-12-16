@@ -3,8 +3,6 @@
     Utilisation (dans un <form enctype="multipart/form-data">) :
         @include('partials.apercu-plan', ['urlActuelle' => null])                          // création
         @include('partials.apercu-plan', ['urlActuelle' => Storage::url($salle->plan_url)]) // modification
-    <template x-if> ajoute ou retire les éléments du DOM : aucun style écrit ici.
-    Les classes apercu-plan__* sont à habiller par les MMI.
 --}}
 <div class="apercu-plan" x-data="apercuPlan(@js($urlActuelle ?? null))">
     <p>

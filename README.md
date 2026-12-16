@@ -188,3 +188,10 @@ de groupe.
 | R (Read) | `GET /…` | lire un ou plusieurs modèles | SELECT |
 | U (Update) | `PUT /…/{tag}` | modifier le modèle | UPDATE |
 | D (Delete) | `DELETE /…/{tag}` | supprimer le modèle | DELETE |
+
+## Aide de l'IA
+
+Ce projet a été réalisé avec l'aide de Claude (Claude Code, IA d'Anthropic) pour une partie du
+travail de l'équipe Info : diagramme UML interactif, code Laravel (contrôleurs, policies, routes,
+vues HTML sans style, composants Alpine.js), tests automatisés, audit d'accessibilité et
+résolution de conflits de fusion.

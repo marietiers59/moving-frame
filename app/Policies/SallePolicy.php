@@ -50,7 +50,9 @@ class SallePolicy
         return $user->role === Role::ADMIN || ($user->role === Role::COMMISSAIRE && $salle->user_id === $user->id);
     }
 
-    public function entree(User $user, Salle $salle): bool{
+    // Choisir la salle d'entrée (#12) : réservé à l'admin et aux commissaires (#48)
+    public function entree(User $user, Salle $salle): bool
+    {
         return $user->role === Role::ADMIN || $user->role === Role::COMMISSAIRE;
     }
 

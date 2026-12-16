@@ -7,10 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-// Ticket #45 : audit d'accessibilité (RGAA 4.1 / WCAG 2.1 AA).
-// Ces tests vérifient automatiquement les critères que l'on peut lire dans le HTML.
-// Ils ne remplacent pas un contrôle à la main (contrastes, zoom, navigation au clavier) :
-// voir docs/accessibilite/audit-rgaa.md.
+// Critères RGAA vérifiables dans le HTML (#45). Voir docs/accessibilite/audit-rgaa.md.
 
 /**
  * Transforme la réponse HTML en arbre DOM pour pouvoir l'interroger avec XPath.
