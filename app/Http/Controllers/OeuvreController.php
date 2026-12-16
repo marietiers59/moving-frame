@@ -6,6 +6,7 @@ use App\Models\Oeuvre;
 use App\Models\Salle;
 use App\Models\Tag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class OeuvreController extends Controller
 {
@@ -61,8 +62,24 @@ class OeuvreController extends Controller
 
     public function show(Oeuvre $oeuvre)
     {
+        // Lecteur audio (#40) : la liste de lecture regroupe les œuvres sonores de la salle.
+        $pistes = [];
+        $debut = 0;
+        if ($oeuvre->estAudio()) {
+            $sonores = Oeuvre::where('salle_id', $oeuvre->salle_id)->orderBy('id')->get()
+                ->filter(fn (Oeuvre $o) => $o->estAudio())->values();
+            $debut = (int) $sonores->search(fn (Oeuvre $o) => $o->is($oeuvre));
+            $pistes = $sonores->map(fn (Oeuvre $o) => [
+                'src' => Storage::url($o->media_url),
+                'titre' => $o->nom,
+                'auteur' => $o->auteur,
+            ])->all();
+        }
+
         return view('oeuvres.show', [
             'oeuvre' => $oeuvre,
+            'pistes' => $pistes,
+            'debut' => $debut,
             'likes' => $oeuvre->likes()->wherePivot('avis', true)->count(),
             'dislikes' => $oeuvre->likes()->wherePivot('avis', false)->count(),
         ]);

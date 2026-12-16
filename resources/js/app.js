@@ -1,3 +1,6 @@
+import Alpine from 'alpinejs';
+import lecteurAudio from './lecteur-audio';
+
 export const assets = import.meta.glob([
     '../images/**',
     '../fonts/**',
@@ -23,3 +26,7 @@ document.addEventListener('submit', async (e) => {
         location.reload();
     }
 });
+// Alpine.js (imposé par le sujet) : composants réutilisables dans les vues Blade.
+Alpine.data('lecteurAudio', lecteurAudio);
+window.Alpine = Alpine;
+Alpine.start();
