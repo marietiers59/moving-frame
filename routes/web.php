@@ -24,6 +24,7 @@ Route::get('/home', function () {
 
 
 Route::middleware(['auth'])->group(function () {
+    Route::get('/salles', [SalleController::class, 'index'])->name('salles.index');
     Route::get('/salles/create', [SalleController::class, 'create'])->name('salles.create');
     Route::post('/salles', [SalleController::class, 'store'])->name('salles.store');
     Route::get('/salles/{salle}/edit', [SalleController::class, 'edit'])->name('salles.edit');

@@ -46,10 +46,11 @@ class SalleController extends Controller
             'theme'       => $data['theme'],
             'description' => $data['description'],
             'plan_url'    => $request->file('plan')->store('plans', 'public'),
+            'editable'    => true,
         ]);
 
 
-        return redirect()->route('salles.show', $salle)
+        return redirect()->route('salles.index')
             ->with('success', 'Votre salle a été créée avec succès.');
 
     }
@@ -65,7 +66,7 @@ class SalleController extends Controller
             'description' => 'required|string',
         ]));
 
-        return redirect()->route('salles.show', $salle)
+        return redirect()->route('salles.index')
             ->with('success', 'Salle mise à jour avec succès.');
     }
 
@@ -85,7 +86,7 @@ class SalleController extends Controller
         $salle->oeuvres()->update(['salle_id' => null, 'coord_x' => null, 'coord_y' => null]);
         $salle->delete();
 
-        return redirect()->route('salles.show')
+        return redirect()->route('salles.index')
             ->with('success', 'Salle supprimée avec succès.');
     }
 
@@ -93,7 +94,14 @@ class SalleController extends Controller
     {
         Gate::authorize('update', $salle);
 
-        return view('salles.edit', ['salle' => $salle]);
+        return view('salles.edit', compact('salle'));
+    }
+
+    public function index(): View
+    {
+        Gate::authorize('viewAny', Salle::class);
+
+        return view('salles.index', ['salles' => Salle::orderBy('nom')->get()]);
     }
 
 }

@@ -14,7 +14,7 @@ class SallePolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->role === Role::ADMIN || $user->role === Role::COMMISSAIRE;
     }
 
     /**
@@ -38,7 +38,7 @@ class SallePolicy
      */
     public function update(User $user, Salle $salle): bool
     {
-        return $user->role === Role::ADMIN || ($user->role === Role::COMMISSAIRE && $salle->editable && $salle->user === $user->id);
+        return $user->role === Role::ADMIN || ($user->role === Role::COMMISSAIRE && $salle->editable && $salle->user_id === $user->id);
 
     }
 
@@ -47,7 +47,7 @@ class SallePolicy
      */
     public function delete(User $user, Salle $salle): bool
     {
-        return $user->role === Role::ADMIN || ($user->role === Role::COMMISSAIRE && $salle->user === $user->id);
+        return $user->role === Role::ADMIN || ($user->role === Role::COMMISSAIRE && $salle->user_id === $user->id);
     }
 
     /**
