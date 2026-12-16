@@ -1,4 +1,4 @@
-@extends("layout.app")
+@extends("layout.app", ['title' => $oeuvre->nom])
 
 @section("contenu")
     <h1>{{ $oeuvre->nom }}</h1>
@@ -14,13 +14,18 @@
     <p>{{ $oeuvre->description }}</p>
 
     <h2>Tags</h2>
-    @forelse ($oeuvre->tags as $tag)
-        <span>{{ $tag->intitule }}</span>
-    @empty
+    @if ($oeuvre->tags->isNotEmpty())
+        {{-- Une liste annonce le nombre de tags aux lecteurs d'écran (RGAA 9.3) --}}
+        <ul class="oeuvre__tags">
+            @foreach ($oeuvre->tags as $tag)
+                <li>{{ $tag->intitule }}</li>
+            @endforeach
+        </ul>
+    @else
         <p>Aucun tag.</p>
-    @endforelse
+    @endif
 
-    <div id="avis">
+    <section id="avis" aria-label="Avis des visiteurs">
         @if ($likes > 1)
             <p>{{ $likes }} likes</p>
         @else
@@ -36,11 +41,11 @@
         @auth
             <form method="POST" action="{{ route('oeuvres.avis', $oeuvre) }}">
                 @csrf
-                <button name="avis" value="1">J'aime</button>
-                <button name="avis" value="0">J'aime pas</button>
+                <button type="submit" name="avis" value="1">J'aime</button>
+                <button type="submit" name="avis" value="0">Je n'aime pas</button>
             </form>
         @endauth
-    </div>
+    </section>
 
     <h2>Commentaires</h2>
 
@@ -50,12 +55,13 @@
         <p>{{ $commentaire->contenu }}</p>
 
         @can('update', $commentaire)
-            <a href="{{ route('commentaires.edit', $commentaire) }}">Modifier</a>
+            <a href="{{ route('commentaires.edit', $commentaire) }}"
+               aria-label="Modifier le commentaire « {{ $commentaire->titre }} »">Modifier</a>
 
             <form method="POST" action="{{ route('commentaires.destroy', $commentaire) }}">
                 @csrf
                 @method('DELETE')
-                <button>Supprimer</button>
+                <button type="submit" aria-label="Supprimer le commentaire « {{ $commentaire->titre }} »">Supprimer</button>
             </form>
         @endcan
     @endforeach
@@ -65,10 +71,12 @@
 
         <form method="POST" action="{{ route('commentaires.store', $oeuvre) }}">
             @csrf
-            <input name="titre" placeholder="Titre">
-            <textarea name="contenu" placeholder="Votre commentaire"></textarea>
-            <input type="number" name="note" min="0" max="5" placeholder="Note">
-            <button>Publier</button>
+            {{-- Un placeholder disparaît à la saisie et ne suffit pas comme étiquette (RGAA 11.1) :
+                 aria-label donne un nom au champ sans changer l'affichage. --}}
+            <input name="titre" placeholder="Titre" aria-label="Titre du commentaire" required>
+            <textarea name="contenu" placeholder="Votre commentaire" aria-label="Votre commentaire" required></textarea>
+            <input type="number" name="note" min="0" max="5" placeholder="Note" aria-label="Note sur 5" required>
+            <button type="submit">Publier</button>
         </form>
     @endauth
 

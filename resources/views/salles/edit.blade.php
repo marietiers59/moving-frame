@@ -1,10 +1,10 @@
-@extends("layout.app")
+@extends("layout.app", ['title' => 'Modifier la salle ' . $salle->nom])
 
 @section("contenu")
     <h1>Modifier la salle {{ $salle->nom }}</h1>
 
     @if ($errors->any())
-        <ul>
+        <ul role="alert">
             @foreach ($errors->all() as $erreur)
                 <li>{{ $erreur }}</li>
             @endforeach

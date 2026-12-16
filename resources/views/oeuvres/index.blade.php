@@ -1,4 +1,4 @@
-@extends("layout.app")
+@extends("layout.app", ['title' => 'Rechercher une œuvre'])
 
 @section("contenu")
     <section class="recherche-oeuvres">
