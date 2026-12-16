@@ -1,7 +1,13 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/');
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-    $response->assertStatus(200);
+uses(RefreshDatabase::class);
+
+// #47 : l'accueil lit la table salles (menu des salles) et charge les fichiers Vite.
+// En test, on crée donc les tables (RefreshDatabase) et on se passe du build Vite.
+test("la page d'accueil s'affiche", function () {
+    $this->withoutVite();
+
+    $this->get('/')->assertOk();
 });
