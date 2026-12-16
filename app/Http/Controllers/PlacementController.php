@@ -11,14 +11,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
- * Ticket #29 : positionnement interactif des œuvres sur le plan d'une salle (glisser-déposer).
- *
- * Analogie : le plan est un tableau de liège et les œuvres sont des punaises.
- * La page affiche le tableau ; chaque fois qu'on lâche une punaise, le navigateur
- * envoie juste ses nouvelles coordonnées (coord_x, coord_y) au serveur, sans recharger la page.
- *
- * Droits : ceux de la modification de la salle (SallePolicy::update),
- * donc l'admin, ou le commissaire responsable d'une salle non verrouillée.
+ * Placement des œuvres sur le plan d'une salle par glisser-déposer (#29).
+ * Droits : ceux de SallePolicy::update.
  */
 class PlacementController extends Controller
 {

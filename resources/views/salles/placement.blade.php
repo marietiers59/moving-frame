@@ -2,9 +2,8 @@
 
 @section("contenu")
     {{--
-        Ticket #29 : placement des œuvres sur le plan par glisser-déposer (Alpine, resources/js/placement-oeuvres.js).
-        Aucun style ici. Pour les MMI : chaque .placement__oeuvre porte data-x et data-y
-        (pixels de l'image du plan, à sa taille réelle), à utiliser pour dessiner les repères.
+        Placement des œuvres par glisser-déposer (#29), composant resources/js/placement-oeuvres.js.
+        Chaque .placement__oeuvre porte data-x et data-y (pixels de l'image du plan).
     --}}
     <section class="placement" x-data="placementOeuvres(@js($oeuvres), @js(csrf_token()))">
         <h1>Placer les œuvres de la salle {{ $salle->nom }}</h1>

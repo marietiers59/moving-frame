@@ -5,11 +5,8 @@
             'pistes' => [['src' => $url, 'titre' => 'Nom', 'auteur' => 'Auteur'], ...],
             'debut'  => 0, // indice de la première piste jouée
         ])
-    Les boutons natifs du navigateur sont remplacés par les nôtres (Alpine, resources/js/lecteur-audio.js).
-    Reculer / avancer : un clic saute de 10 s, un appui long fait défiler rapidement.
-    Aucun style ici : les classes lecteur-audio__* sont à habiller par les MMI.
-    Accessibilité (#45) : chaque aria-label commence par le texte visible du bouton (WCAG 2.5.3),
-    pour qu'une commande vocale « cliquer sur Stop » trouve le bouton.
+    Composant Alpine : resources/js/lecteur-audio.js.
+    Chaque aria-label commence par le texte visible du bouton (WCAG 2.5.3).
 --}}
 <section class="lecteur-audio" x-data="lecteurAudio(@js($pistes), {{ (int) ($debut ?? 0) }})" aria-label="Lecteur audio">
     <p class="lecteur-audio__titre">
