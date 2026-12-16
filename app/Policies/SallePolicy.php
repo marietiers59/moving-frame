@@ -70,4 +70,9 @@ class SallePolicy
     {
         return false;
     }
+
+    public function verrouiller(User $user, Salle $salle): bool
+    {
+        return $user->role === Role::ADMIN;
+    }
 }

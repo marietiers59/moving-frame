@@ -38,6 +38,20 @@
                             <button type="submit">Définir comme entrée</button>
                         </form>
 
+                        @can('verrouiller', $salle)
+                            <form method="POST" action="{{ route('salles.verrouiller', $salle) }}" style="display:inline">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit">
+                                    {{ $salle->editable ? 'Verrouiller' : 'Déverrouiller' }}
+                                </button>
+                            </form>
+                        @endcan
+
+                        @unless ($salle->editable)
+                            <span>🔒 Verrouillée</span>
+                        @endunless
+
                         @can('update', $salle)
                             <a href="{{ route('parcours.edit', $salle) }}">Définir le parcours</a>
                         @endcan
