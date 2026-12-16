@@ -21,11 +21,8 @@ class OeuvresSeeder extends Seeder {
 
         foreach ($salle_ids as $id) {
             $nbOeuvres = $faker->numberBetween(2, 5);
-            $oeuvres = Oeuvre::factory($nbOeuvres)->make();
-            foreach ($oeuvres as $oeuvre) {
-                $oeuvre->salle_id = $id;
-                $oeuvre->save();
-            }
+            // salle_id passé à la factory : sinon OeuvreFactory crée une nouvelle salle par œuvre
+            Oeuvre::factory($nbOeuvres)->create(['salle_id' => $id]);
         }
     }
 }
