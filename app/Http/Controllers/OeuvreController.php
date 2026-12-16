@@ -173,4 +173,49 @@ class OeuvreController extends Controller
         return redirect()->route('salles.index')
             ->with('success', 'Œuvre créée avec succès.');
     }
+
+    public function edit(Oeuvre $oeuvre)
+    {
+        Gate::authorize('update', $oeuvre);
+
+        return view('oeuvres.edit', compact('oeuvre'));
+    }
+
+    public function update(Request $request, Oeuvre $oeuvre): RedirectResponse
+    {
+        Gate::authorize('update', $oeuvre);
+
+        $data = $request->validate([
+            'nom'         => 'required|string|max:100',
+            'auteur'      => 'required|string|max:100',
+            'description' => 'required|string',
+            'media'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        $updates = [
+            'nom'         => $data['nom'],
+            'auteur'      => $data['auteur'],
+            'description' => $data['description'],
+        ];
+
+        if ($request->hasFile('media')) {
+            if ($oeuvre->media_url) {
+                Storage::disk('public')->delete($oeuvre->media_url);
+            }
+            $updates['media_url'] = $request->file('media')->store('oeuvres', 'public');
+        }
+
+        if ($request->hasFile('thumbnail')) {
+            if ($oeuvre->thumbnail_url) {
+                Storage::disk('public')->delete($oeuvre->thumbnail_url);
+            }
+            $updates['thumbnail_url'] = $request->file('thumbnail')->store('oeuvres/miniatures', 'public');
+        }
+
+        $oeuvre->update($updates);
+
+        return redirect()->route('oeuvres.show', $oeuvre)
+            ->with('success', 'Œuvre modifiée avec succès.');
+    }
 }

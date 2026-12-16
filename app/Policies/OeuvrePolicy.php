@@ -39,7 +39,19 @@ class OeuvrePolicy
      */
     public function update(User $user, Oeuvre $oeuvre): bool
     {
-        return false;
+        if ($user->role === Role::ADMIN) {
+            return true;
+        }
+
+        $salle = $oeuvre->salle;
+
+        if (! $salle) {
+            return false;
+        }
+
+        return $user->role === Role::COMMISSAIRE
+            && (int) $salle->user_id === (int) $user->id
+            && (bool) $salle->editable;
     }
 
     /**

@@ -13,6 +13,12 @@
     <p>Thème : {{ $oeuvre->salle->theme }}</p>
     <p>{{ $oeuvre->description }}</p>
 
+    @can('update', $oeuvre)
+        <a href="{{ route('oeuvres.edit', $oeuvre) }}" class="btn btn-primary">
+            Modifier l'œuvre
+        </a>
+    @endcan
+
     <h2>Tags</h2>
     @if ($oeuvre->tags->isNotEmpty())
         {{-- Une liste annonce le nombre de tags aux lecteurs d'écran (RGAA 9.3) --}}
