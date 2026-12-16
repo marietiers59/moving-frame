@@ -20,6 +20,41 @@
         </a>
     @endcan
 
+    @if (is_null($oeuvre->salle_id) && $salles->isNotEmpty())
+        <form action="{{ route('oeuvres.expose', $oeuvre) }}" method="POST">
+            @csrf
+
+            <div>
+                <label for="salle_id">Salle</label>
+                <select id="salle_id" name="salle_id" required>
+                    @foreach ($salles as $salle)
+                        <option value="{{ $salle->id }}">{{ $salle->nom }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label for="coord_x">Coordonnée X</label>
+                <input id="coord_x" name="coord_x" type="number" min="0" value="{{ old('coord_x') }}" required>
+            </div>
+
+            <div>
+                <label for="coord_y">Coordonnée Y</label>
+                <input id="coord_y" name="coord_y" type="number" min="0" value="{{ old('coord_y') }}" required>
+            </div>
+
+            <button type="submit">Exposer dans la salle</button>
+        </form>
+    @endif
+
+    @can('removeFromSalle', $oeuvre)
+        <form action="{{ route('oeuvres.retirer', $oeuvre) }}" method="POST">
+            @csrf
+            @method('PATCH')
+            <button type="submit">Retirer de la salle</button>
+        </form>
+    @endcan
+
     @can('delete', $oeuvre)
         <form action="{{ route('oeuvres.destroy', $oeuvre) }}" method="POST"
               onsubmit="return confirm('Voulez-vous vraiment supprimer cette œuvre ? Cette action est irréversible.');">

@@ -58,6 +58,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/oeuvres/{oeuvre}/edit', [OeuvreController::class, 'edit'])->name('oeuvres.edit');
     Route::put('/oeuvres/{oeuvre}', [OeuvreController::class, 'update'])->name('oeuvres.update');
     Route::delete('/oeuvres/{oeuvre}', [OeuvreController::class, 'destroy'])->name('oeuvres.destroy');
+    Route::post('/oeuvres/{oeuvre}/exposer', [OeuvreController::class, 'expose'])->name('oeuvres.expose');
+    Route::patch('/oeuvres/{oeuvre}/retirer', [OeuvreController::class, 'retirer'])->name('oeuvres.retirer');
 });
 
 
