@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::table('oeuvres', function (Blueprint $table) {
             $table->dropForeign(['salle_id']);
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
         });
 
         Schema::table('oeuvres', function (Blueprint $table) {

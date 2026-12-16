@@ -50,7 +50,7 @@ Route::get('/oeuvres', [OeuvreController::class, 'index'])->name('oeuvres.index'
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/oeuvres/create', [OeuvreController::class, 'create'])->name('oeuvres.create');
-    Route::post('/oeuvres', [OeuvreController::class, 'store'])->name('store.create');
+    Route::post('/oeuvres', [OeuvreController::class, 'store'])->name('oeuvres.store');
 });
 
 

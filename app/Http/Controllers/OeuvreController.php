@@ -6,7 +6,10 @@ use App\Models\Oeuvre;
 use App\Models\Salle;
 use App\Models\Tag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use App\Role;
+use Illuminate\Http\RedirectResponse;
 
 class OeuvreController extends Controller
 {
@@ -108,7 +111,7 @@ class OeuvreController extends Controller
 
     public function create()
     {
-        $this->authorize('create', Oeuvre::class);
+        Gate::authorize('create', Oeuvre::class);
 
         $user = auth()->user();
 
@@ -129,8 +132,8 @@ class OeuvreController extends Controller
             'nom'         => 'required|string|max:100',
             'auteur'      => 'required|string|max:100',
             'description' => 'required|string',
-            'media'       => 'required|image|mimes:jpg,jpeg,png,webp|max:4096',
-            'thumbnail'   => 'required|image|mimes:jpg,jpeg,png,webp|max:1024',
+            'media'       => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'thumbnail'   => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
             'salle_id'    => 'nullable|integer|exists:salles,id',
             'coord_x'     => 'nullable|integer|min:0|required_with:salle_id',
             'coord_y'     => 'nullable|integer|min:0|required_with:salle_id',
@@ -141,7 +144,7 @@ class OeuvreController extends Controller
         if (! empty($data['salle_id'])) {
             $salle = Salle::findOrFail($data['salle_id']);
 
-            if ($user->role !== 'admin' && ($salle->user_id !== $user->id || ! $salle->editable)) {
+            if ($user->role !== Role::ADMIN && ($salle->user_id !== $user->id || ! $salle->editable)) {
                 abort(403, "Vous ne pouvez pas rattacher une œuvre à cette salle.");
             }
         } else {
@@ -159,6 +162,7 @@ class OeuvreController extends Controller
             'thumbnail_url' => $request->file('thumbnail')->store('oeuvres/miniatures', 'public'),
             'coord_x'       => $data['coord_x'],
             'coord_y'       => $data['coord_y'],
+            'valide'        => true,
         ]);
 
         return redirect()->route('salles.index')

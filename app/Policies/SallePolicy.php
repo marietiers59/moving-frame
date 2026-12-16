@@ -51,8 +51,7 @@ class SallePolicy
     }
 
     public function entree(User $user, Salle $salle): bool{
-        return true;
-        //return $user->role === Role::ADMIN || $user->role === Role::COMMISSAIRE;
+        return $user->role === Role::ADMIN || $user->role === Role::COMMISSAIRE;
     }
 
     /**
