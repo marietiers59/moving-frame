@@ -14,7 +14,16 @@ use Illuminate\View\View;
 class SalleController extends Controller
 {
     public function show(Salle $salle){
-        return view('salles.show', ['salle' => $salle]);
+        $oeuvres = $salle->oeuvres()
+            ->where('valide', true)
+            ->orderBy('id')
+            ->get();
+
+        return view('salles.show', [
+            'title'   => $salle->nom,
+            'salle'   => $salle,
+            'oeuvres' => $oeuvres,
+        ]);
     }
 
     public function visite(Salle $salle){

@@ -7,7 +7,8 @@ export default defineConfig({
     plugins: [
         laravel({
             input: ['resources/css/normalize.css', 'resources/css/app.css', 'resources/js/app.js',
-                'resources/css/test-vite.css', 'resources/js/test-vite.js'],
+                'resources/css/test-vite.css', 'resources/js/test-vite.js',
+                'resources/css/visite-salle.css', 'resources/js/visite-salle.js'],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
