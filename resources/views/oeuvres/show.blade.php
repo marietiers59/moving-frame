@@ -14,11 +14,27 @@
         <p>Aucun tag.</p>
     @endforelse
 
-    @if ($oeuvre->likes->count() > 1)
-        <p>{{ $oeuvre->likes->count() }} likes</p>
-    @else
-        <p>{{ $oeuvre->likes->count() }} like</p>
-    @endif
+    <div id="avis">
+        @if ($likes > 1)
+            <p>{{ $likes }} likes</p>
+        @else
+            <p>{{ $likes }} like</p>
+        @endif
+
+        @if ($dislikes > 1)
+            <p>{{ $dislikes }} dislikes</p>
+        @else
+            <p>{{ $dislikes }} dislike</p>
+        @endif
+
+        @auth
+            <form method="POST" action="{{ route('oeuvres.avis', $oeuvre) }}">
+                @csrf
+                <button name="avis" value="1">J'aime</button>
+                <button name="avis" value="0">J'aime pas</button>
+            </form>
+        @endauth
+    </div>
 
     <h2>Commentaires</h2>
     @forelse ($oeuvre->commentaires as $commentaire)
