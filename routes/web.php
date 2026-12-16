@@ -21,13 +21,16 @@ Route::get('/home', function () {
     return view('home');
 })->name("home");
 
-Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.show");
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/salles/create', [SalleController::class, 'create'])->name('salles.create');
     Route::post('/salles', [SalleController::class, 'store'])->name('salles.store');
+    Route::get('/salles/{salle}/edit', [SalleController::class, 'edit'])->name('salles.edit');
     Route::put('/salles/{salle}', [SalleController::class, 'update'])->name('salles.update');
     Route::delete('/salles/{salle}', [SalleController::class, 'destroy'])->name('salles.destroy');
 });
+
+Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.show");
+
 
 
