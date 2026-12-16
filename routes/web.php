@@ -4,6 +4,7 @@ use App\Http\Controllers\OeuvreController;
 use App\Http\Controllers\ParcoursController;
 use App\Http\Controllers\SalleController;
 use App\Http\Controllers\TagController;
+use App\Http\Controllers\CommentaireController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,10 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/salles/{salle}', [SalleController::class, 'update'])->name('salles.update');
     Route::delete('/salles/{salle}', [SalleController::class, 'destroy'])->name('salles.destroy');
     Route::post('/oeuvres/{oeuvre}/avis', [OeuvreController::class, 'avis'])->name('oeuvres.avis');
+    Route::post('/oeuvres/{oeuvre}/commentaires', [CommentaireController::class, 'store'])->name('commentaires.store');
+    Route::get('/commentaires/{commentaire}/edit', [CommentaireController::class, 'edit'])->name('commentaires.edit');
+    Route::put('/commentaires/{commentaire}', [CommentaireController::class, 'update'])->name('commentaires.update');
+    Route::delete('/commentaires/{commentaire}', [CommentaireController::class, 'destroy'])->name('commentaires.destroy');
 });
 
 Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.show");
