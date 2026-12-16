@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SalleController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -19,5 +20,7 @@ Route::get('/test-vite', function () {
 Route::get('/home', function () {
     return view('home');
 })->name("home");
+
+Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.show");
 
 
