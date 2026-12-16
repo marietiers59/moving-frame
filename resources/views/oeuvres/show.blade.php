@@ -25,6 +25,21 @@
         <p>Aucun tag.</p>
     @endif
 
+    {{-- Statistiques de l'œuvre (#30) : note moyenne des commentaires.
+         Les compteurs de likes et dislikes sont dans la section #avis juste en dessous,
+         car le formulaire J'aime la recharge sans recharger la page. --}}
+    <section class="oeuvre__statistiques" aria-labelledby="titre-statistiques">
+        <h2 id="titre-statistiques">Statistiques</h2>
+        @if ($noteMoyenne === null)
+            <p class="oeuvre__note-moyenne">Pas encore de note.</p>
+        @else
+            <p class="oeuvre__note-moyenne">
+                Note moyenne : <data value="{{ $noteMoyenne }}">{{ number_format($noteMoyenne, 1, ',', ' ') }}</data>/5
+                ({{ $nbNotes }} {{ $nbNotes > 1 ? 'notes' : 'note' }})
+            </p>
+        @endif
+    </section>
+
     <section id="avis" aria-label="Avis des visiteurs">
         @if ($likes > 1)
             <p>{{ $likes }} likes</p>

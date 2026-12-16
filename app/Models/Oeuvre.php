@@ -66,6 +66,15 @@ class Oeuvre extends Model {
         return $this->belongsTo(Salle::class);
     }
 
+    /**
+     * Statistiques (#30) : moyenne des notes des commentaires, arrondie à une décimale.
+     * Renvoie null quand personne n'a encore commenté (pas de note à afficher).
+     */
+    public function noteMoyenne(): ?float {
+        $moyenne = $this->commentaires()->avg('note');
+        return $moyenne === null ? null : round((float) $moyenne, 1);
+    }
+
     /** Extensions des médias joués par le lecteur audio personnalisé (#40). */
     public const EXTENSIONS_AUDIO = ['mp3', 'ogg', 'oga', 'wav', 'm4a', 'aac', 'flac'];
 
