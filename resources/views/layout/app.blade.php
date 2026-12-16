@@ -25,7 +25,7 @@
     </nav>
 
     @auth
-        <span class="site-header__user">{{Auth::user()->name}}</span>
+        <a class="site-header__user" href="{{ route('profil.show') }}">{{ Auth::user()->name }}</a>
         <form action="{{route("logout")}}" method="post">
             @csrf
             {{-- Texte en français, comme le reste de la page (RGAA 8.7) --}}

@@ -31,4 +31,16 @@ class User extends Authenticatable
             'role' => Role::class,
         ];
     }
+
+    public function likes(){
+        return $this->belongsToMany(Oeuvre::class, 'likes')->withPivot('avis');
+    }
+
+    public function commentaires(){
+        return $this->hasMany(Commentaire::class);
+    }
+
+    public function salles(){
+        return $this->hasMany(Salle::class);
+    }
 }
