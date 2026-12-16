@@ -180,7 +180,7 @@ de groupe.
   
 # Aide aux développeurs
 
-[Visualiser l'UML interactif] (https://claude.ai/artifact/3pgXkT4i9ESPYcfFQeS5WF)
+[Visualiser l'UML interactif](https://claude.ai/artifact/3pgXkT4i9ESPYcfFQeS5WF)
 
 | Lettre | HTTP (route) | Eloquent | SQL |
 |---|---|---|---|
