@@ -38,6 +38,9 @@ Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.sh
 
 Route::get('/visite', [SalleController::class, 'visite'])->name("salles.visite");
 
+// Recherche et filtrage des œuvres (#27) : à déclarer avant /oeuvres/{oeuvre}
+Route::get('/oeuvres', [OeuvreController::class, 'index'])->name('oeuvres.index');
+
 Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvres.show');
 
 // Gestion des tags (#23) : réservée à l'admin (voir TagPolicy)

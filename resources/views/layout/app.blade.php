@@ -24,6 +24,7 @@
     <nav class="site-nav">
         <a class="site-nav__lien" href="{{ route('accueil') }}">Accueil</a>
         <a class="site-nav__lien" href="{{ route('salles.visite') }}">Visiter</a>
+        <a class="site-nav__lien" href="{{ route('oeuvres.index') }}">Rechercher une œuvre</a>
         <a class="site-nav__lien" href="{{ route('contact') }}">Contact</a>
 
         @auth
