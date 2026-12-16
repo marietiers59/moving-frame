@@ -47,6 +47,17 @@ class Oeuvre extends Model {
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'user_id', 'salle_id', 'nom', 'description', 'auteur',
+        'media_url', 'thumbnail_url', 'date_creation',
+        'coord_x', 'coord_y',
+    ];
+
+    protected $casts = [
+        'date_creation' => 'datetime',
+        'valide'        => 'boolean',
+    ];
+
     public function tags() {
         return $this->belongsToMany(Tag::class, 'oeuvre_tag');
     }

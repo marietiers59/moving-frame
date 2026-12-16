@@ -48,11 +48,18 @@ Route::get('/visite', [SalleController::class, 'visite'])->name("salles.visite")
 // Recherche et filtrage des œuvres (#27) : à déclarer avant /oeuvres/{oeuvre}
 Route::get('/oeuvres', [OeuvreController::class, 'index'])->name('oeuvres.index');
 
+Route::middleware(['auth'])->group(function () {
+    Route::get('/oeuvres/create', [OeuvreController::class, 'create'])->name('oeuvres.create');
+    Route::post('/oeuvres', [OeuvreController::class, 'store'])->name('store.create');
+});
+
+
 Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvres.show');
 Route::middleware('auth')->group(function () {
     Route::get('/salles/{salle}/parcours', [ParcoursController::class, 'edit'])->name('parcours.edit');
     Route::put('/salles/{salle}/parcours', [ParcoursController::class, 'update'])->name('parcours.update');
 });
+
 
 Route::patch('/salles/{salle}/verrouillage', [SalleController::class, 'verrouiller'])
     ->name('salles.verrouiller')

@@ -105,4 +105,63 @@ class OeuvreController extends Controller
         $oeuvre->likes()->detach($request->user()->id);
         return back();
     }
+
+    public function create()
+    {
+        $this->authorize('create', Oeuvre::class);
+
+        $user = auth()->user();
+
+        $salles = $user->role === Role::ADMIN
+            ? Salle::all()
+            : Salle::where('user_id', $user->id)
+                ->where('editable', true)
+                ->get();
+
+        return view('oeuvres.create', compact('salles'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Gate::authorize('create', Oeuvre::class);
+
+        $data = $request->validate([
+            'nom'         => 'required|string|max:100',
+            'auteur'      => 'required|string|max:100',
+            'description' => 'required|string',
+            'media'       => 'required|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'thumbnail'   => 'required|image|mimes:jpg,jpeg,png,webp|max:1024',
+            'salle_id'    => 'nullable|integer|exists:salles,id',
+            'coord_x'     => 'nullable|integer|min:0|required_with:salle_id',
+            'coord_y'     => 'nullable|integer|min:0|required_with:salle_id',
+        ]);
+
+        $user = $request->user();
+
+        if (! empty($data['salle_id'])) {
+            $salle = Salle::findOrFail($data['salle_id']);
+
+            if ($user->role !== 'admin' && ($salle->user_id !== $user->id || ! $salle->editable)) {
+                abort(403, "Vous ne pouvez pas rattacher une œuvre à cette salle.");
+            }
+        } else {
+            $data['coord_x'] = $data['coord_y'] = null;
+        }
+
+        Oeuvre::create([
+            'user_id'       => $user->id,
+            'salle_id'      => $data['salle_id'] ?? null,
+            'nom'           => $data['nom'],
+            'auteur'        => $data['auteur'],
+            'description'   => $data['description'],
+            'date_creation' => now(),
+            'media_url'     => $request->file('media')->store('oeuvres', 'public'),
+            'thumbnail_url' => $request->file('thumbnail')->store('oeuvres/miniatures', 'public'),
+            'coord_x'       => $data['coord_x'],
+            'coord_y'       => $data['coord_y'],
+        ]);
+
+        return redirect()->route('salles.index')
+            ->with('success', 'Œuvre créée avec succès.');
+    }
 }
