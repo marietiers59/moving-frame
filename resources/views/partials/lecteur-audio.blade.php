@@ -8,6 +8,8 @@
     Les boutons natifs du navigateur sont remplacés par les nôtres (Alpine, resources/js/lecteur-audio.js).
     Reculer / avancer : un clic saute de 10 s, un appui long fait défiler rapidement.
     Aucun style ici : les classes lecteur-audio__* sont à habiller par les MMI.
+    Accessibilité (#45) : chaque aria-label commence par le texte visible du bouton (WCAG 2.5.3),
+    pour qu'une commande vocale « cliquer sur Stop » trouve le bouton.
 --}}
 <section class="lecteur-audio" x-data="lecteurAudio(@js($pistes), {{ (int) ($debut ?? 0) }})" aria-label="Lecteur audio">
     <p class="lecteur-audio__titre">
@@ -21,10 +23,10 @@
 
     <div class="lecteur-audio__controles" role="group" aria-label="Commandes de lecture">
         <button type="button" class="lecteur-audio__bouton lecteur-audio__bouton--precedent"
-                x-on:click="precedent()" aria-label="Piste précédente">Précédent</button>
+                x-on:click="precedent()" aria-label="Précédent : piste précédente">Précédent</button>
 
         <button type="button" class="lecteur-audio__bouton lecteur-audio__bouton--rembobiner"
-                x-on:click="rembobiner()" aria-label="Redémarrer depuis le début">Rembobiner</button>
+                x-on:click="rembobiner()" aria-label="Rembobiner : redémarrer depuis le début">Rembobiner</button>
 
         <button type="button" class="lecteur-audio__bouton lecteur-audio__bouton--reculer"
                 x-on:pointerdown="appuyer(-1)" x-on:pointerup="relacher()"
@@ -40,7 +42,7 @@
                 x-text="enLecture ? 'Pause' : 'Lecture'">Lecture</button>
 
         <button type="button" class="lecteur-audio__bouton lecteur-audio__bouton--stop"
-                x-on:click="stop()" aria-label="Arrêter">Stop</button>
+                x-on:click="stop()" aria-label="Stop : arrêter la lecture">Stop</button>
 
         <button type="button" class="lecteur-audio__bouton lecteur-audio__bouton--avancer"
                 x-on:pointerdown="appuyer(1)" x-on:pointerup="relacher()"
@@ -49,7 +51,7 @@
                 aria-label="Avancer de 10 secondes (maintenir pour avancer vite)">Avancer</button>
 
         <button type="button" class="lecteur-audio__bouton lecteur-audio__bouton--suivant"
-                x-on:click="suivant()" aria-label="Piste suivante">Suivant</button>
+                x-on:click="suivant()" aria-label="Suivant : piste suivante">Suivant</button>
 
         <button type="button" class="lecteur-audio__bouton lecteur-audio__bouton--aleatoire"
                 x-on:click="basculerAleatoire()"
@@ -61,7 +63,7 @@
                 x-on:click="basculerRepetition()"
                 x-bind:class="{ 'lecteur-audio__bouton--actif': repetition }"
                 x-bind:aria-pressed="repetition.toString()" aria-pressed="false"
-                aria-label="Répéter la liste sans fin">Répétition</button>
+                aria-label="Répétition : répéter la liste sans fin">Répétition</button>
     </div>
 
     <div class="lecteur-audio__reglages">
@@ -83,7 +85,7 @@
                 x-on:click="basculerMuet()"
                 x-bind:class="{ 'lecteur-audio__bouton--actif': muet }"
                 x-bind:aria-pressed="muet.toString()" aria-pressed="false"
-                aria-label="Couper le son">Muet</button>
+                aria-label="Muet : couper le son">Muet</button>
 
         <label class="lecteur-audio__volume">
             <span class="lecteur-audio__etiquette">Volume</span>

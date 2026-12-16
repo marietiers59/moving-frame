@@ -1,4 +1,4 @@
-@extends("layout.app")
+@extends("layout.app", ['title' => 'Gestion des tags'])
 
 @section("contenu")
     <section class="tags-admin">
@@ -27,12 +27,14 @@
                         <td class="tags-admin__intitule">{{ $tag->intitule }}</td>
                         <td class="tags-admin__nb-oeuvres">{{ $tag->oeuvres_count }}</td>
                         <td class="tags-admin__actions">
-                            <a class="bouton bouton--modifier" href="{{ route('tags.edit', $tag) }}">Modifier</a>
+                            <a class="bouton bouton--modifier" href="{{ route('tags.edit', $tag) }}"
+                               aria-label="Modifier le tag {{ $tag->intitule }}">Modifier</a>
                             <form class="tags-admin__form-suppression" method="POST" action="{{ route('tags.destroy', $tag) }}"
                                   onsubmit="return confirm('Supprimer ce tag ?');">
                                 @csrf
                                 @method('DELETE')
-                                <button class="bouton bouton--supprimer" type="submit">Supprimer</button>
+                                <button class="bouton bouton--supprimer" type="submit"
+                                        aria-label="Supprimer le tag {{ $tag->intitule }}">Supprimer</button>
                             </form>
                         </td>
                     </tr>
