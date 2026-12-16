@@ -22,6 +22,7 @@ class SalleFactory extends Factory {
             'description' => $this->faker->paragraph(),
             'plan_url' => sprintf("images/salles/salle-%d.jpeg",$this->faker->numberBetween(1,3)),
             'user_id' => User::factory(),
+            'editable' => true,
         ];
     }
 }

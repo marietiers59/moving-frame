@@ -49,6 +49,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/salles/{salle}/parcours', [ParcoursController::class, 'update'])->name('parcours.update');
 });
 
+Route::patch('/salles/{salle}/verrouillage', [SalleController::class, 'verrouiller'])
+    ->name('salles.verrouiller')
+    ->middleware('auth');
+
 // Gestion des tags (#23) : réservée à l'admin (voir TagPolicy)
 Route::resource('tags', TagController::class)
     ->except(['show'])

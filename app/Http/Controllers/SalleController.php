@@ -120,4 +120,15 @@ class SalleController extends Controller
             ->with('success', 'La salle « ' . $salle->nom . ' » est maintenant la salle d\'entrée.');
     }
 
+    public function verrouiller(Salle $salle): RedirectResponse
+    {
+        Gate::authorize('verrouiller', $salle);
+
+        $salle->editable = ! $salle->editable;
+        $salle->save();
+
+        return redirect()->route('salles.index')
+            ->with('success', 'La salle « ' . $salle->nom . ' » est maintenant ' . ($salle->editable ? 'déverrouillée.' : 'verrouillée.'));
+    }
+
 }
