@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\OeuvreController;
 use App\Http\Controllers\ParcoursController;
+use App\Http\Controllers\PlacementController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SalleController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\CommentaireController;
@@ -39,6 +41,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/commentaires/{commentaire}/edit', [CommentaireController::class, 'edit'])->name('commentaires.edit');
     Route::put('/commentaires/{commentaire}', [CommentaireController::class, 'update'])->name('commentaires.update');
     Route::delete('/commentaires/{commentaire}', [CommentaireController::class, 'destroy'])->name('commentaires.destroy');
+    Route::get('/profil', [ProfilController::class, 'show'])->name('profil.show');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 });
 
 Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.show");
@@ -58,6 +62,9 @@ Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvre
 Route::middleware('auth')->group(function () {
     Route::get('/salles/{salle}/parcours', [ParcoursController::class, 'edit'])->name('parcours.edit');
     Route::put('/salles/{salle}/parcours', [ParcoursController::class, 'update'])->name('parcours.update');
+    // Placement des œuvres sur le plan par glisser-déposer (#29)
+    Route::get('/salles/{salle}/placement', [PlacementController::class, 'edit'])->name('salles.placement');
+    Route::patch('/oeuvres/{oeuvre}/position', [PlacementController::class, 'update'])->name('oeuvres.position');
 });
 
 

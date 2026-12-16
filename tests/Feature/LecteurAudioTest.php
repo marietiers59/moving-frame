@@ -40,7 +40,8 @@ test('la liste de lecture regroupe les sons de la salle et démarre sur l\'œuvr
     Oeuvre::factory()->for($this->salle)->create(['nom' => 'Image B', 'media_url' => 'images/b.jpg']);
     $second = Oeuvre::factory()->for($this->salle)->create(['nom' => 'Son C', 'media_url' => 'sons/c.ogg']);
 
-    $autreSalle = Salle::factory()->create(['user_id' => $this->salle->user_id]);
+    // Thème différent : sinon « Son ailleurs » apparaîtrait dans les œuvres similaires (#28)
+    $autreSalle = Salle::factory()->create(['user_id' => $this->salle->user_id, 'theme' => 'Autre thème que ' . $this->salle->theme]);
     Oeuvre::factory()->for($autreSalle)->create(['nom' => 'Son ailleurs', 'media_url' => 'sons/z.mp3']);
 
     $reponse = $this->get(route('oeuvres.show', $second))->assertOk();
