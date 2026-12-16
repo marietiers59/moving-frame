@@ -32,6 +32,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/salles/{salle}/edit', [SalleController::class, 'edit'])->name('salles.edit');
     Route::put('/salles/{salle}', [SalleController::class, 'update'])->name('salles.update');
     Route::delete('/salles/{salle}', [SalleController::class, 'destroy'])->name('salles.destroy');
+    Route::post('/oeuvres/{oeuvre}/avis', [OeuvreController::class, 'avis'])->name('oeuvres.avis');
 });
 
 Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.show");
