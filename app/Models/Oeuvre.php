@@ -52,7 +52,7 @@ class Oeuvre extends Model {
     protected $fillable = [
         'user_id', 'salle_id', 'nom', 'description', 'auteur',
         'media_url', 'thumbnail_url', 'date_creation',
-        'coord_x', 'coord_y',
+        'coord_x', 'coord_y', 'valide',
     ];
 
     protected $casts = [

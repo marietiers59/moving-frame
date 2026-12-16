@@ -31,7 +31,6 @@ class OeuvrePolicy
     public function create(User $user): bool
     {
         return $user->role === Role::ADMIN || $user->role === Role::COMMISSAIRE;
-
     }
 
     /**
@@ -39,19 +38,7 @@ class OeuvrePolicy
      */
     public function update(User $user, Oeuvre $oeuvre): bool
     {
-        if ($user->role === Role::ADMIN) {
-            return true;
-        }
-
-        $salle = $oeuvre->salle;
-
-        if (! $salle) {
-            return false;
-        }
-
-        return $user->role === Role::COMMISSAIRE
-            && (int) $salle->user_id === (int) $user->id
-            && (bool) $salle->editable;
+        return $this->peutGerer($user, $oeuvre);
     }
 
     /**
@@ -59,20 +46,28 @@ class OeuvrePolicy
      */
     public function delete(User $user, Oeuvre $oeuvre): bool
     {
-    if ($user->role === Role::ADMIN) {
-        return true;
+        return $this->peutGerer($user, $oeuvre);
     }
 
-    $salle = $oeuvre->salle;
+    // Admin : toutes les œuvres. Commissaire : les œuvres de ses salles modifiables,
+    // ou celles qu'il a créées sans salle.
+    private function peutGerer(User $user, Oeuvre $oeuvre): bool
+    {
+        if ($user->role === Role::ADMIN) {
+            return true;
+        }
 
-    if (! $salle) {
-        return false;
-    }
+        if ($user->role !== Role::COMMISSAIRE) {
+            return false;
+        }
 
-    // Adapte Role::COMMISSAIRE selon le nom exact de ta case dans App\Role
-    return $user->role === Role::COMMISSAIRE
-        && (int) $salle->user_id === (int) $user->id
-        && (bool) $salle->editable;
+        $salle = $oeuvre->salle;
+
+        if (! $salle) {
+            return (int) $oeuvre->user_id === (int) $user->id;
+        }
+
+        return (int) $salle->user_id === (int) $user->id && (bool) $salle->editable;
     }
 
     /**
