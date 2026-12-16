@@ -2,8 +2,9 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>{{isset($title) ? $title : "L'art à l'ère du numérique"}}</title>
+    <title>{{ isset($title) ? $title . ' · MOVING FRAME' : 'MOVING FRAME · L\'animation à l\'ère du numérique' }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{{ Vite::asset('resources/images/favicon.ico') }}">
 
     @vite(["resources/css/normalize.css", 'resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -26,5 +27,11 @@
 <main>
     @yield("contenu")
 </main>
+
+<footer class="site-footer">
+    <p class="site-footer__titre">MOVING FRAME · L'animation à l'ère du numérique</p>
+    <p>Marathon du web 2026 · Équipe Poupoune · IUT de Lens</p>
+    <p><a href="{{ route('contact') }}">Contact</a></p>
+</footer>
 </body>
 </html>
