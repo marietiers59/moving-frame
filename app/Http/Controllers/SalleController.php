@@ -38,6 +38,8 @@ class SalleController extends Controller
             'theme'       => 'required|string|max:50',
             'description' => 'required|string',
             'plan'        => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            // Case « Salle d'entrée » du formulaire (#50)
+            'entree'      => 'boolean',
         ]);
 
         $salle = Salle::create([
@@ -48,6 +50,16 @@ class SalleController extends Controller
             'plan_url'    => $request->file('plan')->store('plans', 'public'),
             'editable'    => true,
         ]);
+
+        // Une seule salle d'entrée : on éteint les autres, comme dans entree() (#50)
+        if ($request->boolean('entree')) {
+            DB::transaction(function () use ($salle) {
+                Salle::where('entree', true)
+                    ->where('id', '!=', $salle->id)
+                    ->update(['entree' => false]);
+                $salle->update(['entree' => true]);
+            });
+        }
 
 
         return redirect()->route('salles.index')
