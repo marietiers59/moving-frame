@@ -1,31 +1,45 @@
-<form action="{{ route('oeuvres.update', $oeuvre) }}" method="POST" enctype="multipart/form-data">
-    @csrf
-    @method('PUT')
+@extends("layout.app", ['title' => "Modifier " . $oeuvre->nom])
 
-    <div>
-        <label for="nom">Nom</label>
-        <input id="nom" name="nom" type="text" value="{{ old('nom', $oeuvre->nom) }}" required>
-    </div>
+@section("contenu")
+    <h1>Modifier l'œuvre « {{ $oeuvre->nom }} »</h1>
 
-    <div>
-        <label for="auteur">Auteur</label>
-        <input id="auteur" name="auteur" type="text" value="{{ old('auteur', $oeuvre->auteur) }}" required>
-    </div>
+    @if ($errors->any())
+        <ul>
+            @foreach ($errors->all() as $erreur)
+                <li>{{ $erreur }}</li>
+            @endforeach
+        </ul>
+    @endif
 
-    <div>
-        <label for="description">Description</label>
-        <textarea id="description" name="description" required>{{ old('description', $oeuvre->description) }}</textarea>
-    </div>
+    <form action="{{ route('oeuvres.update', $oeuvre) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
 
-    <div>
-        <label for="media">Média (laisser vide pour conserver l'actuel)</label>
-        <input id="media" name="media" type="file" accept="image/jpeg,image/png,image/webp">
-    </div>
+        <div>
+            <label for="nom">Nom</label>
+            <input id="nom" name="nom" type="text" value="{{ old('nom', $oeuvre->nom) }}" required>
+        </div>
 
-    <div>
-        <label for="thumbnail">Miniature (laisser vide pour conserver l'actuelle)</label>
-        <input id="thumbnail" name="thumbnail" type="file" accept="image/jpeg,image/png,image/webp">
-    </div>
+        <div>
+            <label for="auteur">Auteur</label>
+            <input id="auteur" name="auteur" type="text" value="{{ old('auteur', $oeuvre->auteur) }}" required>
+        </div>
 
-    <button type="submit">Enregistrer les modifications</button>
-</form>
+        <div>
+            <label for="description">Description</label>
+            <textarea id="description" name="description" required>{{ old('description', $oeuvre->description) }}</textarea>
+        </div>
+
+        <div>
+            <label for="media">Média (laisser vide pour conserver l'actuel)</label>
+            <input id="media" name="media" type="file" accept="image/jpeg,image/png,image/webp">
+        </div>
+
+        <div>
+            <label for="thumbnail">Miniature (laisser vide pour conserver l'actuelle)</label>
+            <input id="thumbnail" name="thumbnail" type="file" accept="image/jpeg,image/png,image/webp">
+        </div>
+
+        <button type="submit">Enregistrer les modifications</button>
+    </form>
+@endsection
