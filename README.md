@@ -1,6 +1,6 @@
 ## Galerie virtuelle
 
-Groupe test but26_groupeTT
+Groupe but26_groupe9
 
 ## Version initiale
 
