@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Oeuvre;
+use App\Models\Salle;
 use App\Models\User;
 use App\Role;
 use Illuminate\Auth\Access\Response;
@@ -97,7 +98,6 @@ class OeuvrePolicy
             return true;
         }
 
-        // Adapte Role::COMMISSAIRE selon ta classe/enum App\Role
         return $user->role === Role::COMMISSAIRE
             && (int) $salle->user_id === (int) $user->id
             && (bool) $salle->editable;

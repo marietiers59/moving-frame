@@ -21,14 +21,22 @@
     @endcan
 
     @if (is_null($oeuvre->salle_id) && $salles->isNotEmpty())
+        @if ($errors->any())
+            <ul>
+                @foreach ($errors->all() as $erreur)
+                    <li>{{ $erreur }}</li>
+                @endforeach
+            </ul>
+        @endif
+
         <form action="{{ route('oeuvres.expose', $oeuvre) }}" method="POST">
             @csrf
 
             <div>
                 <label for="salle_id">Salle</label>
                 <select id="salle_id" name="salle_id" required>
-                    @foreach ($salles as $salle)
-                        <option value="{{ $salle->id }}">{{ $salle->nom }}</option>
+                    @foreach ($salles as $choix)
+                        <option value="{{ $choix->id }}" @selected(old('salle_id') == $choix->id)>{{ $choix->nom }}</option>
                     @endforeach
                 </select>
             </div>
