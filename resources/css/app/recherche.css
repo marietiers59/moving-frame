@@ -1,0 +1,119 @@
+/* ---------- Recherche d'œuvres (DA de l'accueil) ---------- */
+.recherche-oeuvres {
+    flex: 1;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 48px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    box-sizing: border-box;
+}
+
+.recherche-oeuvres__titre {
+    margin: 0;
+    padding: 24px 32px;
+    background: rgba(225, 216, 216, 0.641);
+    border-radius: 18px;
+    font-family: 'Inter Titre', sans-serif;
+    font-size: 40px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.recherche-oeuvres__formulaire {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    padding: 24px 32px;
+    background: rgba(225, 216, 216, 0.641);
+    border-radius: 18px;
+}
+.recherche-oeuvres__champ { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.recherche-oeuvres__champ label { font-family: 'Bella', sans-serif; text-transform: uppercase; font-size: 14px; }
+.recherche-oeuvres__champ input,
+.recherche-oeuvres__champ select {
+    padding: 10px 12px;
+    border: 1.5px solid var(--noir);
+    border-radius: 12px;
+    background: var(--blanc);
+    font: inherit;
+}
+.recherche-oeuvres__actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+}
+
+.recherche-oeuvres__compteur { margin: 0; font-weight: 700; }
+.recherche-oeuvres__vide {
+    margin: 0;
+    padding: 24px 32px;
+    background: rgba(225, 216, 216, 0.641);
+    border-radius: 18px;
+}
+
+.recherche-oeuvres__liste {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.carte-oeuvre {
+    padding: 14px;
+    background: rgba(225, 216, 216, 0.641);
+    border-radius: 18px;
+}
+.carte-oeuvre__lien { display: block; color: var(--noir); text-decoration: none; }
+.carte-oeuvre__vignette { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; background: #000; margin-bottom: 8px; }
+.carte-oeuvre__nom { font-family: 'Inter Titre', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 16px; }
+.carte-oeuvre__auteur { margin: 6px 0 0; font-style: italic; font-size: 14px; }
+.carte-oeuvre__theme { margin: 2px 0 0; font-size: 13px; color: var(--gris-texte); }
+.carte-oeuvre__tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 8px 0 0; list-style: none; }
+.carte-oeuvre__tag { padding: 2px 8px; border: 1.5px solid var(--noir); border-radius: 12px; font-size: 12px; }
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 0;
+}
+.pagination__lien {
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: var(--noir);
+    color: var(--blanc);
+    font-family: 'Bella', sans-serif;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+.pagination__lien--desactive { background: rgba(26, 26, 26, 0.35); }
+.pagination__position { font-weight: 700; }
+
+.bouton--rechercher,
+.bouton--reinitialiser {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-family: 'Bella', sans-serif;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1.5px solid var(--noir);
+}
+.bouton--rechercher { background: var(--noir); color: var(--blanc); }
+.bouton--reinitialiser { background: var(--blanc); color: var(--noir); }
+
+@media (max-width: 760px) {
+    .recherche-oeuvres { padding: 24px 20px 48px; }
+}

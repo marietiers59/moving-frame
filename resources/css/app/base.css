@@ -37,3 +37,18 @@ body > main {
 }
 
 a { color: var(--noir); }
+
+/* Lien d'évitement : invisible, il apparaît seulement quand le clavier lui donne le focus */
+.lien-evitement {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+}
+.lien-evitement:focus {
+    left: 12px;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--noir);
+    color: var(--blanc);
+}

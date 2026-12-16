@@ -55,7 +55,7 @@
                                 @endcan
 
                                 @unless ($salle->editable)
-                                    <span>🔒 Verrouillée</span>
+                                    <span>Verrouillée</span>
                                 @endunless
 
                                 @can('update', $salle)
