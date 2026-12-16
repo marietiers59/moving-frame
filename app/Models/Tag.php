@@ -25,6 +25,8 @@ class Tag extends Model {
 
     public $timestamps = false;
 
+    protected $fillable = ['intitule'];
+
     public function oeuvres() {
         return $this->belongsToMany(Oeuvre::class);
     }

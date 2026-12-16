@@ -104,4 +104,20 @@ class SalleController extends Controller
         return view('salles.index', ['salles' => Salle::orderBy('nom')->get()]);
     }
 
+    public function entree(Salle $salle): RedirectResponse
+    {
+        Gate::authorize('entree', $salle);
+
+        DB::transaction(function () use ($salle) {
+            Salle::where('entree', true)
+                ->where('id', '!=', $salle->id)
+                ->update(['entree' => false]);
+
+            $salle->update(['entree' => true]);
+        });
+
+        return redirect()->route('salles.index')
+            ->with('success', 'La salle « ' . $salle->nom . ' » est maintenant la salle d\'entrée.');
+    }
+
 }

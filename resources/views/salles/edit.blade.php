@@ -17,6 +17,14 @@
         <p><label>Nom <input type="text" name="nom" value="{{ old('nom', $salle->nom) }}"></label></p>
         <p><label>Thème <input type="text" name="theme" value="{{ old('theme', $salle->theme) }}"></label></p>
         <p><label>Description <textarea name="description">{{ old('description', $salle->description) }}</textarea></label></p>
+        <p>
+            <input type="hidden" name="entree" value="0">
+            <label>
+                <input type="checkbox" name="entree" value="1"
+                        {{ old('entree', $salle->entree) ? 'checked' : '' }}>
+                Salle d'entrée
+            </label>
+        </p>
         <button type="submit">Enregistrer</button>
     </form>
 
