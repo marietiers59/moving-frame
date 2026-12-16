@@ -41,7 +41,7 @@ function initVisite(racine) {
     mur.style.transform = `rotateY(${-f * angle}deg) translateZ(${-distance}px)`;
     mur.innerHTML = `
       <img class="fond" src="${donnees.mur}" alt="">
-      <figure class="visite-tableau"><img src="${o.image}" alt=""></figure>`;
+      <figure class="visite-tableau"><a href="${o.lien}"><img src="${o.image}" alt=""></a></figure>`;
     mur.querySelector(".visite-tableau img").alt = o.nom;
 
     anneau.append(mur);

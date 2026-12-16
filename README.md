@@ -175,5 +175,23 @@ de groupe.
 > **Attention** : si vous utilisez `php artisan config:cache` sur la machine marathon, les valeurs de `.env`
 > (notamment `APP_URL`, `ASSET_URL`, `FILESYSTEM_DISK`) sont figées dans `bootstrap/cache/config.php`. Toute
 > modification ultérieure du `.env` doit être suivie d'un nouveau `php artisan config:cache` (ou
-> `php artisan config:clear`), sinon les anciennes valeurs restent utilisées silencieusement.
+> `php artisan config:clear`), sinon les anciennes valeurs restent utilisées silencieusement.  
+  
+  
+# Aide aux développeurs
 
+[Visualiser l'UML interactif](https://claude.ai/artifact/3pgXkT4i9ESPYcfFQeS5WF)
+
+| Lettre | HTTP (route) | Eloquent | SQL |
+|---|---|---|---|
+| C (Create) | `POST /…` | créer un modèle | INSERT |
+| R (Read) | `GET /…` | lire un ou plusieurs modèles | SELECT |
+| U (Update) | `PUT /…/{tag}` | modifier le modèle | UPDATE |
+| D (Delete) | `DELETE /…/{tag}` | supprimer le modèle | DELETE |
+
+## Aide de l'IA
+
+Ce projet a été réalisé avec l'aide de Claude (Claude Code, IA d'Anthropic) pour une partie du
+travail de l'équipe Info : diagramme UML interactif, code Laravel (contrôleurs, policies, routes,
+vues HTML sans style, composants Alpine.js), tests automatisés, audit d'accessibilité et
+résolution de conflits de fusion.

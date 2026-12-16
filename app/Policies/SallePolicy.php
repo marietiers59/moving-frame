@@ -50,6 +50,12 @@ class SallePolicy
         return $user->role === Role::ADMIN || ($user->role === Role::COMMISSAIRE && $salle->user_id === $user->id);
     }
 
+    // Choisir la salle d'entrée (#12) : réservé à l'admin et aux commissaires (#48)
+    public function entree(User $user, Salle $salle): bool
+    {
+        return $user->role === Role::ADMIN || $user->role === Role::COMMISSAIRE;
+    }
+
     /**
      * Determine whether the user can restore the model.
      */
@@ -64,5 +70,10 @@ class SallePolicy
     public function forceDelete(User $user, Salle $salle): bool
     {
         return false;
+    }
+
+    public function verrouiller(User $user, Salle $salle): bool
+    {
+        return $user->role === Role::ADMIN;
     }
 }

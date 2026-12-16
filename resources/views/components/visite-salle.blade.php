@@ -5,6 +5,7 @@
         'oeuvres' => $oeuvres->map(fn ($oeuvre) => [
             'nom'   => $oeuvre->nom,
             'image' => Storage::url($oeuvre->media_url),
+            'lien'  => route('oeuvres.show', $oeuvre),
         ])->values(),
     ];
     $pas = file_get_contents(resource_path('images/visite/pas.svg'));
