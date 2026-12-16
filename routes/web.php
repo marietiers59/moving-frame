@@ -35,4 +35,8 @@ Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.sh
 
 Route::get('/visite', [SalleController::class, 'visite'])->name("salles.visite");
 
+Route::middleware('auth')->group(function () {
+    Route::get('/salles/{salle}/parcours', [ParcoursController::class, 'edit'])->name('parcours.edit');
+    Route::put('/salles/{salle}/parcours', [ParcoursController::class, 'update'])->name('parcours.update');
+});
 

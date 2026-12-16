@@ -32,6 +32,9 @@
                     @can('update', $salle)
                         <a href="{{ route('salles.edit', $salle) }}">Modifier</a>
                     @endcan
+                        @can('update', $salle)
+                            <a href="{{ route('parcours.edit', $salle) }}">Définir le parcours</a>
+                        @endcan
                 </td>
             </tr>
         @endforeach

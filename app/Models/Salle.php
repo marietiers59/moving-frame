@@ -43,6 +43,11 @@ class Salle extends Model
         return $this->belongsToMany(Salle::class, 'parcours', 'salle_courante_id', 'salle_suivante_id');
     }
 
+    public function precedentes()
+    {
+        return $this->belongsToMany(Salle::class, 'parcours', 'salle_suivante_id', 'salle_courante_id');
+    }
+
     public function oeuvres() {
         return $this->hasMany(Oeuvre::class);
     }
