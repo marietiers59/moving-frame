@@ -59,7 +59,20 @@ class OeuvrePolicy
      */
     public function delete(User $user, Oeuvre $oeuvre): bool
     {
+    if ($user->role === Role::ADMIN) {
+        return true;
+    }
+
+    $salle = $oeuvre->salle;
+
+    if (! $salle) {
         return false;
+    }
+
+    // Adapte Role::COMMISSAIRE selon le nom exact de ta case dans App\Role
+    return $user->role === Role::COMMISSAIRE
+        && (int) $salle->user_id === (int) $user->id
+        && (bool) $salle->editable;
     }
 
     /**

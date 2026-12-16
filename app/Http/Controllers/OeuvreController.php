@@ -218,4 +218,29 @@ class OeuvreController extends Controller
         return redirect()->route('oeuvres.show', $oeuvre)
             ->with('success', 'Œuvre modifiée avec succès.');
     }
+
+    public function destroy(Oeuvre $oeuvre): RedirectResponse
+    {
+        Gate::authorize('delete', $oeuvre);
+
+        $salleId = $oeuvre->salle_id;
+
+        if ($oeuvre->media_url) {
+            Storage::disk('public')->delete($oeuvre->media_url);
+        }
+
+        if ($oeuvre->thumbnail_url) {
+            Storage::disk('public')->delete($oeuvre->thumbnail_url);
+        }
+
+        $oeuvre->delete();
+
+        if ($salleId) {
+            return redirect()->route('salles.show', $salleId)
+                ->with('success', 'Œuvre supprimée avec succès.');
+        }
+
+        return redirect()->route('oeuvres.index')
+            ->with('success', 'Œuvre supprimée avec succès.');
+    }
 }
