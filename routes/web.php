@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\OeuvreController;
 use App\Http\Controllers\SalleController;
+use App\Http\Controllers\TagController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -36,4 +38,9 @@ Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.sh
 
 Route::get('/visite', [SalleController::class, 'visite'])->name("salles.visite");
 
+Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvres.show');
 
+// Gestion des tags (#23) : réservée à l'admin (voir TagPolicy)
+Route::resource('tags', TagController::class)
+    ->except(['show'])
+    ->middleware('auth');
