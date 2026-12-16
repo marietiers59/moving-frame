@@ -105,5 +105,32 @@
     @endif
     @endauth
 
+    {{-- Œuvres similaires (#28) : tags communs et/ou même thème --}}
+    <section class="oeuvres-similaires" aria-labelledby="titre-similaires">
+        <h2 id="titre-similaires">Œuvres similaires</h2>
+        @if ($similaires->isNotEmpty())
+            <ul class="oeuvres-similaires__liste">
+                @foreach ($similaires as $similaire)
+                    <li class="oeuvres-similaires__item">
+                        <a href="{{ route('oeuvres.show', $similaire) }}">
+                            <img src="{{ Storage::url($similaire->thumbnail_url) }}" alt="">
+                            {{ $similaire->nom }}
+                        </a>
+                        <p class="oeuvres-similaires__raison">
+                            @if ($similaire->tags_communs_count > 0)
+                                {{ $similaire->tags_communs_count }} {{ $similaire->tags_communs_count > 1 ? 'tags communs' : 'tag commun' }}
+                            @endif
+                            @if ($similaire->salle?->theme === $oeuvre->salle?->theme)
+                                · même thème
+                            @endif
+                        </p>
+                    </li>
+                @endforeach
+            </ul>
+        @else
+            <p>Aucune œuvre similaire pour le moment.</p>
+        @endif
+    </section>
+
     <a href="{{ route('salles.show', $oeuvre->salle_id) }}">Retour à la salle</a>
 @endsection
