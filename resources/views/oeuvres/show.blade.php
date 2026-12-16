@@ -2,7 +2,13 @@
 
 @section("contenu")
     <h1>{{ $oeuvre->nom }}</h1>
-    <img src="{{ Storage::url($oeuvre->media_url) }}" alt="{{ $oeuvre->nom }}">
+    @if ($oeuvre->estAudio())
+        {{-- Œuvre sonore : vignette + lecteur audio personnalisé (#40) --}}
+        <img src="{{ Storage::url($oeuvre->thumbnail_url) }}" alt="{{ $oeuvre->nom }}">
+        @include('partials.lecteur-audio', ['pistes' => $pistes, 'debut' => $debut])
+    @else
+        <img src="{{ Storage::url($oeuvre->media_url) }}" alt="{{ $oeuvre->nom }}">
+    @endif
     <p>Auteur : {{ $oeuvre->auteur }}</p>
     <p>Thème : {{ $oeuvre->salle->theme }}</p>
     <p>{{ $oeuvre->description }}</p>
