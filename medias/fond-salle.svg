@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160">
+  <!-- Salle d'exposition vide, vectorielle : nette à toute taille. Moving Frame, équipe Poupoune. -->
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1efeb"/>
+      <stop offset=".55" stop-color="#f6f4f0"/>
+      <stop offset="1" stop-color="#e9e6e1"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9d6d1"/>
+      <stop offset="1" stop-color="#ebe8e3"/>
+    </linearGradient>
+    <linearGradient id="right" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#d6d3ce"/>
+      <stop offset="1" stop-color="#e9e6e1"/>
+    </linearGradient>
+    <linearGradient id="ceil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4e2de"/>
+      <stop offset="1" stop-color="#efedea"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9c6c1"/>
+      <stop offset=".35" stop-color="#bcb9b4"/>
+      <stop offset="1" stop-color="#a9a6a1"/>
+    </linearGradient>
+    <radialGradient id="pool" cx=".5" cy="0" r=".9">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spot" cx=".5" cy=".15" r=".75">
+      <stop offset="0" stop-color="#fffdf8" stop-opacity=".7"/>
+      <stop offset=".5" stop-color="#fffdf8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#fffdf8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="floorc"><polygon points="760,1640 3080,1640 3840,2160 0,2160"/></clipPath>
+    <clipPath id="wall"><rect x="760" y="360" width="2320" height="1280"/></clipPath>
+    <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cornerL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cornerR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <!-- grain fin -->
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".06"/></feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="concrete" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".004 .012" numOctaves="4" seed="3"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+
+  <!-- point de fuite : (1920, 1080) ; mur du fond : 760–3080 × 360–1640 -->
+  <polygon points="0,0 3840,0 3080,360 760,360" fill="url(#ceil)"/>
+  <polygon points="0,0 760,360 760,1640 0,2160" fill="url(#left)"/>
+  <polygon points="3840,0 3080,360 3080,1640 3840,2160" fill="url(#right)"/>
+  <rect x="760" y="360" width="2320" height="1280" fill="url(#back)"/>
+  <polygon points="760,1640 3080,1640 3840,2160 0,2160" fill="url(#floor)"/>
+  <polygon points="760,1640 3080,1640 3840,2160 0,2160" fill="#888" filter="url(#concrete)"/>
+
+  <!-- ombres douces dans les angles -->
+  <rect x="760" y="360" width="160" height="1280" fill="url(#cornerL)"/>
+  <rect x="2920" y="360" width="160" height="1280" fill="url(#cornerR)"/>
+  <polygon points="760,360 3080,360 3080,400 760,400" fill="#000" opacity=".035"/>
+
+  <!-- plinthes -->
+  <rect x="760" y="1622" width="2320" height="18" fill="#dedbd6"/>
+  <polygon points="0,2135 760,1622 760,1640 0,2160" fill="#d2cfca"/>
+  <polygon points="3840,2135 3080,1622 3080,1640 3840,2160" fill="#cfccc7"/>
+
+  <!-- rampes lumineuses linéaires au plafond -->
+  <g fill="#ffffff">
+    <polygon points="1180,90 1260,90 1000,300 960,300" opacity=".95"/>
+    <polygon points="2580,90 2660,90 2880,300 2840,300" opacity=".95"/>
+    <polygon points="1700,150 2140,150 2120,190 1720,190" opacity=".9"/>
+  </g>
+  <!-- rails et projecteurs -->
+  <g stroke="#b9b6b1" stroke-width="6" fill="none"><path d="M1200 250H2640"/></g>
+  <g fill="#3b3a38">
+    <rect x="1330" y="244" width="22" height="40" rx="6"/><rect x="1730" y="244" width="22" height="40" rx="6"/>
+    <rect x="2090" y="244" width="22" height="40" rx="6"/><rect x="2490" y="244" width="22" height="40" rx="6"/>
+  </g>
+  <!-- halos des projecteurs sur le mur -->
+  <g clip-path="url(#wall)">
+    <ellipse cx="1340" cy="760" rx="380" ry="640" fill="url(#spot)"/>
+    <ellipse cx="1920" cy="760" rx="420" ry="660" fill="url(#spot)"/>
+    <ellipse cx="2500" cy="760" rx="380" ry="640" fill="url(#spot)"/>
+  </g>
+  <!-- reflets au sol -->
+  <ellipse cx="1920" cy="1640" rx="1300" ry="160" fill="url(#pool)" clip-path="url(#floorc)"/>
+
+  <!-- grain fin sur toute l'image -->
+  <rect width="3840" height="2160" fill="#808080" filter="url(#grain)"/>
+</svg>
