@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\OeuvreController;
 use App\Http\Controllers\ParcoursController;
+use App\Http\Controllers\PlacementController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SalleController;
 use App\Http\Controllers\TagController;
@@ -55,6 +56,9 @@ Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvre
 Route::middleware('auth')->group(function () {
     Route::get('/salles/{salle}/parcours', [ParcoursController::class, 'edit'])->name('parcours.edit');
     Route::put('/salles/{salle}/parcours', [ParcoursController::class, 'update'])->name('parcours.update');
+    // Placement des œuvres sur le plan par glisser-déposer (#29)
+    Route::get('/salles/{salle}/placement', [PlacementController::class, 'edit'])->name('salles.placement');
+    Route::patch('/oeuvres/{oeuvre}/position', [PlacementController::class, 'update'])->name('oeuvres.position');
 });
 
 Route::patch('/salles/{salle}/verrouillage', [SalleController::class, 'verrouiller'])

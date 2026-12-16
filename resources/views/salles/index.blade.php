@@ -55,6 +55,8 @@
 
                         @can('update', $salle)
                             <a href="{{ route('parcours.edit', $salle) }}" aria-label="Définir le parcours de la salle {{ $salle->nom }}">Définir le parcours</a>
+                            {{-- Glisser-déposer des œuvres sur le plan (#29) --}}
+                            <a href="{{ route('salles.placement', $salle) }}" aria-label="Placer les œuvres de la salle {{ $salle->nom }}">Placer les œuvres</a>
                         @endcan
                 </td>
             </tr>

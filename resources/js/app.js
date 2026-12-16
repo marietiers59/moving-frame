@@ -1,3 +1,4 @@
+import placementOeuvres from './placement-oeuvres'; // #29
 import Alpine from 'alpinejs';
 import lecteurAudio from './lecteur-audio';
 import apercuPlan from './apercu-plan';
@@ -31,4 +32,5 @@ document.addEventListener('submit', async (e) => {
 Alpine.data('lecteurAudio', lecteurAudio);
 Alpine.data('apercuPlan', apercuPlan);
 window.Alpine = Alpine;
+Alpine.data('placementOeuvres', placementOeuvres);
 Alpine.start();
