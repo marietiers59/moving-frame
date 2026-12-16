@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\OeuvreController;
 use App\Http\Controllers\SalleController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -33,5 +34,7 @@ Route::middleware(['auth'])->group(function () {
 Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.show");
 
 Route::get('/visite', [SalleController::class, 'visite'])->name("salles.visite");
+
+Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvres.show');
 
 
