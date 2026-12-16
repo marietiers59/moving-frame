@@ -43,12 +43,34 @@
     </div>
 
     <h2>Commentaires</h2>
-    @forelse ($oeuvre->commentaires as $commentaire)
-        <h3>{{ $commentaire->titre }} ({{ $commentaire->user->name }})</h3>
+
+    @foreach ($oeuvre->commentaires as $commentaire)
+        <h3>{{ $commentaire->titre }} - {{ $commentaire->note }}/5</h3>
+        <p>Par {{ $commentaire->user->name }}</p>
         <p>{{ $commentaire->contenu }}</p>
-    @empty
-        <p>Aucun commentaire.</p>
-    @endforelse
+
+        @can('update', $commentaire)
+            <a href="{{ route('commentaires.edit', $commentaire) }}">Modifier</a>
+
+            <form method="POST" action="{{ route('commentaires.destroy', $commentaire) }}">
+                @csrf
+                @method('DELETE')
+                <button>Supprimer</button>
+            </form>
+        @endcan
+    @endforeach
+
+    @auth
+        <h3>Ajouter un commentaire</h3>
+
+        <form method="POST" action="{{ route('commentaires.store', $oeuvre) }}">
+            @csrf
+            <input name="titre" placeholder="Titre">
+            <textarea name="contenu" placeholder="Votre commentaire"></textarea>
+            <input type="number" name="note" min="0" max="5" placeholder="Note">
+            <button>Publier</button>
+        </form>
+    @endauth
 
     <a href="{{ route('salles.show', $oeuvre->salle_id) }}">Retour à la salle</a>
 @endsection
