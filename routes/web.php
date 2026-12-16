@@ -20,4 +20,11 @@ Route::get('/home', function () {
     return view('home');
 })->name("home");
 
+Route::middleware(['auth'])->group(function () {
+    Route::get('/salles/create', [SalleController::class, 'create'])->name('salles.create');
+    Route::post('/salles', [SalleController::class, 'store'])->name('salles.store');
+    Route::put('/salles/{salle}', [SalleController::class, 'update'])->name('salles.update');
+    Route::delete('/salles/{salle}', [SalleController::class, 'destroy'])->name('salles.destroy');
+});
+
 

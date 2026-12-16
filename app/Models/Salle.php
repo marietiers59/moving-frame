@@ -37,6 +37,8 @@ class Salle extends Model
 
     public $timestamps = false;
 
+    protected $fillable = ['nom', 'theme', 'description', 'plan_url'];
+
     public function suivantes() {
         return $this->belongsToMany(Salle::class, 'parcours', 'salle_courante_id', 'salle_suivante_id');
     }
