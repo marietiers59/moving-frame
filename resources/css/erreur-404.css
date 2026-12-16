@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Page 404 (#39) : intégration du visuel MMI « ERROR 404 / CLOSED »
+   Feuille chargée uniquement par resources/views/errors/404.blade.php.
+   Toutes les règles sont préfixées par .erreur : aucune autre page n'est touchée.
+   Couleurs relevées sur la maquette (page404.png).
+   ========================================================================== */
+
+.erreur {
+    --erreur-bleu: #0096EC;      /* mur de casiers */
+    --erreur-vert: #5EBF5E;      /* guichet */
+    --erreur-vert-fonce: #398D38;
+    --erreur-violet: #6B1F6E;    /* pieds des lampes */
+    --erreur-parquet: #E7BE8D;   /* sol */
+
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding-bottom: 40px;
+}
+
+/* fond de la page : le parquet de l'illustration (cache le fond de l'accueil) */
+.erreur::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--erreur-parquet);
+}
+
+/* l'illustration entière, sur toute la largeur, sans rien par-dessus ;
+   elle remonte sous l'en-tête (transparent), qui se pose sur le mur de casiers */
+.erreur__illustration {
+    display: block;
+    width: 100%;
+    margin-top: -96px;   /* hauteur de l'en-tête : 64px de logo + 2 × 16px */
+    height: auto;
+    max-height: 85vh;
+    object-fit: cover;
+    object-position: center 60%;
+}
+
+/* petit cartel posé sur le parquet, sous le guichet */
+.erreur__panneau {
+    max-width: 560px;
+    margin: 0 20px;
+    padding: 20px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 16px;
+    text-align: center;
+    background: #F2F2F2;          /* fond de la pancarte « CLOSED » */
+    border: 3px solid #333333;    /* même cadre que la pancarte */
+    border-radius: 10px;
+}
+
+.erreur__code {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--erreur-violet);
+}
+
+.erreur__titre {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.erreur__texte {
+    flex-basis: 100%;
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--gris-texte, #555555);
+}
+
+.erreur__lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 22px;
+    background: var(--erreur-vert);
+    color: #FFFFFF;
+    border-bottom: 4px solid var(--erreur-vert-fonce);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background .15s;
+}
+
+.erreur__lien:hover,
+.erreur__lien:focus-visible {
+    background: var(--erreur-vert-fonce);
+}
+
+.erreur__lien:focus-visible {
+    outline: 3px solid var(--erreur-violet);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    /* sur mobile l'en-tête cacherait « ERROR 404 » : l'image reste dessous,
+       et une bande du bleu du mur passe derrière l'en-tête */
+    .erreur::before { background: linear-gradient(var(--erreur-bleu) 88px, var(--erreur-parquet) 88px); }
+    .erreur__illustration { margin-top: 0; }
+    .erreur__panneau { padding: 16px 18px; }
+    .erreur__titre { font-size: 21px; }
+}
