@@ -7,6 +7,7 @@
     <link rel="icon" href="{{ Vite::asset('resources/images/favicon.ico') }}">
 
     @vite(["resources/css/normalize.css", 'resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
 <body>
 <header class="site-header">
