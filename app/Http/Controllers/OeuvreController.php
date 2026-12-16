@@ -82,6 +82,9 @@ class OeuvreController extends Controller
             'debut' => $debut,
             'likes' => $oeuvre->likes()->wherePivot('avis', true)->count(),
             'dislikes' => $oeuvre->likes()->wherePivot('avis', false)->count(),
+            // Statistiques (#30)
+            'noteMoyenne' => $oeuvre->noteMoyenne(),
+            'nbNotes' => $oeuvre->commentaires()->count(),
         ]);
     }
 
