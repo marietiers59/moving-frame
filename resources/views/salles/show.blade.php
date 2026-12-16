@@ -9,4 +9,14 @@
             style="position: absolute; left: {{ $oeuvre->coord_x }}px; top: {{ $oeuvre->coord_y }}px;">
         @endforeach
     </div>
+
+    <nav>
+        @forelse($salle->suivantes as $suivante)
+            <a href="{{ route('salles.show', $suivante) }}">
+                Aller vers {{ $suivante->nom }}
+            </a>
+        @empty
+            <p>Fin de la visite.</p>
+        @endforelse
+    </nav>
 @endsection
