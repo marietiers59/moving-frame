@@ -49,7 +49,7 @@
 
     <h2>Commentaires</h2>
 
-    @foreach ($oeuvre->commentaires as $commentaire)
+    @forelse ($oeuvre->commentaires as $commentaire)
         <h3>{{ $commentaire->titre }} - {{ $commentaire->note }}/5</h3>
         <p>Par {{ $commentaire->user->name }}</p>
         <p>{{ $commentaire->contenu }}</p>
@@ -64,20 +64,30 @@
                 <button type="submit" aria-label="Supprimer le commentaire « {{ $commentaire->titre }} »">Supprimer</button>
             </form>
         @endcan
-    @endforeach
+    @empty
+        <p>Aucun commentaire pour le moment.</p>
+    @endforelse
 
     @auth
+    @if ($oeuvre->commentaires->where('user_id', auth()->id())->isEmpty())
         <h3>Ajouter un commentaire</h3>
 
         <form method="POST" action="{{ route('commentaires.store', $oeuvre) }}">
             @csrf
             {{-- Un placeholder disparaît à la saisie et ne suffit pas comme étiquette (RGAA 11.1) :
-                 aria-label donne un nom au champ sans changer l'affichage. --}}
-            <input name="titre" placeholder="Titre" aria-label="Titre du commentaire" required>
-            <textarea name="contenu" placeholder="Votre commentaire" aria-label="Votre commentaire" required></textarea>
-            <input type="number" name="note" min="0" max="5" placeholder="Note" aria-label="Note sur 5" required>
+                 aria-label donne un nom au champ sans changer l'affichage.
+                 old() garde la saisie et @error affiche le message si la validation échoue. --}}
+            <input name="titre" placeholder="Titre" aria-label="Titre du commentaire" value="{{ old('titre') }}" required>
+            @error('titre') <p role="alert">{{ $message }}</p> @enderror
+            <textarea name="contenu" placeholder="Votre commentaire" aria-label="Votre commentaire" required>{{ old('contenu') }}</textarea>
+            @error('contenu') <p role="alert">{{ $message }}</p> @enderror
+            <input type="number" name="note" min="0" max="5" placeholder="Note" aria-label="Note sur 5" value="{{ old('note') }}" required>
+            @error('note') <p role="alert">{{ $message }}</p> @enderror
             <button type="submit">Publier</button>
         </form>
+    @else
+        <p>Vous avez déjà commenté cette œuvre.</p>
+    @endif
     @endauth
 
     <a href="{{ route('salles.show', $oeuvre->salle_id) }}">Retour à la salle</a>
