@@ -13,6 +13,9 @@
     <a href="{{ route('accueil') }}" class="logo" aria-label="Retour à l'accueil">
         <img src="{{ Vite::asset('resources/images/logo.png') }}" alt="Logo Moving Frame">
     </a>
+    {{-- Recherche des œuvres (#27) --}}
+    <a class="site-header__lien" href="{{ route('oeuvres.index') }}">Rechercher une œuvre</a>
+
     @auth
         <span class="site-header__user">{{Auth::user()->name}}</span>
         <form action="{{route("logout")}}" method="post">

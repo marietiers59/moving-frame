@@ -40,6 +40,9 @@ Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.sh
 
 Route::get('/visite', [SalleController::class, 'visite'])->name("salles.visite");
 
+// Recherche et filtrage des œuvres (#27) : à déclarer avant /oeuvres/{oeuvre}
+Route::get('/oeuvres', [OeuvreController::class, 'index'])->name('oeuvres.index');
+
 Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvres.show');
 Route::middleware('auth')->group(function () {
     Route::get('/salles/{salle}/parcours', [ParcoursController::class, 'edit'])->name('parcours.edit');
