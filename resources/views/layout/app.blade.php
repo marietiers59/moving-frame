@@ -8,40 +8,26 @@
 
     @vite(["resources/css/normalize.css", 'resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="site">
-
-{{-- En-tête : logo + titre de l'expo (façade du musée, à styliser par les MMI) --}}
+<body>
 <header class="site-header">
-    <a class="site-header__marque" href="{{ route('accueil') }}">
-        <img class="site-header__logo" src="{{ Vite::asset('resources/images/logo.jpg') }}" alt="Logo MOVING FRAME">
-        <span class="site-header__titres">
-            <span class="site-header__titre">MOVING FRAME</span>
-            <span class="site-header__sous-titre">L'animation à l'ère du numérique</span>
-        </span>
+    <a href="{{ route('accueil') }}" class="logo" aria-label="Retour à l'accueil">
+        <img src="{{ Vite::asset('resources/images/logo.png') }}" alt="Logo Moving Frame">
     </a>
+    {{-- Recherche des œuvres (#27) --}}
+    <a class="site-header__lien" href="{{ route('oeuvres.index') }}">Rechercher une œuvre</a>
 
-    {{-- Navigation (le « guichet » du musée) --}}
-    <nav class="site-nav">
-        <a class="site-nav__lien" href="{{ route('accueil') }}">Accueil</a>
-        <a class="site-nav__lien" href="{{ route('salles.visite') }}">Visiter</a>
-        <a class="site-nav__lien" href="{{ route('oeuvres.index') }}">Rechercher une œuvre</a>
-        <a class="site-nav__lien" href="{{ route('contact') }}">Contact</a>
-
-        @auth
-            <span class="site-nav__utilisateur">{{ Auth::user()->name }}</span>
-            <a class="site-nav__lien" href="{{ route('logout') }}"
-               onclick="document.getElementById('logout').submit(); return false;">Déconnexion</a>
-            <form id="logout" action="{{ route('logout') }}" method="post" hidden>
-                @csrf
-            </form>
-        @else
-            <a class="site-nav__lien" href="{{ route('login') }}">Connexion</a>
-            <a class="site-nav__lien site-nav__lien--accent" href="{{ route('register') }}">Inscription</a>
-        @endauth
-    </nav>
+    @auth
+        <span class="site-header__user">{{Auth::user()->name}}</span>
+        <form action="{{route("logout")}}" method="post">
+            @csrf
+            <button class="btn-login" type="submit">Logout</button>
+        </form>
+    @else
+        <a class="btn-login" href="{{route("login")}}">Login</a>
+    @endauth
 </header>
 
-<main class="site-main">
+<main>
     @yield("contenu")
 </main>
 

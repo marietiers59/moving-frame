@@ -13,12 +13,12 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->withoutVite();
 
-    // SalleFactory réutilise un utilisateur existant : on en crée un avec un mot de passe en clair
+    // On donne nous-mêmes le propriétaire des salles, avec un mot de passe en clair
     // (le hash tout fait de UserFactory est refusé en test, BCRYPT_ROUNDS=4).
-    User::factory()->create(['password' => 'password']);
+    $commissaire = User::factory()->create(['password' => 'password']);
 
-    $salle2D = Salle::factory()->create(['theme' => 'Animation 2D']);
-    $salleIA = Salle::factory()->create(['theme' => 'Animation générative']);
+    $salle2D = Salle::factory()->create(['theme' => 'Animation 2D', 'user_id' => $commissaire->id]);
+    $salleIA = Salle::factory()->create(['theme' => 'Animation générative', 'user_id' => $commissaire->id]);
 
     $this->tagPixel = Tag::factory()->create(['intitule' => 'pixel art']);
 

@@ -1,42 +1,370 @@
-.container {
-    display: flex;
-    flex-direction: column;
-    width: 1024px;
-    margin: 0 auto;
-    min-height: 50rem;
+:root {
+    --noir: #1A1A1A;
+    --gris-fonce: #5E5E5E;
+    --gris-texte: #555555;
+    --gris-clair: #DCDCDC;
+    --gris-trait: #BDBDBD;
+    --blanc: #FFFFFF;
+    --police: 'Inter', system-ui, sans-serif;
 }
 
-.welcome {
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
     display: flex;
-    flex: 1;
     flex-direction: column;
-    padding: 4rem;
+    background: #1295E5 url('../images/fond-accueil.png') center bottom / cover no-repeat;
+    color: var(--noir);
+    font-family: var(--police);
+}
+
+body > main { flex: 1; display: flex; }
+
+a { color: var(--noir); }
+
+/* ---------- En-tête ---------- */
+.site-header {
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 48px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+/* ---------- Barre du haut collée en haut de l'écran ---------- */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    max-width: none;
+    /* même alignement qu'avant (contenu sur 1280px) mais bande sur toute la largeur */
+    padding: 16px max(48px, calc((100% - 1280px) / 2 + 48px));
+    background: transparent;
+}
+
+.site-header form { margin: 0; }
+
+.site-header__user { font-size: 15px; }
+
+.btn-login {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 22px;
+    background: transparent;
+    color: var(--noir);
+    border: 1.5px solid var(--noir);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+.btn-login:hover {
+    background: var(--noir);
+    color: var(--blanc);
+}
+
+.accueil {
+    flex: 1;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 48px 48px 72px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 64px;
+}
+
+.intro {
+    flex: 1 1 480px;
+    min-width: 0;
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.intro__titre {
+    margin: 0;
+    font-size: 48px;
+    line-height: 1.1;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* petit trait sous le titre */
+.intro__titre::after {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 2px;
+    margin-top: 22px;
+    background: var(--noir);
+}
+
+.intro__texte {
+    margin: 0;
+    max-width: 460px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--gris-texte);
+}
+
+.btn-salles {
+    align-self: flex-start;
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 26px;
+    background: var(--gris-fonce);
+    color: var(--blanc);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background .15s;
+}
+
+.btn-salles:hover {
+    background: #333333;
+    color: var(--blanc);
+}
+
+/* ---------- Les salles ---------- */
+.salles {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.salles__titre {
+    margin: 0 0 28px;
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 400;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.salles__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* trait fin entre deux ronds */
+.salles__item + .salles__item::before {
+    content: "";
+    display: block;
+    width: 1.5px;
+    height: 18px;
+    margin: 0 auto;
+    background: var(--gris-trait);
+}
+
+.salle-rond {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--gris-clair);
+    color: var(--noir);
+    display: flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    width: 100%;
-    font-size: 5rem;
-    height: 30vh;
+    font-size: 22px;
+    text-decoration: none;
+    transition: background .15s, color .15s;
 }
 
-.illustration {
-    display: flex;
-    justify-content: center;
+.salle-rond:hover {
+    background: var(--noir);
+    color: var(--blanc);
 }
 
-.illustration .photo {
-    display: block;
-    width: 100px;
+/* ---------- Mobile ---------- */
+@media (max-width: 760px) {
+    .site-header { padding: 20px 20px 0; }
+    .accueil { padding: 32px 20px 48px; gap: 48px; }
+    .intro__titre { font-size: 34px; }
+    .salles { width: 100%; }
+    .salles__liste { flex-direction: row; }
+    .salles__item + .salles__item::before { width: 18px; height: 1.5px; margin: 0; display: inline-block; vertical-align: middle; }
+    .salles__item { display: flex; align-items: center; }
 }
 
-.illustration .oeuvre {
-    display: block;
-    height: 40vh;
+/* ---------- Page d'une salle ---------- */
+.salle-page {
+    flex: 1 1 480px;
+    min-width: 0;
+    align-self: flex-start;
 }
 
+.salle-rond--active {
+    background: var(--noir);
+    color: var(--blanc);
+}
+
+/* ---------- Logo (retour à l'accueil) ---------- */
 .logo {
-    width: 32px;
+    display: inline-flex;
+    align-items: center;
+    margin-right: auto;
 }
-.img-land {
-    width: 256px;
+
+.logo img {
+    height: 64px;
+    width: auto;
+    display: block;
+}
+
+/* ---------- Lisibilité sur le fond ---------- */
+.btn-login { background: var(--blanc); }
+
+.intro {
+    background: rgba(255, 255, 255, 0.92);
+    padding: 40px;
+}
+
+.salles {
+    background: rgba(255, 255, 255, 0.92);
+    padding: 32px 28px;
+}
+
+/* ---------- Page de connexion ---------- */
+/* fond flouté : copie du fond de la page, floutée, derrière le formulaire */
+.auth::before {
+    content: "";
+    position: fixed;
+    inset: -20px;
+    z-index: -1;
+    background: #1295E5 url('../images/fond-accueil.png') center bottom / cover no-repeat;
+    filter: blur(10px);
+}
+
+.auth {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px 72px;
+}
+
+.auth__carte {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.auth__titre {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.1;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* même petit trait que sur l'accueil */
+.auth__titre::after {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 2px;
+    margin-top: 18px;
+    background: var(--noir);
+}
+
+.auth__erreur {
+    margin: 0;
+    padding: 12px 14px;
+    border-left: 3px solid var(--noir);
+    background: var(--gris-clair);
+    font-size: 14px;
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.champ__label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.champ__input {
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--noir);
+    background: var(--blanc);
+    font: inherit;
+    font-size: 16px;
+}
+
+.champ__input:focus {
+    outline: 2px solid var(--noir);
+    outline-offset: 2px;
+}
+
+.auth__souvenir {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--gris-texte);
+    cursor: pointer;
+}
+
+.auth__souvenir input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--noir);
+}
+
+.auth__bouton {
+    align-self: stretch;
+    justify-content: center;
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.auth__lien {
+    margin: 0;
+    font-size: 15px;
+    color: var(--gris-texte);
+}
+
+
+
+@media (max-width: 760px) {
+    .site-header { padding: 12px 20px; }
 }

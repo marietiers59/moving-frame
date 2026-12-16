@@ -17,6 +17,13 @@
         <p><label>Thème <input type="text" name="theme" value="{{ old('theme') }}"></label></p>
         <p><label>Description <textarea name="description">{{ old('description') }}</textarea></label></p>
         <p><label>Plan <input type="file" name="plan"></label></p>
+        <p>
+            <input type="hidden" name="entree" value="0">
+            <label>
+                <input type="checkbox" name="entree" value="1" {{ old('entree') ? 'checked' : '' }}>
+                Salle d'entrée
+            </label>
+        </p>
         <button type="submit">Créer</button>
     </form>
 @endsection

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\OeuvreController;
+use App\Http\Controllers\ParcoursController;
 use App\Http\Controllers\SalleController;
 use App\Http\Controllers\TagController;
 use App\Models\User;
@@ -26,6 +27,7 @@ Route::get('/home', function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/salles', [SalleController::class, 'index'])->name('salles.index');
+    Route::patch('salles/{salle}/entree', [SalleController::class, 'entree'])->name('salles.entree');
     Route::get('/salles/create', [SalleController::class, 'create'])->name('salles.create');
     Route::post('/salles', [SalleController::class, 'store'])->name('salles.store');
     Route::get('/salles/{salle}/edit', [SalleController::class, 'edit'])->name('salles.edit');
@@ -42,6 +44,10 @@ Route::get('/visite', [SalleController::class, 'visite'])->name("salles.visite")
 Route::get('/oeuvres', [OeuvreController::class, 'index'])->name('oeuvres.index');
 
 Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvres.show');
+Route::middleware('auth')->group(function () {
+    Route::get('/salles/{salle}/parcours', [ParcoursController::class, 'edit'])->name('parcours.edit');
+    Route::put('/salles/{salle}/parcours', [ParcoursController::class, 'update'])->name('parcours.update');
+});
 
 // Gestion des tags (#23) : réservée à l'admin (voir TagPolicy)
 Route::resource('tags', TagController::class)
