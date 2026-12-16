@@ -57,7 +57,7 @@
                             <span class="carte-oeuvre__nom">{{ $oeuvre->nom }}</span>
                         </a>
                         <p class="carte-oeuvre__auteur">{{ $oeuvre->auteur }}</p>
-                        <p class="carte-oeuvre__theme">{{ $oeuvre->salle->theme }}</p>
+                        <p class="carte-oeuvre__theme">{{ $oeuvre->salle?->theme }}</p>
                         @if ($oeuvre->tags->isNotEmpty())
                             <ul class="carte-oeuvre__tags">
                                 @foreach ($oeuvre->tags as $tag)

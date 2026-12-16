@@ -10,7 +10,8 @@
         <img src="{{ Storage::url($oeuvre->media_url) }}" alt="{{ $oeuvre->nom }}">
     @endif
     <p>Auteur : {{ $oeuvre->auteur }}</p>
-    <p>Thème : {{ $oeuvre->salle->theme }}</p>
+    {{-- Une œuvre peut ne plus avoir de salle si la sienne a été supprimée (#49) --}}
+    <p>Thème : {{ $oeuvre->salle?->theme ?? 'aucune salle pour le moment' }}</p>
     <p>{{ $oeuvre->description }}</p>
 
     <h2>Tags</h2>
@@ -132,5 +133,7 @@
         @endif
     </section>
 
-    <a href="{{ route('salles.show', $oeuvre->salle_id) }}">Retour à la salle</a>
+    @if ($oeuvre->salle)
+        <a href="{{ route('salles.show', $oeuvre->salle) }}">Retour à la salle</a>
+    @endif
 @endsection
