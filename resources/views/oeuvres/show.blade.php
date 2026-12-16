@@ -44,7 +44,7 @@
 
     <h2>Commentaires</h2>
 
-    @foreach ($oeuvre->commentaires as $commentaire)
+    @forelse ($oeuvre->commentaires as $commentaire)
         <h3>{{ $commentaire->titre }} - {{ $commentaire->note }}/5</h3>
         <p>Par {{ $commentaire->user->name }}</p>
         <p>{{ $commentaire->contenu }}</p>
@@ -58,18 +58,27 @@
                 <button>Supprimer</button>
             </form>
         @endcan
-    @endforeach
+    @empty
+        <p>Aucun commentaire pour le moment.</p>
+    @endforelse
 
     @auth
+    @if ($oeuvre->commentaires->where('user_id', auth()->id())->isEmpty())
         <h3>Ajouter un commentaire</h3>
 
         <form method="POST" action="{{ route('commentaires.store', $oeuvre) }}">
             @csrf
-            <input name="titre" placeholder="Titre">
-            <textarea name="contenu" placeholder="Votre commentaire"></textarea>
-            <input type="number" name="note" min="0" max="5" placeholder="Note">
+            <input name="titre" placeholder="Titre" value="{{ old('titre') }}">
+            @error('titre') <p>{{ $message }}</p> @enderror
+            <textarea name="contenu" placeholder="Votre commentaire">{{ old('contenu') }}</textarea>
+            @error('contenu') <p>{{ $message }}</p> @enderror
+            <input type="number" name="note" min="0" max="5" placeholder="Note" value="{{ old('note') }}">
+            @error('note') <p>{{ $message }}</p> @enderror
             <button>Publier</button>
         </form>
+    @else
+        <p>Vous avez déjà commenté cette œuvre.</p>
+    @endif
     @endauth
 
     <a href="{{ route('salles.show', $oeuvre->salle_id) }}">Retour à la salle</a>
