@@ -60,11 +60,26 @@ class SalleController extends Controller
     {
         Gate::authorize('update', $salle);
 
-        $salle->update($request->validate([
+        $data = $request->validate([
             'nom'         => 'required|string|max:100',
             'theme'       => 'required|string|max:50',
             'description' => 'required|string',
-        ]));
+            // Nouveau plan facultatif (#16) : sans fichier, on garde l'ancien
+            'plan'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $champs = collect($data)->only(['nom', 'theme', 'description'])->all();
+
+        if ($request->hasFile('plan')) {
+            $ancienPlan = $salle->plan_url;
+            $champs['plan_url'] = $request->file('plan')->store('plans', 'public');
+            // L'ancien fichier ne sert plus : on le supprime du disque public
+            if ($ancienPlan && Storage::disk('public')->exists($ancienPlan)) {
+                Storage::disk('public')->delete($ancienPlan);
+            }
+        }
+
+        $salle->update($champs);
 
         return redirect()->route('salles.index')
             ->with('success', 'Salle mise à jour avec succès.');
