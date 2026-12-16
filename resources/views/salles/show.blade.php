@@ -5,8 +5,9 @@
     <p>{{ $salle->description }}</p>
     <div class="salle-plan" style="position: relative; height: 600px; background-image: url('{{ Storage::url($salle->plan_url) }}')">
         @foreach($salle->oeuvres as $oeuvre)
-            <img src="{{ Storage::url($oeuvre->thumbnail_url) }}" alt="{{ $oeuvre->nom }}"
-            style="position: absolute; left: {{ $oeuvre->coord_x }}px; top: {{ $oeuvre->coord_y }}px;">
+            <a href="{{ route('oeuvres.show', $oeuvre) }}" style="position: absolute; left: {{ $oeuvre->coord_x }}px; top: {{ $oeuvre->coord_y }}px;">
+            <img src="{{ Storage::url($oeuvre->thumbnail_url) }}" alt="{{ $oeuvre->nom }}">
+            </a>
         @endforeach
     </div>
 
