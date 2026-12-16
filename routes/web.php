@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\OeuvreController;
+use App\Http\Controllers\ParcoursController;
 use App\Http\Controllers\SalleController;
 use App\Http\Controllers\TagController;
 use App\Models\User;
