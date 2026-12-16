@@ -11,12 +11,14 @@
         </ul>
     @endif
 
-    <form method="POST" action="{{ route('salles.update', $salle) }}">
+    <form method="POST" action="{{ route('salles.update', $salle) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         <p><label>Nom <input type="text" name="nom" value="{{ old('nom', $salle->nom) }}"></label></p>
         <p><label>Thème <input type="text" name="theme" value="{{ old('theme', $salle->theme) }}"></label></p>
         <p><label>Description <textarea name="description">{{ old('description', $salle->description) }}</textarea></label></p>
+        {{-- Changer le plan, avec aperçu avant validation (#16). Laisser vide garde le plan actuel. --}}
+        @include('partials.apercu-plan', ['urlActuelle' => Storage::url($salle->plan_url)])
         <p>
             <input type="hidden" name="entree" value="0">
             <label>

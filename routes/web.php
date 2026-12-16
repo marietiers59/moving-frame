@@ -3,6 +3,7 @@
 use App\Http\Controllers\OeuvreController;
 use App\Http\Controllers\ParcoursController;
 use App\Http\Controllers\PlacementController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SalleController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\CommentaireController;
@@ -40,6 +41,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/commentaires/{commentaire}/edit', [CommentaireController::class, 'edit'])->name('commentaires.edit');
     Route::put('/commentaires/{commentaire}', [CommentaireController::class, 'update'])->name('commentaires.update');
     Route::delete('/commentaires/{commentaire}', [CommentaireController::class, 'destroy'])->name('commentaires.destroy');
+    Route::get('/profil', [ProfilController::class, 'show'])->name('profil.show');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 });
 
 Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.show");
