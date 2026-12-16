@@ -50,6 +50,11 @@ class SallePolicy
         return $user->role === Role::ADMIN || ($user->role === Role::COMMISSAIRE && $salle->user_id === $user->id);
     }
 
+    public function entree(User $user, Salle $salle): bool{
+        return true;
+        //return $user->role === Role::ADMIN || $user->role === Role::COMMISSAIRE;
+    }
+
     /**
      * Determine whether the user can restore the model.
      */

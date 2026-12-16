@@ -39,6 +39,8 @@ class Salle extends Model
 
     protected $fillable = ['user_id','nom', 'theme', 'description', 'plan_url', 'entree','editable'];
 
+    protected $casts = ['entree' => 'boolean'];
+
     public function suivantes() {
         return $this->belongsToMany(Salle::class, 'parcours', 'salle_courante_id', 'salle_suivante_id');
     }
