@@ -14,6 +14,23 @@
     <p>Thème : {{ $oeuvre->salle?->theme ?? 'aucune salle pour le moment' }}</p>
     <p>{{ $oeuvre->description }}</p>
 
+    @can('update', $oeuvre)
+        <a href="{{ route('oeuvres.edit', $oeuvre) }}" class="btn btn-primary">
+            Modifier l'œuvre
+        </a>
+    @endcan
+
+    @can('delete', $oeuvre)
+        <form action="{{ route('oeuvres.destroy', $oeuvre) }}" method="POST"
+              onsubmit="return confirm('Voulez-vous vraiment supprimer cette œuvre ? Cette action est irréversible.');">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-danger">
+                Supprimer l'œuvre
+            </button>
+        </form>
+    @endcan
+
     <h2>Tags</h2>
     @if ($oeuvre->tags->isNotEmpty())
         {{-- Une liste annonce le nombre de tags aux lecteurs d'écran (RGAA 9.3) --}}
