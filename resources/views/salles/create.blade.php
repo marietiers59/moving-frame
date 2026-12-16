@@ -16,7 +16,8 @@
         <p><label>Nom <input type="text" name="nom" value="{{ old('nom') }}"></label></p>
         <p><label>Thème <input type="text" name="theme" value="{{ old('theme') }}"></label></p>
         <p><label>Description <textarea name="description">{{ old('description') }}</textarea></label></p>
-        <p><label>Plan <input type="file" name="plan" accept="image/*"></label></p>
+        {{-- Aperçu du plan avant validation (#16) --}}
+        @include('partials.apercu-plan', ['urlActuelle' => null])
         <p>
             <input type="hidden" name="entree" value="0">
             <label>
