@@ -1,4 +1,4 @@
-@extends("layout.app")
+@extends("layout.app", ['title' => $salle->nom])
 
 @section("contenu")
 <div class="accueil">
@@ -13,7 +13,7 @@
             @endforeach
         </div>
 
-        <nav class="salle-suivantes">
+        <nav class="salle-suivantes" aria-label="Salles suivantes">
             @forelse($salle->suivantes as $suivante)
                 <a href="{{ route('salles.show', $suivante) }}">
                     Aller vers {{ $suivante->nom }}

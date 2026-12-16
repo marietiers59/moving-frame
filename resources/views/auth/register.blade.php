@@ -1,4 +1,4 @@
-@extends("layout.app")
+@extends("layout.app", ['title' => 'Inscription'])
 
 @section('contenu')
 <div class="auth">

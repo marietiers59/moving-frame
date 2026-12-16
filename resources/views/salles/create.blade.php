@@ -1,10 +1,10 @@
-@extends("layout.app")
+@extends("layout.app", ['title' => 'Créer une salle'])
 
 @section("contenu")
     <h1>Créer une salle</h1>
 
     @if ($errors->any())
-        <ul>
+        <ul role="alert">
             @foreach ($errors->all() as $erreur)
                 <li>{{ $erreur }}</li>
             @endforeach
@@ -16,7 +16,7 @@
         <p><label>Nom <input type="text" name="nom" value="{{ old('nom') }}"></label></p>
         <p><label>Thème <input type="text" name="theme" value="{{ old('theme') }}"></label></p>
         <p><label>Description <textarea name="description">{{ old('description') }}</textarea></label></p>
-        <p><label>Plan <input type="file" name="plan"></label></p>
+        <p><label>Plan <input type="file" name="plan" accept="image/*"></label></p>
         <p>
             <input type="hidden" name="entree" value="0">
             <label>
