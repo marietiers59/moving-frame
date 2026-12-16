@@ -17,6 +17,11 @@ class SalleController extends Controller
         return view('salles.show', ['salle' => $salle]);
     }
 
+    public function visite(Salle $salle){
+        $salle = Salle::where('entree', true)->firstOrFail();
+        return redirect()->route('salles.show', $salle);
+    }
+
     public function create(): View
     {
         Gate::authorize('create', Salle::class);
