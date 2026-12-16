@@ -4,11 +4,8 @@ use Illuminate\Support\Facades\Blade;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Process\Process;
 
-// Ticket #46 : tests « PHP lint ».
-// php -l vérifie la SYNTAXE d'un fichier sans l'exécuter (point-virgule oublié, accolade en trop…).
-// Ces tests passent sur tout le code du projet, y compris les fichiers qu'aucun autre test n'ouvre,
-// et sur les vues Blade une fois traduites en PHP.
-// Lancer seulement eux : php artisan test --filter=PhpLint   (ou composer lint)
+// Vérification de la syntaxe PHP du code et des vues Blade compilées (#46).
+// Lancement seul : composer lint
 
 // Racine du projet. Les datasets sont lus avant le démarrage de Laravel :
 // base_path() n'existe pas encore à ce moment-là, on part donc de ce fichier.
@@ -54,8 +51,7 @@ test('le fichier PHP a une syntaxe valide', function (string $fichier) {
 })->with('fichiers php');
 
 test('la vue Blade se compile en PHP valide', function (string $vue) {
-    // Blade traduit @if, {{ }}, @foreach… en PHP : on vérifie le PHP obtenu.
-    // Une erreur typique attrapée ici : un @if sans @endif, ou une parenthèse oubliée dans {{ }}.
+    // On vérifie le PHP produit par Blade.
     $php = Blade::compileString(file_get_contents(base_path($vue)));
 
     $temporaire = tempnam(sys_get_temp_dir(), 'blade_').'.php';

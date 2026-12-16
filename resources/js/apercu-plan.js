@@ -1,8 +1,4 @@
-// Ticket #16 : aperçu du plan d'une salle avant validation du formulaire.
-// Analogie : la cabine d'essayage. On voit l'image choisie sur son ordinateur
-// avant de l'envoyer au serveur, sans rien enregistrer tant qu'on n'a pas validé.
-// URL.createObjectURL() fabrique une adresse temporaire (blob:) vers le fichier local.
-// Aucun style ici : l'apparence est laissée aux classes CSS des MMI.
+// Aperçu du plan d'une salle avant validation du formulaire (#16).
 
 const TYPES_ACCEPTES = ['image/jpeg', 'image/png', 'image/webp'];
 const TAILLE_MAX = 2 * 1024 * 1024; // 2 Mo, comme la règle max:2048 du contrôleur

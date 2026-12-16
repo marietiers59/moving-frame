@@ -1,13 +1,6 @@
-// Ticket #29 : placer les œuvres sur le plan d'une salle par glisser-déposer.
-// Analogie : un tableau de liège (le plan) et des punaises (les œuvres).
-// On attrape une œuvre dans la liste, on la lâche sur le plan : le composant
-// calcule l'endroit du lâcher et envoie coord_x / coord_y au serveur avec fetch.
-//
-// Le glisser-déposer natif du navigateur (draggable, dragstart, drop) suffit :
-// le navigateur dessine lui-même la vignette qui suit la souris, sans CSS.
-// Au clavier : Tab jusqu'à une œuvre, flèches pour la déplacer (Maj = 1 px,
-// sinon 10 px), Entrée pour enregistrer.
-// Aucun style ici : l'apparence est laissée aux classes placement__* des MMI.
+// Placement des œuvres sur le plan d'une salle par glisser-déposer (#29).
+// Le lâcher envoie coord_x / coord_y au serveur avec fetch.
+// Au clavier : flèches pour déplacer (Maj = 1 px, sinon 10 px), Entrée pour enregistrer.
 
 const PAS = 10;
 const PAS_FIN = 1;
@@ -44,9 +37,7 @@ export default function placementOeuvres(oeuvres = [], jeton = '') {
             this.enregistrer(oeuvre);
         },
 
-        // Convertit la position de la souris (pixels de l'écran) en pixels de l'image du plan.
-        // Analogie : une carte routière imprimée en petit ; on mesure sur la carte
-        // puis on multiplie par l'échelle pour avoir la vraie distance.
+        // Position de la souris (pixels de l'écran) -> pixels de l'image du plan.
         coordonnees(evenement, plan) {
             const cadre = plan.getBoundingClientRect();
             const echelleX = (plan.naturalWidth || cadre.width) / cadre.width;

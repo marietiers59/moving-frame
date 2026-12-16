@@ -1,7 +1,4 @@
-// Ticket #40 : lecteur audio personnalisé (Alpine.js), avec liste de lecture.
-// Analogie : la balise <audio> est le moteur caché sous le capot ;
-// ce composant est le tableau de bord (boutons, jauges) que l'on construit nous-mêmes.
-// Aucun style ici : l'apparence est laissée aux classes CSS des MMI.
+// Lecteur audio avec liste de lecture (#40).
 
 const PAS = 10;              // secondes sautées par un clic sur « reculer » / « avancer »
 const DELAI_RAPIDE = 400;    // ms d'appui avant de passer en défilement rapide
