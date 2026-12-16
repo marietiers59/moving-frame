@@ -28,6 +28,7 @@
         <button type="submit">Enregistrer</button>
     </form>
 
+
     <form method="POST" action="{{ route('salles.destroy', $salle) }}"
           onsubmit="return confirm('Supprimer cette salle ?');">
         @csrf

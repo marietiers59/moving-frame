@@ -38,6 +38,9 @@
                             <button type="submit">Définir comme entrée</button>
                         </form>
 
+                        @can('update', $salle)
+                            <a href="{{ route('parcours.edit', $salle) }}">Définir le parcours</a>
+                        @endcan
                 </td>
             </tr>
         @endforeach
