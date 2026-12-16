@@ -14,33 +14,38 @@
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
 <header class="site-header">
-    {{-- Lien image : l'alternative de l'image donne le nom du lien (RGAA 6.1), inutile de doubler avec aria-label --}}
-    <a href="{{ route('accueil') }}" class="logo">
-        <img src="{{ Vite::asset('resources/images/logo.png') }}" alt="MOVING FRAME, retour à l'accueil">
-    </a>
-
-    <nav class="site-header__nav" aria-label="Menu principal">
-        {{-- Recherche des œuvres (#27) --}}
-        <a class="site-header__lien" href="{{ route('oeuvres.index') }}">Rechercher une œuvre</a>
-        {{-- Liens de gestion (#51) : affichés seulement si la policy l'autorise --}}
-        @can('viewAny', App\Models\Salle::class)
-            <a class="site-header__lien" href="{{ route('salles.index') }}">Gérer les salles</a>
-        @endcan
-        @can('viewAny', App\Models\Tag::class)
-            <a class="site-header__lien" href="{{ route('tags.index') }}">Gérer les tags</a>
-        @endcan
-    </nav>
-
-    @auth
-        <a class="site-header__user" href="{{ route('profil.show') }}">{{ Auth::user()->name }}</a>
-        <form action="{{route("logout")}}" method="post">
-            @csrf
-            {{-- Texte en français, comme le reste de la page (RGAA 8.7) --}}
-            <button class="btn-login" type="submit">Déconnexion</button>
-        </form>
-    @else
-        <a class="btn-login" href="{{route("login")}}">Connexion</a>
-    @endauth
+    <div class="site-header__gauche">
+        {{-- Lien image : l'alternative de l'image donne le nom du lien (RGAA 6.1) --}}
+        <a href="{{ route('accueil') }}" class="logo">
+            <img src="{{ Vite::asset('resources/images/logo-icone-noir.png') }}" alt="MOVING FRAME, retour à l'accueil">
+        </a>
+        <nav class="site-header__liens" aria-label="Menu principal">
+            <a href="{{ route('salles.visite') }}">La visite</a>
+            <a href="{{ route('contact') }}">Contact</a>
+            {{-- Recherche des œuvres (#27) --}}
+            <a href="{{ route('oeuvres.index') }}">Rechercher une œuvre</a>
+            {{-- Liens de gestion (#51) : affichés seulement si la policy l'autorise --}}
+            @can('viewAny', App\Models\Salle::class)
+                <a href="{{ route('salles.index') }}">Gérer les salles</a>
+            @endcan
+            @can('viewAny', App\Models\Tag::class)
+                <a href="{{ route('tags.index') }}">Gérer les tags</a>
+            @endcan
+        </nav>
+    </div>
+    <div class="site-header__compte">
+        @auth
+            <a class="site-header__user" href="{{ route('profil.show') }}">{{ Auth::user()->name }}</a>
+            <form action="{{ route('logout') }}" method="post">
+                @csrf
+                {{-- Texte en français, comme le reste de la page (RGAA 8.7) --}}
+                <button class="btn-login" type="submit">Déconnexion</button>
+            </form>
+        @else
+            <a class="site-header__lien" href="{{ route('register') }}">Inscription</a>
+            <a class="btn-login" href="{{ route('login') }}">Connexion</a>
+        @endauth
+    </div>
 </header>
 
 {{-- id="contenu" : cible du lien d'évitement --}}

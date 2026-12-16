@@ -1,0 +1,46 @@
+/* ---------- Les salles ---------- */
+.salles {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.salles__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.salle-rond {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--gris-clair);
+    color: var(--noir);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+}
+
+.salle-rond:hover {
+    background: var(--noir);
+    color: var(--blanc);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 760px) {
+    .site-header { padding: 20px 20px 0; }
+    .accueil { padding: 32px 20px 48px; gap: 48px; }
+    .intro__titre { font-size: 34px; }
+    .salles { width: 100%; }
+    .salles__liste { flex-direction: row; }
+    .salles__item + .salles__item::before { width: 18px; height: 1.5px; margin: 0; display: inline-block; vertical-align: middle; }
+    .salles__item { display: flex; align-items: center; }
+}

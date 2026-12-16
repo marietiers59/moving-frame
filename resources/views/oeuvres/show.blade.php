@@ -1,7 +1,11 @@
 @extends("layout.app", ['title' => $oeuvre->nom])
 
 @section("contenu")
-    <h1>{{ $oeuvre->nom }}</h1>
+@php
+    $monAvis = auth()->check() && ($vote = $oeuvre->likes()->find(auth()->id())) ? (bool) $vote->pivot->avis : null;
+@endphp
+<article class="oeuvre-page">
+    <h1 class="oeuvre-page__titre">{{ $oeuvre->nom }}</h1>
     @if ($oeuvre->estAudio())
         {{-- Œuvre sonore : vignette + lecteur audio personnalisé (#40) --}}
         <img src="{{ Storage::url($oeuvre->thumbnail_url) }}" alt="{{ $oeuvre->nom }}">
@@ -41,25 +45,19 @@
         @endif
     </section>
 
-    <section id="avis" aria-label="Avis des visiteurs">
-        @if ($likes > 1)
-            <p>{{ $likes }} likes</p>
-        @else
-            <p>{{ $likes }} like</p>
-        @endif
-
-        @if ($dislikes > 1)
-            <p>{{ $dislikes }} dislikes</p>
-        @else
-            <p>{{ $dislikes }} dislike</p>
-        @endif
-
+    <section id="avis" class="oeuvre-page__avis" aria-label="Avis des visiteurs">
         @auth
-            <form method="POST" action="{{ route('oeuvres.avis', $oeuvre) }}">
+            <form method="POST" action="{{ route('oeuvres.avis', $oeuvre) }}" class="oeuvre-page__votes">
                 @csrf
-                <button type="submit" name="avis" value="1">J'aime</button>
-                <button type="submit" name="avis" value="0">Je n'aime pas</button>
+                <button class="coeur-bouton" name="avis" value="1" aria-label="J'aime" aria-pressed="{{ $monAvis === true ? 'true' : 'false' }}">
+                    <i class="fa-solid fa-heart" aria-hidden="true"></i> {{ $likes }}
+                </button>
+                <button class="coeur-bouton" name="avis" value="0" aria-label="J'aime pas" aria-pressed="{{ $monAvis === false ? 'true' : 'false' }}">
+                    <i class="fa-solid fa-heart-crack" aria-hidden="true"></i> {{ $dislikes }}
+                </button>
             </form>
+        @else
+            <a class="btn-salles" href="{{ route('login') }}">Connecte-toi pour aimer et commenter</a>
         @endauth
     </section>
 
@@ -136,4 +134,5 @@
     @if ($oeuvre->salle)
         <a href="{{ route('salles.show', $oeuvre->salle) }}">Retour à la salle</a>
     @endif
+</article>
 @endsection

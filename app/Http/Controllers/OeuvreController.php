@@ -103,6 +103,15 @@ class OeuvreController extends Controller
             $oeuvre->likes()->syncWithoutDetaching([$userId => ['avis' => $data['avis']]]);
         }
 
+        if ($request->expectsJson()) {
+            $mon = $oeuvre->likes()->find($userId);
+            return response()->json([
+                'likes' => $oeuvre->likes()->wherePivot('avis', true)->count(),
+                'dislikes' => $oeuvre->likes()->wherePivot('avis', false)->count(),
+                'monAvis' => $mon ? (bool) $mon->pivot->avis : null,
+            ]);
+        }
+
         return back();
     }
 

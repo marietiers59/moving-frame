@@ -25,7 +25,7 @@ Route::get('/test-vite', function () {
 
 Route::get('/home', function () {
     return view('home');
-})->name("home");
+})->middleware('auth')->name("home");
 
 
 Route::middleware(['auth'])->group(function () {
