@@ -1,6 +1,6 @@
+import placementOeuvres from './placement-oeuvres'; // #29
 import Alpine from 'alpinejs';
 import lecteurAudio from './lecteur-audio';
-import placementOeuvres from './placement-oeuvres';
 
 export const assets = import.meta.glob([
     '../images/**',
@@ -29,6 +29,6 @@ document.addEventListener('submit', async (e) => {
 });
 // Alpine.js (imposé par le sujet) : composants réutilisables dans les vues Blade.
 Alpine.data('lecteurAudio', lecteurAudio);
-Alpine.data('placementOeuvres', placementOeuvres);
 window.Alpine = Alpine;
+Alpine.data('placementOeuvres', placementOeuvres);
 Alpine.start();
