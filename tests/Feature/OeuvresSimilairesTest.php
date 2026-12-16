@@ -78,7 +78,11 @@ test('la page de l\'œuvre affiche les œuvres similaires avec un lien', functio
 });
 
 test('une œuvre sans point commun affiche un message', function () {
-    $this->get(route('oeuvres.show', $this->etrangere))
+    // Seule de son thème et sans tag : aucune autre œuvre ne lui ressemble
+    $salleSeule = Salle::factory()->create(['theme' => 'Rotoscopie', 'user_id' => $this->salle2D->user_id]);
+    $isolee = Oeuvre::factory()->for($salleSeule)->create(['nom' => 'Isolée']);
+
+    $this->get(route('oeuvres.show', $isolee))
         ->assertOk()
         ->assertSee('Aucune œuvre similaire pour le moment.');
 });
