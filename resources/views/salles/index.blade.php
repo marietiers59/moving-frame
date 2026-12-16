@@ -32,6 +32,12 @@
                     @can('update', $salle)
                         <a href="{{ route('salles.edit', $salle) }}">Modifier</a>
                     @endcan
+                        <form method="POST" action="{{ route('salles.entree', $salle) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit">Définir comme entrée</button>
+                        </form>
+
                 </td>
             </tr>
         @endforeach
