@@ -79,8 +79,20 @@ class OeuvreController extends Controller
             ])->all();
         }
 
+        $user = auth()->user();
+        $salles = collect();
+
+        if ($user && is_null($oeuvre->salle_id)) {
+            $salles = $user->role === Role::ADMIN
+                ? Salle::all()
+                : Salle::where('user_id', $user->id)
+                    ->where('editable', true)
+                    ->get();
+        }
+
         return view('oeuvres.show', [
             'oeuvre' => $oeuvre,
+            'salles' => $salles,
             'pistes' => $pistes,
             'debut' => $debut,
             // Œuvres similaires (#28)
@@ -242,5 +254,54 @@ class OeuvreController extends Controller
 
         return redirect()->route('oeuvres.index')
             ->with('success', 'Œuvre supprimée avec succès.');
+    }
+
+    public function expose(Request $request, Oeuvre $oeuvre): RedirectResponse
+    {
+        $data = $request->validate([
+            'salle_id' => 'required|integer|exists:salles,id',
+            'coord_x'  => 'required|integer|min:0',
+            'coord_y'  => 'required|integer|min:0',
+        ]);
+
+        if (! is_null($oeuvre->salle_id)) {
+            return back()->withErrors([
+                'salle_id' => "Cette œuvre est déjà exposée dans une salle. Retirez-la d'abord de sa salle actuelle.",
+            ]);
+        }
+
+        $salle = Salle::findOrFail($data['salle_id']);
+
+        Gate::authorize('expose', [$oeuvre, $salle]);
+
+        $oeuvre->update([
+            'salle_id' => $salle->id,
+            'coord_x'  => $data['coord_x'],
+            'coord_y'  => $data['coord_y'],
+        ]);
+
+        return redirect()->route('salles.show', $salle)
+            ->with('success', 'Œuvre exposée dans la salle avec succès.');
+    }
+
+    public function retirer(Oeuvre $oeuvre): RedirectResponse
+    {
+        Gate::authorize('removeFromSalle', $oeuvre);
+
+        $salle = $oeuvre->salle;
+
+        $oeuvre->update([
+            'salle_id' => null,
+            'coord_x'  => null,
+            'coord_y'  => null,
+        ]);
+
+        if ($salle) {
+            return redirect()->route('salles.show', $salle)
+                ->with('success', 'Œuvre retirée de la salle.');
+        }
+
+        return redirect()->route('oeuvres.show', $oeuvre)
+            ->with('success', 'Œuvre retirée de la salle.');
     }
 }
