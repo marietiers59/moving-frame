@@ -68,6 +68,15 @@ class Oeuvre extends Model {
         return $this->belongsTo(Salle::class);
     }
 
+    /** Extensions des médias joués par le lecteur audio personnalisé (#40). */
+    public const EXTENSIONS_AUDIO = ['mp3', 'ogg', 'oga', 'wav', 'm4a', 'aac', 'flac'];
+
+    /** Vrai si le média de l'œuvre est un son (d'après l'extension de media_url). */
+    public function estAudio(): bool {
+        $extension = strtolower(pathinfo(parse_url($this->media_url ?? '', PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
+        return in_array($extension, self::EXTENSIONS_AUDIO, true);
+    }
+
     /**
      * Œuvres similaires (#28) : celles qui ont au moins un tag en commun
      * avec cette œuvre ou qui sont exposées dans une salle du même thème.
@@ -99,14 +108,5 @@ class Oeuvre extends Model {
             ->orderBy('nom')
             ->limit($limite)
             ->get();
-    }
-
-    /** Extensions des médias joués par le lecteur audio personnalisé (#40). */
-    public const EXTENSIONS_AUDIO = ['mp3', 'ogg', 'oga', 'wav', 'm4a', 'aac', 'flac'];
-
-    /** Vrai si le média de l'œuvre est un son (d'après l'extension de media_url). */
-    public function estAudio(): bool {
-        $extension = strtolower(pathinfo(parse_url($this->media_url ?? '', PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
-        return in_array($extension, self::EXTENSIONS_AUDIO, true);
     }
 }

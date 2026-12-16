@@ -80,10 +80,10 @@ class OeuvreController extends Controller
             'oeuvre' => $oeuvre,
             'pistes' => $pistes,
             'debut' => $debut,
-            'likes' => $oeuvre->likes()->wherePivot('avis', true)->count(),
-            'dislikes' => $oeuvre->likes()->wherePivot('avis', false)->count(),
             // Œuvres similaires (#28)
             'similaires' => $oeuvre->similaires(),
+            'likes' => $oeuvre->likes()->wherePivot('avis', true)->count(),
+            'dislikes' => $oeuvre->likes()->wherePivot('avis', false)->count(),
         ]);
     }
 
