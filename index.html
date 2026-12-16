@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moving Frame</title>
-<meta name="claude:search" content="Prototype de site one-page pour Moving Frame, un musée virtuel de l'art de l'animation. On arrive devant une façade en pierre avec une porte art déco en bois sculpté, puis un rideau rouge affiche un texte d'accueil. Dans l'atrium, un guichet sert de menu et mène, par un zoom et un fondu coloré, vers quatre salles sobres : image par image, passage au numérique, images de synthèse et IA. Un petit plan en coin indique où l'on se trouve.">
+<meta name="claude:search" content="Prototype de site one-page pour Moving Frame, un musée virtuel sur l'animation à l'ère du numérique. On arrive devant une façade en pierre avec une porte art déco en bois sculpté, puis un rideau rouge affiche un texte d'accueil. Dans l'atrium, un guichet sert de menu et mène, par un zoom et un fondu coloré, vers quatre salles sobres : image par image, passage au numérique, images de synthèse et IA. Un petit plan en coin indique où l'on se trouve.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Josefin+Sans:wght@400;600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Bella;src:url(fonts/Bella.ttf) format("truetype");font-display:swap;unicode-range:U+0020-002F,U+003A-007D}
 :root{color-scheme:light;--wood:#4a3020;--wood2:#6b4428;--brass:#c8a14a;--stone:#e6dccb;--wall:#f3efe8;--ink:#2a221c;--cream:#f6efe2;--red:#8e1b22}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--stone);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow:hidden}
-h1,h2,h3{font-family:"Josefin Sans",Figtree,sans-serif;font-weight:600;line-height:1.05;margin:0}
-button{font:600 15px/1.1 Figtree,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body{background:var(--stone);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Bella,Inter,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:600 15px/1.1 Inter,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
 .scene{position:fixed;inset:0;display:none;overflow:hidden}
 .scene.on{display:block}
@@ -36,14 +37,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
 .desk::after{content:"";position:absolute;inset:14px 0 0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.14) 46px 48px);pointer-events:none}
 .desk>*{position:relative;z-index:1}
 .desk .plate{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:6px 4px 10px}
-.desk .plate b{font:700 18px Cinzel,serif;letter-spacing:.04em;color:var(--brass)}
+.desk .plate b{font:22px Bella,Inter,sans-serif;color:var(--brass)}
 .desk .plate span{font-size:15px;color:#e8dcc6}
-.desk nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.desk nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .desk nav button{border-radius:10px;border-color:rgba(246,239,226,.35);background:rgba(0,0,0,.18);flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px}
 .desk nav button small{font-weight:400;font-size:13px;color:#e3d5bd}
 .desk nav button:hover{background:rgba(200,161,74,.25)}
 .desk nav i{display:block;width:26px;height:4px;border-radius:2px;margin-bottom:6px}
-@media(max-width:700px){.desk nav{grid-template-columns:repeat(2,minmax(0,1fr))}.desk .plate span{display:none}}
+@media(max-width:700px){.desk nav button{padding:8px}.desk .plate span{display:none}}
 #curtain{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:90px 16px 40px;color:var(--cream);overflow:auto;
  background:radial-gradient(120% 60% at 50% 0%,rgba(255,220,180,.18),transparent 60%),repeating-linear-gradient(90deg,#5a0c12 0,#8e1b22 34px,#a3262e 52px,#7a141b 78px,#5a0c12 104px);
  transition:transform 1.5s cubic-bezier(.6,0,.3,1)}
@@ -52,7 +53,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
 #curtain.up{transform:translateY(-102%)}
 .welcome{position:relative;max-width:640px;text-align:center;display:grid;gap:14px;background:rgba(40,6,9,.4);padding:clamp(20px,4vw,36px);border-radius:16px;border:1px solid rgba(200,161,74,.5)}
 .welcome h1{font-size:clamp(32px,5vw,48px);color:#fbe9c4}
-.welcome p{margin:0}.welcome .sub{font:600 19px "Josefin Sans",sans-serif;color:var(--brass);margin-top:-6px}
+.welcome p{margin:0}.welcome .sub{font:600 19px Inter,sans-serif;color:var(--brass);margin-top:-6px}.welcome .kick{font-size:17px;margin-bottom:-6px}
 .welcome .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .welcome .main{background:var(--brass);color:#2a1408;border-color:var(--brass)}
 
@@ -60,7 +61,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
 .room{background:var(--wall);overflow-y:auto}
 .room .in{min-height:100%;display:flex;flex-direction:column;gap:22px;padding:84px max(5vw,16px) 0}
 .room header{max-width:1240px;width:100%;margin:0 auto;display:grid;gap:10px}
-.room .num{font:600 15px Figtree,sans-serif;color:var(--c)}
+.room .num{font:600 15px Inter,sans-serif;color:var(--c)}
 .room h2{font-size:clamp(32px,5vw,50px)}.room h2:focus,.room h2:focus-visible{outline:none}
 .room header p{margin:0;max-width:68ch;font-size:17px}
 .works{max-width:1240px;width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px 24px;padding-bottom:12px}
@@ -81,7 +82,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
 /* chrome */
 .bar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px max(16px,env(safe-area-inset-left,0px));pointer-events:none}
 .bar>*{pointer-events:auto}
-.brand{font:700 16px Cinzel,serif;letter-spacing:.05em;background:rgba(246,239,226,.92);color:var(--wood);border-color:var(--wood)}
+.brand{font:20px Bella,Inter,sans-serif;background:rgba(246,239,226,.92);color:var(--wood);border-color:var(--wood)}
 #map{width:132px;height:118px;background:rgba(246,239,226,.92);border:1px solid var(--wood);border-radius:10px;padding:4px}
 #map [data-go]{cursor:pointer}
 #veil{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;overflow:hidden}
@@ -114,7 +115,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
   <rect x="555" y="320" width="490" height="540" fill="#c9bba0"/>
   <rect x="470" y="130" width="660" height="170" fill="#efe7d8"/>
   <path d="M470 130h660v12H470zM470 288h660v12H470z" fill="#d9ccb4"/>
-  <text x="800" y="222" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="60" letter-spacing="7" fill="#fffaf0" transform="translate(2 2)">MOVING FRAME</text><text x="800" y="222" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="60" letter-spacing="7" fill="#9a8a70">MOVING FRAME</text><text x="800" y="270" text-anchor="middle" font-family="Cinzel,serif" font-weight="600" font-size="30" letter-spacing="2" fill="#fffaf0" transform="translate(2 2)">L’animation à l’ère du numérique</text><text x="800" y="270" text-anchor="middle" font-family="Cinzel,serif" font-weight="600" font-size="30" letter-spacing="2" fill="#9a8a70">L’animation à l’ère du numérique</text>
+  <text x="800" y="226" text-anchor="middle" font-family="Bella,Inter,sans-serif" font-size="74" letter-spacing="4" fill="#fffaf0" transform="translate(2 2)">MOVING FRAME</text><text x="800" y="226" text-anchor="middle" font-family="Bella,Inter,sans-serif" font-size="74" letter-spacing="4" fill="#9a8a70">MOVING FRAME</text><text x="800" y="270" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="28" letter-spacing="1" fill="#fffaf0" transform="translate(2 2)">L’animation à l’ère du numérique</text><text x="800" y="270" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="28" letter-spacing="1" fill="#9a8a70">L’animation à l’ère du numérique</text>
   
   <path d="M610 240h380" stroke="#c9b99c" stroke-width="2"/>
   <rect x="580" y="340" width="440" height="110" fill="#2f2a26"/>
@@ -160,15 +161,16 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
   <g id="doors"></g>
  </svg>
  <div class="desk">
-  <div class="plate"><b>Accueil · Billetterie</b><span>Bonjour ! Quelle salle souhaitez-vous visiter ?</span></div>
+  <div class="plate"><b>Accueil - Billetterie</b><span>Bonjour ! Quelle salle souhaitez-vous visiter ?</span></div>
   <nav id="deskNav" aria-label="Salles du musée"></nav>
  </div>
  <div id="curtain">
   <div class="welcome">
-   <h1>Bienvenue à Moving Frame</h1>
+   <p class="kick">Bienvenue</p>
+   <h1>MOVING FRAME</h1>
    <p class="sub">L’animation à l’ère du numérique</p>
-   <p>Du folioscope que l'on feuillette du pouce aux images créées par une intelligence artificielle, ce musée retrace plus d'un siècle d'art de l'animation.</p>
-   <p>Quatre salles, quatre époques : l'image par image, le passage au numérique, les images de synthèse et l'IA. Chaque salle présente ses œuvres, que vous pourrez commenter et aimer une fois connecté.</p>
+   <p>Du dessin animé peint à la main aux images créées par une intelligence artificielle, cette exposition retrace la façon dont le numérique a transformé l'art de l'animation.</p>
+   <p>Trois salles, trois techniques : l'animation 2D, l'animation 3D et l'animation générative par l'IA. Chaque salle présente ses œuvres, que vous pourrez commenter et aimer une fois connecté.</p>
    <p>Le guichet d'accueil vous orientera vers la porte de votre choix.</p>
    <div class="row"><button class="main" id="bRaise">Lever le rideau</button><button id="bBack0">Revenir à la façade</button></div>
   </div>
@@ -192,30 +194,22 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- Contenu ---------- */
 const ROOMS=[
- {id:'salle-1',t:'Image par image',d:'1868 – 1937',c:'#b5651d',pal:['#f3efe8','#d9c7a3','#b5651d','#3b2f24'],
-  p:"Avant les ordinateurs, chaque image était dessinée à la main. En les faisant défiler vite, l'œil croit voir un mouvement. Les feuilles transparentes (les cellulos) ont ensuite permis de ne redessiner que ce qui bouge.",
+ {id:'salle-1',t:'Animation 2D',d:'1937 – 1999',c:'#3f6fa8',pal:['#f3efe8','#9fc0e0','#3f6fa8','#e8a87c'],
+  p:"Des personnages dessinés à plat, image après image. Chez Disney, le dessin à la main règne pendant des décennies ; dans les années 1990, l'ordinateur prend en charge la couleur et l'assemblage des images, sans remplacer le trait.",
   w:[
-   ['flip','Le folioscope',"John Barnes Linnett, brevet de 1868","Un petit carnet dont chaque page montre le sujet un peu décalé. On le feuillette du pouce et le dessin s'anime : c'est le principe de tout le cinéma d'animation."],
-   ['flip','Fantasmagorie',"Émile Cohl, 1908","Souvent considéré comme le premier dessin animé : des centaines de dessins au trait, filmés un par un. Les personnages se transforment sans cesse, comme dans un rêve."],
-   ['flip','Gertie le dinosaure',"Winsor McCay, 1914","McCay dialoguait sur scène avec son dinosaure dessiné : un des premiers personnages animés dotés d'une vraie personnalité."],
-   ['cel','Le cellulo',"Earl Hurd, brevet de 1914","Le décor est peint une seule fois ; le personnage est dessiné sur une feuille transparente posée par-dessus. Comme des calques superposés : on ne refait que ce qui bouge."],
-   ['cel','Steamboat Willie',"Walt Disney et Ub Iwerks, 1928","Un des premiers dessins animés au son synchronisé : la musique et les bruits tombent pile sur les images."],
-   ['cel','Blanche-Neige et les Sept Nains',"Studios Disney, 1937","Le premier long métrage d'animation des studios Disney, entièrement peint sur cellulos."]]},
- {id:'salle-2',t:'Le passage au numérique',d:'1989 – 1999',c:'#3f6fa8',pal:['#f3efe8','#9fc0e0','#3f6fa8','#e8a87c'],
-  p:"Dans les années 1990, l'ordinateur entre dans les studios sans remplacer le dessin : on scanne les dessins faits à la main, puis on les colorie et on les assemble à l'écran. Les premiers décors en 3D se mêlent au trait.",
-  w:[
+   ['cel','Blanche-Neige et les Sept Nains',"Studios Disney, 1937","Le premier long métrage d'animation des studios Disney. Chaque image est dessinée sur papier puis peinte à la main sur une feuille transparente, le cellulo."],
    ['pix','Le système CAPS',"Disney et Pixar, 1989","Un logiciel qui colorie et assemble les dessins scannés : la peinture des cellulos devient numérique. Comme passer du pinceau au pot de peinture d'un logiciel de dessin."],
-   ['pix','Bernard et Bianca au pays des kangourous',"Studios Disney, 1990","Le premier long métrage réalisé entièrement avec le système CAPS, sans aucun cellulo peint à la main."],
    ['pix','La Belle et la Bête, la scène du bal',"Studios Disney, 1991","Les personnages sont dessinés à la main, mais la salle de bal est un décor en 3D : la caméra peut tourner autour d'eux."],
+   ['pix','Le Roi lion, la ruée des gnous',"Studios Disney, 1994","Des centaines de gnous dévalent la gorge : ils sont générés par ordinateur puis rendus pour ressembler au dessin du reste du film."],
    ['pix','Princesse Mononoké',"Studio Ghibli, 1997","Le studio commence à mêler peinture numérique et images de synthèse à son dessin traditionnel, par petites touches."]]},
- {id:'salle-3',t:'Les images de synthèse',d:'1986 – 2018',c:'#1f8a8a',pal:['#f3efe8','#9ed6d0','#1f8a8a','#f2c14e'],
-  p:"Ici, plus rien n'est dessiné image par image : on construit des personnages en volume dans l'ordinateur, on les anime comme des marionnettes virtuelles, puis l'ordinateur calcule chaque image avec sa lumière.",
+ {id:'salle-2',t:'Animation 3D',d:'1986 – 2006',c:'#2f8f5b',pal:['#f3efe8','#a9dcbf','#2f8f5b','#f2c14e'],
+  p:"Ici, plus rien n'est dessiné à plat : on construit des personnages en volume dans l'ordinateur, on les anime comme des marionnettes virtuelles, puis l'ordinateur calcule chaque image avec sa lumière.",
   w:[
    ['cg','Luxo Jr.',"Pixar, John Lasseter, 1986","Deux lampes de bureau jouent avec un ballon : un court métrage qui prouve qu'un objet en images de synthèse peut exprimer des émotions."],
    ['cg','Toy Story',"Pixar, 1995","Le premier long métrage entièrement réalisé en images de synthèse."],
    ['cg','Shrek',"DreamWorks, 2001","Premier lauréat de l'Oscar du meilleur film d'animation, créé en 2002."],
-   ['cg','Spider-Man : New Generation',"Sony Pictures Animation, 2018","La 3D imite l'aspect d'une bande dessinée imprimée : trames, traits et décalages de couleurs. Le numérique revient vers le dessin."]]},
- {id:'salle-4',t:"L'intelligence artificielle",d:"2015 – aujourd'hui",c:'#6b4fa0',pal:['#f3efe8','#cbbfe6','#6b4fa0','#1fb59a'],
+   ['cg','Happy Feet',"George Miller, Warner Bros., 2006","Les danses des manchots s'appuient sur la capture de mouvement de vrais danseurs de claquettes. Oscar du meilleur film d'animation en 2007."]]},
+ {id:'salle-3',t:'Animation générative',d:"2015 – aujourd'hui",c:'#6b4fa0',pal:['#f3efe8','#cbbfe6','#6b4fa0','#3f6fa8'],
   p:"Les outils d'IA peuvent générer les images intermédiaires, appliquer un style ou créer une séquence à partir d'une simple phrase. Ils posent aussi des questions : droits d'auteur, place des animateurs, originalité.",
   w:[
    ['ai','Les images intermédiaires',"Outils d'interpolation, années 2020","L'animateur dessine les poses clés et l'IA propose les dessins entre deux. C'est le travail de l'intervalliste, en partie automatisé."],
@@ -257,13 +251,13 @@ $('rooms').innerHTML=ROOMS.map((r,n)=>`
 </section>`).join('');
 
 $('floorLines').innerHTML=[...Array(25)].map((_,i)=>{const k=i-12;return`<path d="M${800+k*62.5} 700L${800+k*140} 1400"/>`}).join('')+[730,770,825,900,1000].map(y=>`<path d="M-800 ${y}H2400"/>`).join('');
-const DX=[425,675,925,1175];
-const short=['Image par image','Le numérique','La synthèse',"L'IA"];
+const DX=[500,800,1100];
+const short=['Animation 2D','Animation 3D','Animation IA'];
 $('doors').innerHTML=ROOMS.map((r,i)=>{const x=DX[i];return`
  <g class="door-hit" data-door="${r.id}" role="button" tabindex="0" aria-label="Porte de la salle ${i+1} : ${esc(r.t)}">
   <rect x="${x-95}" y="296" width="190" height="68" fill="${r.c}"/>
-  <text x="${x}" y="324" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-weight="600" font-size="24" fill="#fff">Salle ${i+1}</text>
-  <text x="${x}" y="352" text-anchor="middle" font-family="Figtree,sans-serif" font-size="19" fill="#fff">${esc(short[i])}</text>
+  <text x="${x}" y="324" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="24" fill="#fff">Salle ${i+1}</text>
+  <text x="${x}" y="352" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="20" fill="#fff">${esc(short[i])}</text>
   <rect x="${x-90}" y="372" width="180" height="328" fill="#d8ccb6"/>
   <rect x="${x-80}" y="382" width="160" height="318" fill="#fff2c9" class="glow"/>
   <rect x="${x-72}" y="390" width="144" height="310" fill="url(#oak2)"/>
@@ -275,13 +269,13 @@ $('deskNav').innerHTML=ROOMS.map((r,i)=>`<button data-room="${r.id}"><i style="b
 
 /* ---------- Plan en encart ---------- */
 function drawMap(cur){
- const dot=cur==='facade'?[66,104]:cur==='hall'?[66,80]:[20+ROOMS.findIndex(r=>r.id===cur)*30.5,32];
+ const dot=cur==='facade'?[66,104]:cur==='hall'?[66,80]:[25+ROOMS.findIndex(r=>r.id===cur)*40.7,32];
  $('map').innerHTML=`<rect data-go="hall" x="6" y="46" width="120" height="48" rx="3" fill="${cur==='hall'?'#e8d9bd':'#efe6d6'}" stroke="#4a3020"><title>Atrium</title></rect>
- <text x="66" y="66" text-anchor="middle" font-size="11" font-family="Figtree" fill="#4a3020" pointer-events="none">Atrium</text>
- ${ROOMS.map((r,i)=>`<rect data-go="${r.id}" x="${6+i*30.5}" y="6" width="28" height="36" rx="3" fill="${cur===r.id?r.c:'#fff'}" stroke="${r.c}" stroke-width="2"><title>Salle ${i+1} : ${esc(r.t)}</title></rect>
-  <text x="${20+i*30.5}" y="22" text-anchor="middle" font-size="12" font-family="Figtree" fill="${cur===r.id?'#fff':r.c}" pointer-events="none">${i+1}</text>`).join('')}
+ <text x="66" y="66" text-anchor="middle" font-size="11" font-family="Inter" fill="#4a3020" pointer-events="none">Atrium</text>
+ ${ROOMS.map((r,i)=>`<rect data-go="${r.id}" x="${6+i*40.7}" y="6" width="38" height="36" rx="3" fill="${cur===r.id?r.c:'#fff'}" stroke="${r.c}" stroke-width="2"><title>Salle ${i+1} : ${esc(r.t)}</title></rect>
+  <text x="${25+i*40.7}" y="22" text-anchor="middle" font-size="12" font-family="Inter" fill="${cur===r.id?'#fff':r.c}" pointer-events="none">${i+1}</text>`).join('')}
  <rect data-go="facade" x="50" y="94" width="32" height="6" fill="#7a4e2e"><title>Entrée</title></rect>
- <text x="66" y="113" text-anchor="middle" font-size="10" font-family="Figtree" fill="#4a3020" pointer-events="none">Entrée</text>
+ <text x="66" y="113" text-anchor="middle" font-size="10" font-family="Inter" fill="#4a3020" pointer-events="none">Entrée</text>
  <circle cx="${dot[0]}" cy="${dot[1]}" r="5" fill="#c8a14a" stroke="#4a3020" stroke-width="1.5" pointer-events="none"/>`;
 }
 $('map').addEventListener('click',e=>{const g=e.target.dataset?.go;if(g)nav(g)});
