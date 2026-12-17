@@ -11,7 +11,8 @@
 <body>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
-{{-- Logo animé (#55) : la vidéo se lance quand la fenêtre est active, se fige sur sa dernière image, puis un vortex mène à l'accueil --}}
+{{-- Logo animé (#55) : la vidéo, dessinée en plein écran sur la toile, se lance quand la fenêtre est active
+     et se fige sur sa dernière image ; puis un vortex s'ouvre au centre et dévoile l'accueil --}}
 @php
     // Ce que le navigateur télécharge pendant la vidéo, du plus utile au moins utile :
     // l'accueil, puis la visite des salles (pages, images, début des vidéos des œuvres).
@@ -35,7 +36,7 @@
 <main id="contenu" class="entree" x-data="entree" @click="cliquer()"
       data-prechargement="{{ json_encode($prechargement) }}"
       :class="{ 'entree--peinture': video, 'entree--vortex': vortex }">
-    <div class="entree__scene entree__cadre" x-ref="cadre">
+    <div class="entree__scene entree__cadre" x-show="!vortex">
         {{-- Image fixe : sans JavaScript, avec le mouvement réduit, ou si la vidéo ne peut pas se lancer --}}
         <img class="entree__logo" x-ref="image" src="{{ Vite::asset('resources/images/entree/logo-anime-derniere-image-720.jpg') }}"
              srcset="{{ Vite::asset('resources/images/entree/logo-anime-derniere-image-720.jpg') }} 1280w,
@@ -52,7 +53,7 @@
         </video>
     </div>
 
-    <div class="entree__bas">
+    <div class="entree__bas" x-show="!vortex">
         <h1 class="entree__titre">
             <img src="{{ Vite::asset('resources/images/entree/titre.png') }}" alt="Moving Frame">
             <span>L'animation à l'ère du numérique</span>
@@ -63,7 +64,11 @@
 
     <button class="entree__passer" type="button" x-show="!vortex" @click.stop="entrer()">Passer</button>
 
-    {{-- Toile du vortex : placée après la scène pour passer par-dessus --}}
+    {{-- L'accueil, chargé pendant la vidéo et dévoilé par le vortex ; sa taille est celle de la fenêtre --}}
+    <iframe class="entree__accueil" x-ref="accueil" x-show="vortex" x-cloak title="Accueil du musée"
+            width="0" height="0" frameborder="0" tabindex="-1" aria-hidden="true"></iframe>
+
+    {{-- Toile de la vidéo plein écran et du vortex : placée après la scène pour passer par-dessus --}}
     <canvas class="entree__toile" x-ref="toile" aria-hidden="true"></canvas>
 
     <noscript>

@@ -1,11 +1,10 @@
-// Page d'entrée (#55) : le logo animé se joue quand la fenêtre est active et se fige sur sa
-// dernière image. 1,5 s plus tard, l'image est aspirée dans un vortex qui s'efface, puis on va à l'accueil,
-// préchargé pendant la lecture avec la visite des salles.
+// Page d'entrée (#55) : le logo animé occupe tout l'écran (dessiné sur la toile, quitte à rogner les marges).
+// Il ne se joue que quand la fenêtre est active et se fige sur sa dernière image. 1,5 s plus tard, un vortex
+// au centre de l'écran s'ouvre en spirale et dévoile l'accueil, chargé derrière pendant la lecture.
 
 const PAUSE_FIN = 1500; // durée de l'image figée avant le vortex, en millisecondes
-const DUREE_VORTEX = 1800;
-const ANNEAUX = 40; // le vortex est dessiné en anneaux elliptiques qui tournent de plus en plus vite vers le centre
-const TOURS = 2.2; // rotation du centre à la fin, en tours
+const DUREE_VORTEX = 2200;
+const LARGEUR_CALCUL = 960; // le vortex est calculé à cette largeur puis agrandi à l'écran
 
 const fenetreActive = () => document.visibilityState === 'visible' && document.hasFocus();
 const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,58 +16,83 @@ function videoPossible(video) {
         || video.canPlayType('video/mp4') !== '');
 }
 
-// Une image du vortex. p va de 0 (image intacte) à 1 (tout est aspiré et effacé).
-function dessinerVortex(ctx, source, cadre, fond, p) {
+// Dessine la source sur tout le contexte sans la déformer : les bords qui dépassent sont rognés.
+function couvrir(ctx, source) {
     const { width: l, height: h } = ctx.canvas;
-    const cx = cadre.x + cadre.l / 2;
-    const cy = cadre.y + cadre.h / 2;
-    const rayon = Math.hypot(cadre.l, cadre.h) / 2;
-    const aplati = cadre.h / cadre.l; // ellipse du vortex : celle de l'image
+    const ls = source.videoWidth || source.naturalWidth;
+    const hs = source.videoHeight || source.naturalHeight;
+    if (!ls || !hs) return;
+    const k = Math.max(l / ls, h / hs);
+    ctx.drawImage(source, (l - ls * k) / 2, (h - hs * k) / 2, ls * k, hs * k);
+}
 
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = fond;
-    ctx.fillRect(0, 0, l, h);
+// Prépare le calcul du vortex : l'image de départ en petit, et pour chaque pixel sa distance et son angle au centre.
+function preparerVortex(source, l, h) {
+    const lc = Math.min(LARGEUR_CALCUL, l);
+    const hc = Math.round((lc * h) / l);
+    const petit = document.createElement('canvas');
+    petit.width = lc;
+    petit.height = hc;
+    const ctx = petit.getContext('2d', { willReadFrequently: true });
+    couvrir(ctx, source);
 
-    // Calque du vortex, dessiné à part pour pouvoir lui donner un bord diffus.
-    const calque = dessinerVortex.calque ??= document.createElement('canvas');
-    calque.width = l;
-    calque.height = h;
-    const c = calque.getContext('2d');
-    const echelle = 1 - 0.85 * p * p; // le vortex tourne d'abord sur place, puis se resserre
-
-    for (let i = 0; i < ANNEAUX; i++) {
-        const r = 1 - i / ANNEAUX; // de l'extérieur vers le centre
-        const angle = p * TOURS * 2 * Math.PI * (1 - r) ** 1.6;
-        c.save();
-        c.beginPath();
-        c.ellipse(cx, cy, rayon * r * echelle, rayon * r * echelle * aplati, 0, 0, 2 * Math.PI);
-        c.clip();
-        c.translate(cx, cy);
-        c.rotate(angle);
-        c.scale(echelle * (1 - 0.25 * p * r), echelle * (1 - 0.25 * p * r));
-        c.drawImage(source, -cadre.l / 2, -cadre.h / 2, cadre.l, cadre.h);
-        c.restore();
+    const n = lc * hc;
+    const rayon = new Float32Array(n);
+    const angle = new Float32Array(n);
+    for (let y = 0, i = 0; y < hc; y++) {
+        for (let x = 0; x < lc; x++, i++) {
+            rayon[i] = Math.hypot(x - lc / 2, y - hc / 2);
+            angle[i] = Math.atan2(y - hc / 2, x - lc / 2);
+        }
     }
+    return {
+        petit, ctx, lc, hc, rayon, angle,
+        depart: ctx.getImageData(0, 0, lc, hc).data,
+        image: ctx.createImageData(lc, hc),
+        diagonale: Math.hypot(lc, hc) / 2,
+    };
+}
 
-    // Bord diffus : un dégradé elliptique qui se resserre et s'éteint.
-    c.globalCompositeOperation = 'destination-in';
-    c.save();
-    c.translate(cx, cy);
-    c.scale(1, aplati);
-    const bord = Math.max(1, rayon * echelle * (1 - 0.6 * p));
-    const degrade = c.createRadialGradient(0, 0, 0, 0, 0, bord);
-    degrade.addColorStop(0, `rgb(0 0 0 / ${1 - p})`);
-    degrade.addColorStop(Math.max(0.05, 0.75 - 0.6 * p), `rgb(0 0 0 / ${(1 - p) * 0.9})`);
-    degrade.addColorStop(1, 'rgb(0 0 0 / 0)');
-    c.fillStyle = degrade;
-    c.fillRect(-l, -h / aplati, 2 * l, 2 * h / aplati);
-    c.restore();
+// Une image du vortex, p de 0 à 1 : l'image s'enroule autour du centre et s'écarte,
+// et un trou au bord diffus et spiralé s'ouvre du centre vers les bords.
+function dessinerVortex(ctx, v, p) {
+    const { lc, hc, rayon, angle, depart, diagonale: D } = v;
+    const sortie = v.image.data;
+    const e = adoucir(p);
+    const cx = lc / 2;
+    const cy = hc / 2;
+    const flou = 0.16 * D;
 
-    ctx.drawImage(calque, 0, 0);
+    for (let i = 0; i < rayon.length; i++) {
+        const r = rayon[i];
+        const phi = angle[i];
+        const bord = e * 1.35 * D + 0.1 * D * Math.sin(2 * (phi - 3 * Math.PI * e) + (6 * r) / D) - 0.15 * D;
+        const opacite = Math.min(1, Math.max(0, (r - bord + flou) / (2 * flou)));
+        const o = i * 4;
+        if (opacite === 0) {
+            sortie[o + 3] = 0;
+            continue;
+        }
+        const torsion = e * 3.5 * Math.PI * Math.exp(-r / (0.6 * D));
+        const rs = r * (1 - 0.35 * e);
+        const a = phi - torsion;
+        const sx = Math.min(lc - 1, Math.max(0, Math.round(cx + rs * Math.cos(a))));
+        const sy = Math.min(hc - 1, Math.max(0, Math.round(cy + rs * Math.sin(a))));
+        const s = (sy * lc + sx) * 4;
+        sortie[o] = depart[s];
+        sortie[o + 1] = depart[s + 1];
+        sortie[o + 2] = depart[s + 2];
+        sortie[o + 3] = 255 * opacite;
+    }
+    v.ctx.putImageData(v.image, 0, 0);
+
+    const { width: l, height: h } = ctx.canvas;
+    ctx.clearRect(0, 0, l, h);
+    ctx.drawImage(v.petit, 0, 0, l, h);
 }
 
 export default () => ({
-    video: false, // vrai : la vidéo est affichée ; faux : l'image fixe
+    video: false, // vrai : la vidéo est dessinée en plein écran ; faux : l'image fixe
     fini: false,
     vortex: false,
     minuteur: null,
@@ -79,16 +103,46 @@ export default () => ({
         if (!videoPossible(video)) return this.versImage();
 
         this.video = true;
+        this.redimensionner();
+        window.addEventListener('resize', () => this.redimensionner());
+
+        video.addEventListener('loadeddata', () => this.peindre());
+        video.addEventListener('play', () => this.suivreLecture());
+        video.addEventListener('canplaythrough', () => this.precharger(), { once: true });
         video.preload = 'auto';
         video.load();
-
-        video.addEventListener('canplaythrough', () => this.precharger(), { once: true });
 
         const suivre = () => this.suivreFenetre();
         document.addEventListener('visibilitychange', suivre);
         window.addEventListener('focus', suivre);
         window.addEventListener('blur', suivre);
         suivre();
+    },
+
+    redimensionner() {
+        if (this.vortex) return;
+        const toile = this.$refs.toile;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        toile.width = window.innerWidth * ratio;
+        toile.height = window.innerHeight * ratio;
+        if (this.video) this.peindre();
+    },
+
+    // Recopie l'image courante de la vidéo sur la toile, qui couvre toute la page.
+    peindre() {
+        if (!this.vortex) couvrir(this.$refs.toile.getContext('2d'), this.$refs.video);
+    },
+
+    suivreLecture() {
+        const video = this.$refs.video;
+        const suivante = () => {
+            this.peindre();
+            if (!video.paused && !video.ended) attendre();
+        };
+        const attendre = () => (video.requestVideoFrameCallback
+            ? video.requestVideoFrameCallback(suivante)
+            : requestAnimationFrame(suivante));
+        attendre();
     },
 
     // La vidéo ne tourne que dans la fenêtre active : sinon elle attend ou se met en pause.
@@ -101,14 +155,15 @@ export default () => ({
         }
     },
 
-    // Une fois la vidéo prête, le navigateur prépare l'accueil et la visite en arrière-plan :
-    // rendu complet de l'accueil là où c'est possible (règles de spéculation), simple téléchargement ailleurs.
-    // Les vidéos des œuvres ne sont préchargées que sur une connexion rapide.
+    // Pendant la lecture, l'accueil se charge dans le cadre caché (il servira de fond au vortex),
+    // et le navigateur télécharge la visite des salles. Les vidéos des œuvres seulement sur une connexion rapide.
     precharger() {
         if (this.precharge) return;
         this.precharge = true;
         const { accueil, pages = [], fichiers = [], videos = [] } = JSON.parse(this.$refs.toile.parentElement.dataset.prechargement || '{}');
         if (!accueil) return;
+
+        if (this.video && !mouvementReduit()) this.$refs.accueil.src = accueil;
 
         if (HTMLScriptElement.supports?.('speculationrules')) {
             const regles = document.createElement('script');
@@ -122,7 +177,7 @@ export default () => ({
 
         const connexion = navigator.connection;
         const lente = connexion?.saveData || ['slow-2g', '2g', '3g'].includes(connexion?.effectiveType);
-        const urls = [accueil, ...pages, ...(lente ? [] : [...fichiers, ...videos])];
+        const urls = [...pages, ...(lente ? [] : [...fichiers, ...videos])];
         for (const url of urls) {
             const lien = document.createElement('link');
             lien.rel = 'prefetch';
@@ -132,17 +187,18 @@ export default () => ({
     },
 
     versImage() {
-        this.precharger();
         this.video = false;
+        this.precharger();
         this.finir();
     },
 
     finir() {
         if (this.fini) return;
         this.fini = true;
+        this.peindre();
         this.$nextTick(() => this.$refs.entrer.focus({ preventScroll: true }));
-        // Avec le mouvement réduit, pas de vortex : le visiteur entre avec le lien.
-        if (!mouvementReduit()) this.minuteur = setTimeout(() => this.lancerVortex(), PAUSE_FIN);
+        // Le vortex suit la vidéo plein écran ; avec l'image fixe, le visiteur entre avec le lien.
+        if (this.video) this.minuteur = setTimeout(() => this.lancerVortex(), PAUSE_FIN);
     },
 
     // Un clic pendant la lecture va à la dernière image ; sur l'image figée, il lance le vortex.
@@ -151,47 +207,33 @@ export default () => ({
         const video = this.$refs.video;
         if (video.duration) video.currentTime = video.duration;
         video.pause();
+        video.addEventListener('seeked', () => this.peindre(), { once: true });
         this.finir();
     },
 
     entrer() {
-        if (mouvementReduit()) return location.assign(this.$refs.entrer.href);
+        if (!this.video) return location.assign(this.$refs.entrer.href);
         this.lancerVortex();
     },
 
     lancerVortex() {
         if (this.vortex) return;
-        this.vortex = true;
         clearTimeout(this.minuteur);
-        this.$refs.video.pause();
+        this.precharger();
+        const video = this.$refs.video;
+        video.pause();
 
         const toile = this.$refs.toile;
-        const page = toile.parentElement; // la toile couvre toute la page d'entrée
-        const zone = page.getBoundingClientRect();
-        const scene = this.$refs.cadre.getBoundingClientRect();
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        toile.width = zone.width * ratio;
-        toile.height = zone.height * ratio;
-        const ctx = toile.getContext('2d');
-
-        const source = this.video ? this.$refs.video : this.$refs.image;
-        // L'image occupe le cadre sans être déformée (comme object-fit: contain).
-        const ls = source.videoWidth || source.naturalWidth || 16;
-        const hs = source.videoHeight || source.naturalHeight || 9;
-        const k = Math.min(scene.width / ls, scene.height / hs) * ratio;
-        const cadre = {
-            l: ls * k,
-            h: hs * k,
-            x: (scene.left - zone.left) * ratio + (scene.width * ratio - ls * k) / 2,
-            y: (scene.top - zone.top) * ratio + (scene.height * ratio - hs * k) / 2,
-        };
-        const couleur = getComputedStyle(page).backgroundColor;
-        const fond = !couleur || couleur === 'transparent' || couleur.endsWith(', 0)') ? '#fff' : couleur;
+        const v = preparerVortex(video, toile.width, toile.height);
+        const cadre = this.$refs.accueil;
+        cadre.width = window.innerWidth;
+        cadre.height = window.innerHeight;
+        this.vortex = true; // affiche l'accueil sous la toile, à la place de la scène
 
         const debut = performance.now();
         const image = (maintenant) => {
             const p = Math.min(1, (maintenant - debut) / DUREE_VORTEX);
-            dessinerVortex(ctx, source, cadre, fond, adoucir(p));
+            dessinerVortex(toile.getContext('2d'), v, p);
             if (p < 1) return requestAnimationFrame(image);
             location.assign(this.$refs.entrer.href);
         };
