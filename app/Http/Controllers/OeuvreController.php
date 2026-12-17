@@ -147,7 +147,10 @@ class OeuvreController extends Controller
                 ->where('editable', true)
                 ->get();
 
-        return view('oeuvres.create', compact('salles'));
+        return view('oeuvres.create', [
+            'salles' => $salles,
+            'tags' => Tag::query()->orderBy('intitule')->get(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -163,6 +166,8 @@ class OeuvreController extends Controller
             'salle_id'    => 'nullable|integer|exists:salles,id',
             'coord_x'     => 'nullable|integer|min:0|required_with:salle_id',
             'coord_y'     => 'nullable|integer|min:0|required_with:salle_id',
+            'tags'        => 'nullable|array',
+            'tags.*'      => 'integer|distinct|exists:tags,id',
         ]);
 
         $user = $request->user();
@@ -177,7 +182,7 @@ class OeuvreController extends Controller
             $data['coord_x'] = $data['coord_y'] = null;
         }
 
-        Oeuvre::create([
+        $oeuvre = Oeuvre::create([
             'user_id'       => $user->id,
             'salle_id'      => $data['salle_id'] ?? null,
             'nom'           => $data['nom'],
@@ -191,6 +196,8 @@ class OeuvreController extends Controller
             'valide'        => true,
         ]);
 
+        $oeuvre->tags()->sync($data['tags'] ?? []);
+
         return redirect()->route('salles.index')
             ->with('success', 'Œuvre créée avec succès.');
     }
@@ -199,7 +206,10 @@ class OeuvreController extends Controller
     {
         Gate::authorize('update', $oeuvre);
 
-        return view('oeuvres.edit', compact('oeuvre'));
+        return view('oeuvres.edit', [
+            'oeuvre' => $oeuvre,
+            'tags' => Tag::query()->orderBy('intitule')->get(),
+        ]);
     }
 
     public function update(Request $request, Oeuvre $oeuvre): RedirectResponse
@@ -212,6 +222,8 @@ class OeuvreController extends Controller
             'description' => 'required|string',
             'media'       => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4|max:51200',
             'thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'tags'        => 'nullable|array',
+            'tags.*'      => 'integer|distinct|exists:tags,id',
         ]);
 
         $updates = [
@@ -235,6 +247,7 @@ class OeuvreController extends Controller
         }
 
         $oeuvre->update($updates);
+        $oeuvre->tags()->sync($data['tags'] ?? []);
 
         return redirect()->route('oeuvres.show', $oeuvre)
             ->with('success', 'Œuvre modifiée avec succès.');
