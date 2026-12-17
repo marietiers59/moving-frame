@@ -54,6 +54,38 @@ body:has(.visite) { overflow: hidden; }
   max-width: 240px; max-height: 160px;
 }
 
+/* Mascotte : le perso du logo, debout sur le bord gauche de la barre */
+.visite-mascotte {
+  position: fixed; z-index: 61;
+  left: calc(50% - min(310px, 50vw - 16px) + 6px); bottom: 92px;
+  height: clamp(80px, 17vh, 150px);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .18));
+  animation: visite-mascotte-souffle 2.4s ease-in-out infinite;
+}
+.visite-mascotte.vers-gauche { scale: -1 1; }
+/* .9s : la durée de la rotation de l'anneau */
+.visite-mascotte.marche { animation: visite-mascotte-marche .9s ease-in-out; }
+
+@keyframes visite-mascotte-souffle {
+  50% { transform: scale(1.02, .97); }
+}
+@keyframes visite-mascotte-marche {
+  0%   { transform: scale(1.1, .85); }
+  15%  { transform: translateY(-34px) rotate(8deg) scale(.94, 1.08); }
+  30%  { transform: scale(1.12, .84); }
+  45%  { transform: translateY(-26px) rotate(-6deg) scale(.95, 1.06); }
+  60%  { transform: scale(1.1, .86); }
+  75%  { transform: translateY(-18px) rotate(10deg) scale(.96, 1.05); }
+  90%  { transform: scale(1.05, .93); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visite-mascotte, .visite-mascotte.marche { animation: none; }
+}
+
 /* Fiche d'œuvre : même DA que l'accueil (fond beige, Inter Titre, Bella, boutons noirs) */
 .visite-modale {
   width: min(900px, 94vw);

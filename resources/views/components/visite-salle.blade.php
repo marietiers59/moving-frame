@@ -38,6 +38,9 @@
         <div class="visite-camera"><div class="visite-anneau"></div></div>
     </div>
 
+    {{-- Mascotte du musée : le perso du logo marche quand on change de mur (décorative) --}}
+    <img class="visite-mascotte" src="{{ Vite::asset('resources/images/visite/mascotte.png') }}" alt="" aria-hidden="true">
+
     @if (trim($slot) !== '')
         <aside class="visite-salles">{{ $slot }}</aside>
     @endif
