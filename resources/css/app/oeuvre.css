@@ -61,6 +61,9 @@
 .oeuvre-page__actions button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; font: inherit; }
 
 /* Panneaux sous la fiche : commentaires et œuvres similaires, même verre dépoli que la fiche */
+/* Cible du lien « Écrire un commentaire » de la visite : marge pour ne pas passer sous l'en-tête collant */
+.oeuvre-page__commentaires { scroll-margin-top: 110px; }
+
 .oeuvre-panneau {
     padding: 32px;
     background: rgba(225, 216, 216, 0.641);
