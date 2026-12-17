@@ -6,7 +6,6 @@ use App\Models\Oeuvre;
 use App\Models\Salle;
 use App\Models\User;
 use App\Role;
-use Illuminate\Auth\Access\Response;
 
 class OeuvrePolicy
 {

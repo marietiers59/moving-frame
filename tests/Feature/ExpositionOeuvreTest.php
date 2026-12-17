@@ -18,7 +18,7 @@ beforeEach(function () {
     $this->salle = Salle::factory()->create(['user_id' => $this->commissaire->id, 'editable' => true]);
 });
 
-test("le commissaire expose une œuvre sans salle dans sa salle", function () {
+test('le commissaire expose une œuvre sans salle dans sa salle', function () {
     $oeuvre = Oeuvre::factory()->create(['salle_id' => null, 'coord_x' => null, 'coord_y' => null]);
 
     $this->actingAs($this->commissaire)->get(route('oeuvres.show', $oeuvre))
@@ -46,7 +46,7 @@ test("un commissaire ne peut pas exposer dans la salle d'un autre", function () 
     expect($oeuvre->refresh()->salle_id)->toBeNull();
 });
 
-test("une œuvre déjà exposée ne change pas de salle", function () {
+test('une œuvre déjà exposée ne change pas de salle', function () {
     $autreSalle = Salle::factory()->create(['user_id' => $this->commissaire->id]);
     $oeuvre = Oeuvre::factory()->create(['salle_id' => $autreSalle->id]);
 
@@ -57,7 +57,7 @@ test("une œuvre déjà exposée ne change pas de salle", function () {
     expect($oeuvre->refresh()->salle_id)->toBe($autreSalle->id);
 });
 
-test("le commissaire retire une œuvre de sa salle", function () {
+test('le commissaire retire une œuvre de sa salle', function () {
     $oeuvre = Oeuvre::factory()->create(['salle_id' => $this->salle->id, 'coord_x' => 5, 'coord_y' => 5]);
 
     $this->actingAs($this->commissaire)->patch(route('oeuvres.retirer', $oeuvre))
@@ -68,7 +68,7 @@ test("le commissaire retire une œuvre de sa salle", function () {
         ->and($oeuvre->coord_x)->toBeNull();
 });
 
-test("un visiteur ne peut ni exposer ni retirer, et ne voit aucun des deux formulaires", function () {
+test('un visiteur ne peut ni exposer ni retirer, et ne voit aucun des deux formulaires', function () {
     $exposee = Oeuvre::factory()->create(['salle_id' => $this->salle->id]);
     $libre = Oeuvre::factory()->create(['salle_id' => null]);
 

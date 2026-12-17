@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\Models\Commentaire;
 use App\Models\User;
 use App\Role;
-use Illuminate\Auth\Access\Response;
 
 class CommentairePolicy
 {

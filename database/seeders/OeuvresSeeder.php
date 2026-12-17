@@ -2,18 +2,20 @@
 
 namespace Database\Seeders;
 
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Database\Seeder;
 
-class OeuvresSeeder extends Seeder {
+class OeuvresSeeder extends Seeder
+{
     /**
      * Les œuvres exposées. salle_id renvoie aux salles de SallesSeeder ; media_url et thumbnail_url sont relatifs au disque public.
      *
      * @return void
      */
-    public function run() {
+    public function run()
+    {
         $oeuvres = [
             [
                 'nom' => 'Space Invaders',
