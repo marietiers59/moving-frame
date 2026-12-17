@@ -47,7 +47,7 @@
 
     <nav class="visite-barre" aria-label="Parcours des œuvres">
         <button class="visite-pas gauche" type="button" aria-label="Œuvre précédente">{!! $pas !!}</button>
-        <span class="visite-barre__salle">{{ $salle->nom }}</span>
+        <h1 class="visite-barre__salle">{{ $salle->nom }}</h1>
         <span class="visite-barre__compteur"></span>
         <div class="visite-barre__infos">
             <strong class="visite-barre__nom"></strong>
