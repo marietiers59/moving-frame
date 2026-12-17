@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nom', 100);
             $table->string('theme', 50);
             $table->text('description');
-            $table->string('plan_url',150);
+            $table->string('plan_url', 150);
             $table->boolean('entree')->default(false);
             $table->boolean('editable')->default(false);
             $table->timestamps();

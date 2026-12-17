@@ -16,7 +16,7 @@ beforeEach(function () {
 
 // Bug #49 : supprimer une salle qui contient des œuvres provoquait une erreur 500.
 
-test("supprimer une salle garde ses œuvres, sans salle ni coordonnées", function () {
+test('supprimer une salle garde ses œuvres, sans salle ni coordonnées', function () {
     $admin = User::factory()->create(['role' => Role::ADMIN->value, 'password' => 'password']);
     $salle = Salle::factory()->create(['user_id' => $this->createur->id, 'entree' => false]);
     $oeuvre = Oeuvre::factory()->create(['salle_id' => $salle->id, 'coord_x' => 120, 'coord_y' => 40]);
@@ -31,7 +31,7 @@ test("supprimer une salle garde ses œuvres, sans salle ni coordonnées", functi
         ->and($oeuvre->coord_y)->toBeNull();
 });
 
-test("la fiche et la recherche affichent une œuvre sans salle", function () {
+test('la fiche et la recherche affichent une œuvre sans salle', function () {
     $salle = Salle::factory()->create(['user_id' => $this->createur->id, 'entree' => false]);
     $oeuvre = Oeuvre::factory()->create(['salle_id' => $salle->id, 'nom' => 'Orpheline']);
     $salle->delete();

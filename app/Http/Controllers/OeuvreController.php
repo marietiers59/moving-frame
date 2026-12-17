@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Oeuvre;
 use App\Models\Salle;
 use App\Models\Tag;
+use App\Role;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use App\Role;
-use Illuminate\Http\RedirectResponse;
 
 class OeuvreController extends Controller
 {
@@ -120,6 +120,7 @@ class OeuvreController extends Controller
 
         if ($request->expectsJson()) {
             $mon = $oeuvre->likes()->find($userId);
+
             return response()->json([
                 'likes' => $oeuvre->likes()->wherePivot('avis', true)->count(),
                 'dislikes' => $oeuvre->likes()->wherePivot('avis', false)->count(),
@@ -127,11 +128,6 @@ class OeuvreController extends Controller
             ]);
         }
 
-        return back();
-    }
-
-    public function annulerAvis(Request $request, Oeuvre $oeuvre){
-        $oeuvre->likes()->detach($request->user()->id);
         return back();
     }
 
@@ -158,16 +154,16 @@ class OeuvreController extends Controller
         Gate::authorize('create', Oeuvre::class);
 
         $data = $request->validate([
-            'nom'         => 'required|string|max:100',
-            'auteur'      => 'required|string|max:100',
+            'nom' => 'required|string|max:100',
+            'auteur' => 'required|string|max:100',
             'description' => 'required|string',
-            'media'       => 'required|file|mimes:jpg,jpeg,png,webp,mp4|max:51200',
-            'thumbnail'   => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'salle_id'    => 'nullable|integer|exists:salles,id',
-            'coord_x'     => 'nullable|integer|min:0|required_with:salle_id',
-            'coord_y'     => 'nullable|integer|min:0|required_with:salle_id',
-            'tags'        => 'nullable|array',
-            'tags.*'      => 'integer|distinct|exists:tags,id',
+            'media' => 'required|file|mimes:jpg,jpeg,png,webp,mp4,mp3,ogg,wav,m4a|max:51200',
+            'thumbnail' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'salle_id' => 'nullable|integer|exists:salles,id',
+            'coord_x' => 'nullable|integer|min:0|required_with:salle_id',
+            'coord_y' => 'nullable|integer|min:0|required_with:salle_id',
+            'tags' => 'nullable|array',
+            'tags.*' => 'integer|distinct|exists:tags,id',
         ]);
 
         $user = $request->user();
@@ -176,24 +172,24 @@ class OeuvreController extends Controller
             $salle = Salle::findOrFail($data['salle_id']);
 
             if ($user->role !== Role::ADMIN && ($salle->user_id !== $user->id || ! $salle->editable)) {
-                abort(403, "Vous ne pouvez pas rattacher une œuvre à cette salle.");
+                abort(403, 'Vous ne pouvez pas rattacher une œuvre à cette salle.');
             }
         } else {
             $data['coord_x'] = $data['coord_y'] = null;
         }
 
         $oeuvre = Oeuvre::create([
-            'user_id'       => $user->id,
-            'salle_id'      => $data['salle_id'] ?? null,
-            'nom'           => $data['nom'],
-            'auteur'        => $data['auteur'],
-            'description'   => $data['description'],
+            'user_id' => $user->id,
+            'salle_id' => $data['salle_id'] ?? null,
+            'nom' => $data['nom'],
+            'auteur' => $data['auteur'],
+            'description' => $data['description'],
             'date_creation' => now(),
-            'media_url'     => $request->file('media')->store('oeuvres', 'public'),
+            'media_url' => $request->file('media')->store('oeuvres', 'public'),
             'thumbnail_url' => $request->file('thumbnail')->store('oeuvres/miniatures', 'public'),
-            'coord_x'       => $data['coord_x'],
-            'coord_y'       => $data['coord_y'],
-            'valide'        => true,
+            'coord_x' => $data['coord_x'],
+            'coord_y' => $data['coord_y'],
+            'valide' => true,
         ]);
 
         $oeuvre->tags()->sync($data['tags'] ?? []);
@@ -217,18 +213,18 @@ class OeuvreController extends Controller
         Gate::authorize('update', $oeuvre);
 
         $data = $request->validate([
-            'nom'         => 'required|string|max:100',
-            'auteur'      => 'required|string|max:100',
+            'nom' => 'required|string|max:100',
+            'auteur' => 'required|string|max:100',
             'description' => 'required|string',
-            'media'       => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4|max:51200',
-            'thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'tags'        => 'nullable|array',
-            'tags.*'      => 'integer|distinct|exists:tags,id',
+            'media' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,mp3,ogg,wav,m4a|max:51200',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'tags' => 'nullable|array',
+            'tags.*' => 'integer|distinct|exists:tags,id',
         ]);
 
         $updates = [
-            'nom'         => $data['nom'],
-            'auteur'      => $data['auteur'],
+            'nom' => $data['nom'],
+            'auteur' => $data['auteur'],
             'description' => $data['description'],
         ];
 
@@ -282,8 +278,8 @@ class OeuvreController extends Controller
     {
         $data = $request->validate([
             'salle_id' => 'required|integer|exists:salles,id',
-            'coord_x'  => 'required|integer|min:0',
-            'coord_y'  => 'required|integer|min:0',
+            'coord_x' => 'required|integer|min:0',
+            'coord_y' => 'required|integer|min:0',
         ]);
 
         if (! is_null($oeuvre->salle_id)) {
@@ -298,8 +294,8 @@ class OeuvreController extends Controller
 
         $oeuvre->update([
             'salle_id' => $salle->id,
-            'coord_x'  => $data['coord_x'],
-            'coord_y'  => $data['coord_y'],
+            'coord_x' => $data['coord_x'],
+            'coord_y' => $data['coord_y'],
         ]);
 
         return redirect()->route('salles.show', $salle)
@@ -314,8 +310,8 @@ class OeuvreController extends Controller
 
         $oeuvre->update([
             'salle_id' => null,
-            'coord_x'  => null,
-            'coord_y'  => null,
+            'coord_x' => null,
+            'coord_y' => null,
         ]);
 
         if ($salle) {

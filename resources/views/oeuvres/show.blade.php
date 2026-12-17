@@ -23,7 +23,7 @@
         <div class="oeuvre-page__infos">
             <p class="oeuvre-page__auteur">{{ $oeuvre->auteur }}</p>
             {{-- Une œuvre peut ne plus avoir de salle si la sienne a été supprimée (#49) --}}
-            <p class="oeuvre-page__meta">Thème : {{ $oeuvre->salle?->theme ?? 'aucune salle pour le moment' }}</p>
+            <p class="oeuvre-page__meta">Thème : {{ $oeuvre->theme ?? $oeuvre->salle?->theme ?? 'non renseigné' }}</p>
             <p class="oeuvre-page__texte">{{ $oeuvre->description }}</p>
 
             {{-- Gestion de l'œuvre : modifier (#20), exposer ou retirer (#21), supprimer (#22) --}}
@@ -123,7 +123,7 @@
         </div>
     </div>
 
-    <section class="oeuvre-panneau" aria-labelledby="titre-commentaires">
+    <section id="commentaires" class="oeuvre-panneau oeuvre-page__commentaires" aria-labelledby="titre-commentaires">
         <h2 class="oeuvre-page__titre-section" id="titre-commentaires">Commentaires</h2>
 
         @forelse ($oeuvre->commentaires as $commentaire)

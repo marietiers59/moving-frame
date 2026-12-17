@@ -2,16 +2,18 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
-class SallesSeeder extends Seeder {
+class SallesSeeder extends Seeder
+{
     /**
      * Les cinq salles du musée, dans l'ordre du parcours (ids 1 à 5 : ParcoursSeeder s'en sert).
      *
      * @return void
      */
-    public function run() {
+    public function run()
+    {
         $salles = [
             [
                 'nom' => 'Le pixel en mouvement',
