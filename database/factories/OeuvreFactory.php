@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Utils\Utils;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Salle;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Oeuvre>
@@ -23,6 +24,7 @@ class OeuvreFactory extends Factory {
             'auteur' => $this->faker->name(),
             'date_creation' => $this->faker->dateTimeBetween('-3 years', '-6 months'),
             'description' =>$this->faker->paragraph(),
+            'salle_id'      => Salle::factory(),
         ];
     }
 }

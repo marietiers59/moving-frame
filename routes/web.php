@@ -52,6 +52,17 @@ Route::get('/visite', [SalleController::class, 'visite'])->name("salles.visite")
 // Recherche et filtrage des œuvres (#27) : à déclarer avant /oeuvres/{oeuvre}
 Route::get('/oeuvres', [OeuvreController::class, 'index'])->name('oeuvres.index');
 
+Route::middleware(['auth'])->group(function () {
+    Route::get('/oeuvres/create', [OeuvreController::class, 'create'])->name('oeuvres.create');
+    Route::post('/oeuvres', [OeuvreController::class, 'store'])->name('oeuvres.store');
+    Route::get('/oeuvres/{oeuvre}/edit', [OeuvreController::class, 'edit'])->name('oeuvres.edit');
+    Route::put('/oeuvres/{oeuvre}', [OeuvreController::class, 'update'])->name('oeuvres.update');
+    Route::delete('/oeuvres/{oeuvre}', [OeuvreController::class, 'destroy'])->name('oeuvres.destroy');
+    Route::post('/oeuvres/{oeuvre}/exposer', [OeuvreController::class, 'expose'])->name('oeuvres.expose');
+    Route::patch('/oeuvres/{oeuvre}/retirer', [OeuvreController::class, 'retirer'])->name('oeuvres.retirer');
+});
+
+
 Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvres.show');
 Route::middleware('auth')->group(function () {
     Route::get('/salles/{salle}/parcours', [ParcoursController::class, 'edit'])->name('parcours.edit');
@@ -60,6 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/salles/{salle}/placement', [PlacementController::class, 'edit'])->name('salles.placement');
     Route::patch('/oeuvres/{oeuvre}/position', [PlacementController::class, 'update'])->name('oeuvres.position');
 });
+
 
 Route::patch('/salles/{salle}/verrouillage', [SalleController::class, 'verrouiller'])
     ->name('salles.verrouiller')
