@@ -1,44 +1,48 @@
-@extends("layout.app")
+@extends("layout.app", ['title' => 'Gestion des tags'])
 
 @section("contenu")
-    <section class="tags-admin">
-        <h1 class="tags-admin__titre">Gestion des tags</h1>
+    <section class="admin">
+        <div class="admin__carte">
+            <h1 class="admin__titre">Gestion des tags</h1>
 
-        @if (session('success'))
-            <p class="message message--succes" role="status">{{ session('success') }}</p>
-        @endif
+            @if (session('success'))
+                <p class="admin__message admin__message--succes" role="status">{{ session('success') }}</p>
+            @endif
 
-        <p><a class="bouton bouton--ajouter" href="{{ route('tags.create') }}">Ajouter un tag</a></p>
+            <p><a class="bouton" href="{{ route('tags.create') }}">Ajouter un tag</a></p>
 
-        @if ($tags->isEmpty())
-            <p class="tags-admin__vide">Aucun tag pour le moment.</p>
-        @else
-            <table class="tags-admin__tableau">
-                <thead>
-                <tr>
-                    <th scope="col">Intitulé</th>
-                    <th scope="col">Œuvres</th>
-                    <th scope="col">Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($tags as $tag)
-                    <tr class="tags-admin__ligne">
-                        <td class="tags-admin__intitule">{{ $tag->intitule }}</td>
-                        <td class="tags-admin__nb-oeuvres">{{ $tag->oeuvres_count }}</td>
-                        <td class="tags-admin__actions">
-                            <a class="bouton bouton--modifier" href="{{ route('tags.edit', $tag) }}">Modifier</a>
-                            <form class="tags-admin__form-suppression" method="POST" action="{{ route('tags.destroy', $tag) }}"
-                                  onsubmit="return confirm('Supprimer ce tag ?');">
-                                @csrf
-                                @method('DELETE')
-                                <button class="bouton bouton--supprimer" type="submit">Supprimer</button>
-                            </form>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        @endif
+            @if ($tags->isEmpty())
+                <p class="admin__vide">Aucun tag pour le moment.</p>
+            @else
+                <div class="admin__table-wrap">
+                    <table class="admin__table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Intitulé</th>
+                            <th scope="col">Œuvres</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach ($tags as $tag)
+                            <tr>
+                                <td>{{ $tag->intitule }}</td>
+                                <td>{{ $tag->oeuvres_count }}</td>
+                                <td class="admin__actions">
+                                    <a class="bouton bouton--petit" href="{{ route('tags.edit', $tag) }}">Modifier</a>
+                                    <form method="POST" action="{{ route('tags.destroy', $tag) }}"
+                                          onsubmit="return confirm('Supprimer ce tag ?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="bouton bouton--petit bouton--danger" type="submit">Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
     </section>
 @endsection

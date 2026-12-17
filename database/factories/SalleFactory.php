@@ -4,6 +4,8 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 
+use App\Models\User;
+
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Salle>
  */
@@ -19,6 +21,8 @@ class SalleFactory extends Factory {
             'theme' => $this->faker->randomElement(["Fractales", "Images 3D", "Images AI", "Lancer Rayons"]),
             'description' => $this->faker->paragraph(),
             'plan_url' => sprintf("images/salles/salle-%d.jpeg",$this->faker->numberBetween(1,3)),
+            'user_id' => User::factory(),
+            'editable' => true,
         ];
     }
 }

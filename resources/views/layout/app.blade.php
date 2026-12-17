@@ -2,52 +2,64 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>{{ isset($title) ? $title . ' · MOVING FRAME' : 'MOVING FRAME · L\'animation à l\'ère du numérique' }}</title>
+    <title>{{ isset($title) ? $title . ' - MOVING FRAME' : 'MOVING FRAME - L\'animation à l\'ère du numérique' }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="{{ Vite::asset('resources/images/favicon.ico') }}">
 
     @vite(["resources/css/normalize.css", 'resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
-<body class="site">
+<body>
+{{-- Lien d'évitement (RGAA 12.7) : premier lien de la page, il permet de sauter l'en-tête au clavier --}}
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
-{{-- En-tête : logo + titre de l'expo (façade du musée, à styliser par les MMI) --}}
 <header class="site-header">
-    <a class="site-header__marque" href="{{ route('accueil') }}">
-        <img class="site-header__logo" src="{{ Vite::asset('resources/images/logo.jpg') }}" alt="Logo MOVING FRAME">
-        <span class="site-header__titres">
-            <span class="site-header__titre">MOVING FRAME</span>
-            <span class="site-header__sous-titre">L'animation à l'ère du numérique</span>
-        </span>
-    </a>
-
-    {{-- Navigation (le « guichet » du musée) --}}
-    <nav class="site-nav">
-        <a class="site-nav__lien" href="{{ route('accueil') }}">Accueil</a>
-        <a class="site-nav__lien" href="{{ route('salles.visite') }}">Visiter</a>
-        <a class="site-nav__lien" href="{{ route('contact') }}">Contact</a>
-
+    <div class="site-header__gauche">
+        {{-- Lien image : l'alternative de l'image donne le nom du lien (RGAA 6.1) --}}
+        <a href="{{ route('accueil') }}" class="logo">
+            <img src="{{ Vite::asset('resources/images/logo-icone-noir.png') }}" alt="MOVING FRAME, retour à l'accueil">
+        </a>
+        <nav class="site-header__liens" aria-label="Menu principal">
+            <a href="{{ route('salles.visite') }}">La visite</a>
+            <a href="{{ route('contact') }}">Contact</a>
+            {{-- Recherche des œuvres (#27) --}}
+            <a href="{{ route('oeuvres.index') }}">Rechercher une œuvre</a>
+            {{-- Liens de gestion (#51) : affichés seulement si la policy l'autorise --}}
+            @can('viewAny', App\Models\Salle::class)
+                <a href="{{ route('salles.index') }}">Gérer les salles</a>
+            @endcan
+            @can('viewAny', App\Models\Tag::class)
+                <a href="{{ route('tags.index') }}">Gérer les tags</a>
+            @endcan
+        </nav>
+    </div>
+    <div class="site-header__compte">
         @auth
-            <span class="site-nav__utilisateur">{{ Auth::user()->name }}</span>
-            <a class="site-nav__lien" href="{{ route('logout') }}"
-               onclick="document.getElementById('logout').submit(); return false;">Déconnexion</a>
-            <form id="logout" action="{{ route('logout') }}" method="post" hidden>
+            <a class="site-header__user" href="{{ route('profil.show') }}">{{ Auth::user()->name }}</a>
+            <form action="{{ route('logout') }}" method="post">
                 @csrf
+                {{-- Texte en français, comme le reste de la page (RGAA 8.7) --}}
+                <button class="btn-login" type="submit">Déconnexion</button>
             </form>
         @else
-            <a class="site-nav__lien" href="{{ route('login') }}">Connexion</a>
-            <a class="site-nav__lien site-nav__lien--accent" href="{{ route('register') }}">Inscription</a>
+            <a class="site-header__lien" href="{{ route('register') }}">Inscription</a>
+            <a class="btn-login" href="{{ route('login') }}">Connexion</a>
         @endauth
-    </nav>
+    </div>
 </header>
 
-<main class="site-main">
+{{-- id="contenu" : cible du lien d'évitement --}}
+<main id="contenu">
     @yield("contenu")
 </main>
 
 <footer class="site-footer">
-    <p class="site-footer__titre">MOVING FRAME · L'animation à l'ère du numérique</p>
-    <p>Marathon du web 2026 · Équipe Poupoune · IUT de Lens</p>
-    <p><a href="{{ route('contact') }}">Contact</a></p>
+    <p class="site-footer__titre">MOVING FRAME</p>
+    <p class="site-footer__texte">L'animation à l'ère du numérique</p>
+    <p class="site-footer__texte">Marathon du web 2026</p>
+    <p class="site-footer__texte">Équipe Poupoune</p>
+    <p class="site-footer__texte">IUT de Lens</p>
+    <p class="site-footer__contact"><a href="{{ route('contact') }}">Contact</a></p>
 </footer>
 </body>
 </html>

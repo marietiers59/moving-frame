@@ -14,7 +14,16 @@ use Illuminate\View\View;
 class SalleController extends Controller
 {
     public function show(Salle $salle){
-        return view('salles.show', ['salle' => $salle]);
+        $oeuvres = $salle->oeuvres()
+            ->where('valide', true)
+            ->orderBy('id')
+            ->get();
+
+        return view('salles.show', [
+            'title'   => $salle->nom,
+            'salle'   => $salle,
+            'oeuvres' => $oeuvres,
+        ]);
     }
 
     public function visite(Salle $salle){
@@ -38,6 +47,8 @@ class SalleController extends Controller
             'theme'       => 'required|string|max:50',
             'description' => 'required|string',
             'plan'        => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            // Case « Salle d'entrée » du formulaire (#50)
+            'entree'      => 'boolean',
         ]);
 
         $salle = Salle::create([
@@ -48,6 +59,16 @@ class SalleController extends Controller
             'plan_url'    => $request->file('plan')->store('plans', 'public'),
             'editable'    => true,
         ]);
+
+        // Une seule salle d'entrée : on éteint les autres, comme dans entree() (#50)
+        if ($request->boolean('entree')) {
+            DB::transaction(function () use ($salle) {
+                Salle::where('entree', true)
+                    ->where('id', '!=', $salle->id)
+                    ->update(['entree' => false]);
+                $salle->update(['entree' => true]);
+            });
+        }
 
 
         return redirect()->route('salles.index')
@@ -60,11 +81,26 @@ class SalleController extends Controller
     {
         Gate::authorize('update', $salle);
 
-        $salle->update($request->validate([
+        $data = $request->validate([
             'nom'         => 'required|string|max:100',
             'theme'       => 'required|string|max:50',
             'description' => 'required|string',
-        ]));
+            // Nouveau plan facultatif (#16) : sans fichier, on garde l'ancien
+            'plan'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $champs = collect($data)->only(['nom', 'theme', 'description'])->all();
+
+        if ($request->hasFile('plan')) {
+            $ancienPlan = $salle->plan_url;
+            $champs['plan_url'] = $request->file('plan')->store('plans', 'public');
+            // L'ancien fichier ne sert plus : on le supprime du disque public
+            if ($ancienPlan && Storage::disk('public')->exists($ancienPlan)) {
+                Storage::disk('public')->delete($ancienPlan);
+            }
+        }
+
+        $salle->update($champs);
 
         return redirect()->route('salles.index')
             ->with('success', 'Salle mise à jour avec succès.');
@@ -102,6 +138,33 @@ class SalleController extends Controller
         Gate::authorize('viewAny', Salle::class);
 
         return view('salles.index', ['salles' => Salle::orderBy('nom')->get()]);
+    }
+
+    public function entree(Salle $salle): RedirectResponse
+    {
+        Gate::authorize('entree', $salle);
+
+        DB::transaction(function () use ($salle) {
+            Salle::where('entree', true)
+                ->where('id', '!=', $salle->id)
+                ->update(['entree' => false]);
+
+            $salle->update(['entree' => true]);
+        });
+
+        return redirect()->route('salles.index')
+            ->with('success', 'La salle « ' . $salle->nom . ' » est maintenant la salle d\'entrée.');
+    }
+
+    public function verrouiller(Salle $salle): RedirectResponse
+    {
+        Gate::authorize('verrouiller', $salle);
+
+        $salle->editable = ! $salle->editable;
+        $salle->save();
+
+        return redirect()->route('salles.index')
+            ->with('success', 'La salle « ' . $salle->nom . ' » est maintenant ' . ($salle->editable ? 'déverrouillée.' : 'verrouillée.'));
     }
 
 }

@@ -1,0 +1,251 @@
+function initVisite(racine) {
+  const donnees = JSON.parse(racine.querySelector(".visite-donnees").textContent);
+  const oeuvres = donnees.oeuvres;
+  const scene   = racine.querySelector(".visite-scene");
+  const camera  = racine.querySelector(".visite-camera");
+  const anneau  = racine.querySelector(".visite-anneau");
+  const btnG    = racine.querySelector(".visite-pas.gauche");
+  const btnD    = racine.querySelector(".visite-pas.droite");
+  const murs    = [];
+  const N       = oeuvres.length;
+  let pas       = 0;   // nombre de murs parcourus (positif ou négatif)
+
+  if (N === 0) {
+    barre.hidden = true;
+    return;
+  }
+
+  // Les murs forment un polygone autour de la caméra.
+  // Avec 2 ou 3 œuvres, chaque œuvre est placée sur deux murs (4 ou 6 faces).
+  const F = N < 2 ? N : (N < 4 ? N * 2 : N);
+  const angle = 360 / Math.max(F, 1);
+  const distance = F >= 3 ? 320 / Math.tan(Math.PI / F) : 320;
+  camera.style.perspective = distance + "px";
+
+  const rayon = Math.ceil(Math.hypot(distance, 320));
+  ["sol", "plafond"].forEach(nom => {
+    const plan = document.createElement("div");
+    plan.className = "visite-" + nom;
+    plan.style.width = plan.style.height = 2 * rayon + "px";
+    plan.style.marginLeft = plan.style.marginTop = -rayon + "px";
+    anneau.append(plan);
+  });
+
+  // Création des murs
+  for (let f = 0; f < F; f++) {
+    const o = oeuvres[f % N];
+    const mur = document.createElement("section");
+    mur.className = "visite-mur";
+    mur.style.transform = `rotateY(${-f * angle}deg) translateZ(${-distance}px)`;
+    mur.innerHTML = `
+      <img class="fond" src="${donnees.mur}" alt="">
+      <figure class="visite-tableau"><a href="${o.lien}"><img src="${o.image}" alt=""></a></figure>`;
+    mur.querySelector(".visite-tableau img").alt = o.nom;
+    mur.querySelector(".visite-tableau").addEventListener("click", () => ouvrir(o));
+
+    anneau.append(mur);
+    murs.push(mur);
+  }
+
+  const barre    = racine.querySelector(".visite-barre");
+  const compteur = racine.querySelector(".visite-barre__compteur");
+  const nomBarre = racine.querySelector(".visite-barre__nom");
+  const metaBarre = racine.querySelector(".visite-barre__meta");
+  const actionBarre = racine.querySelector(".visite-barre__action");
+  let courante = oeuvres[0];
+
+  function afficher() {
+    const face = ((pas % F) + F) % F;
+    anneau.style.transform = `translateZ(${distance}px) rotateY(${pas * angle}deg)`;
+    murs.forEach((mur, i) => {
+      mur.classList.toggle("actif", i === face);
+      mur.inert = i !== face;
+    });
+
+    // La barre indique l'œuvre du mur qui fait face
+    const indice = face % N;
+    courante = oeuvres[indice];
+    compteur.textContent = `${String(indice + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
+    nomBarre.textContent = courante.nom;
+    metaBarre.textContent = [courante.auteur, courante.date].filter(Boolean).join(", ");
+  }
+
+  actionBarre.addEventListener("click", () => ouvrir(courante));
+
+  function aller(sens) {
+    pas += sens;
+    afficher();
+  }
+
+  // Cartel de musée : vidéo de l'œuvre et fiche (titre, auteur, date, texte)
+  const modale = document.createElement("dialog");
+  modale.className = "visite-modale";
+  racine.append(modale);
+  modale.addEventListener("click", e => { if (e.target === modale) modale.close(); });
+
+  // Bouton de vote : icône FontAwesome (cœur ou cœur brisé) et son compteur
+  function bouton(valeur, classe, compte, actif) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "visite-modale-coeur";
+    b.setAttribute("aria-pressed", String(actif));
+    b.setAttribute("aria-label", valeur ? "J'aime" : "J'aime pas");
+    const i = document.createElement("i");
+    i.className = `fa-solid ${classe}`;
+    i.setAttribute("aria-hidden", "true");
+    const nombre = document.createElement("span");
+    nombre.textContent = compte;
+    b.append(i, nombre);
+    return b;
+  }
+
+  function ouvrir(o) {
+    modale.innerHTML = "";
+
+    // En-tête : titre à gauche, croix de fermeture à droite
+    const entete = document.createElement("div");
+    entete.className = "visite-modale-entete";
+    const titre = document.createElement("h2");
+    titre.className = "visite-modale-titre";
+    titre.textContent = o.nom;
+    const fermer = document.createElement("button");
+    fermer.type = "button";
+    fermer.className = "visite-modale-fermer";
+    fermer.setAttribute("aria-label", "Fermer");
+    fermer.textContent = "×";
+    fermer.addEventListener("click", () => modale.close());
+    entete.append(titre, fermer);
+
+    // Gauche : le lecteur vidéo, puis les votes et les commentaires dessous
+    const media = document.createElement("div");
+    media.className = "visite-modale-media";
+    const video = document.createElement("video");
+    video.src = o.video;
+    video.poster = o.image;
+    video.controls = true;
+    media.append(video);
+
+    const actions = document.createElement("div");
+    actions.className = "visite-modale-actions";
+
+    if (o.connecte) {
+      const aime = bouton(true, "fa-heart", o.likes, o.monAvis === true);
+      const aimePas = bouton(false, "fa-heart-crack", o.dislikes, o.monAvis === false);
+      const votes = [aime, aimePas];
+      votes.forEach((b, i) => {
+        const valeur = i === 0;
+        b.addEventListener("click", async () => {
+          const rep = await fetch(o.avisUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json", "X-CSRF-TOKEN": o.csrf },
+            body: JSON.stringify({ avis: valeur }),
+          });
+          const d = await rep.json();
+          o.likes = d.likes; o.dislikes = d.dislikes; o.monAvis = d.monAvis;
+          aime.querySelector("span").textContent = d.likes;
+          aimePas.querySelector("span").textContent = d.dislikes;
+          aime.setAttribute("aria-pressed", String(d.monAvis === true));
+          aimePas.setAttribute("aria-pressed", String(d.monAvis === false));
+        });
+      });
+      actions.append(aime, aimePas);
+    } else {
+      const compteur = document.createElement("span");
+      compteur.className = "visite-modale-compteur";
+      const coeur = document.createElement("i");
+      coeur.className = "fa-solid fa-heart";
+      const brise = document.createElement("i");
+      brise.className = "fa-solid fa-heart-crack";
+      compteur.append(coeur, ` ${o.likes}    `, brise, ` ${o.dislikes}`);
+      actions.append(compteur);
+    }
+
+    const commenter = document.createElement("a");
+    commenter.className = "visite-modale-lien";
+    if (o.connecte) {
+      commenter.href = o.page;
+      commenter.textContent = "Écrire un commentaire";
+    } else {
+      commenter.href = o.login;
+      commenter.textContent = "Connecte-toi pour aimer et commenter";
+    }
+    actions.append(commenter);
+
+    const colonneGauche = document.createElement("div");
+    colonneGauche.append(media, actions);
+
+    // Droite : auteur, texte, date et tags, puis les commentaires
+    const contenu = document.createElement("div");
+    const auteur = document.createElement("p");
+    auteur.className = "visite-modale-auteur";
+    auteur.textContent = o.auteur || "";
+    const texte = document.createElement("p");
+    texte.className = "visite-modale-texte";
+    texte.textContent = o.texte || "";
+    const pied = document.createElement("div");
+    pied.className = "visite-modale-pied";
+    if (o.date) {
+      const date = document.createElement("span");
+      date.textContent = o.date;
+      pied.append(date);
+    }
+    (o.tags || []).forEach(t => {
+      const tag = document.createElement("span");
+      tag.textContent = t;
+      pied.append(tag);
+    });
+    const titreCom = document.createElement("h3");
+    titreCom.textContent = "Commentaires";
+    contenu.append(auteur, texte, pied, titreCom);
+    if (!o.commentaires.length) {
+      const vide = document.createElement("p");
+      vide.textContent = "Aucun commentaire.";
+      contenu.append(vide);
+    }
+    o.commentaires.forEach(c => {
+      const bloc = document.createElement("div");
+      bloc.className = "visite-modale-commentaire";
+      const entete = document.createElement("h4");
+      entete.textContent = `${c.titre} (${c.auteur})`;
+      const contenuCom = document.createElement("p");
+      contenuCom.textContent = c.contenu;
+      bloc.append(entete, contenuCom);
+      contenu.append(bloc);
+    });
+
+    const corps = document.createElement("div");
+    corps.className = "visite-modale-corps";
+    corps.append(colonneGauche, contenu);
+    modale.append(entete, corps);
+    modale.showModal();
+  }
+
+  modale.addEventListener("close", () => modale.querySelector("video")?.pause());
+
+  if (oeuvres.length < 2) {
+    btnG.hidden = btnD.hidden = true;
+  } else {
+    btnG.addEventListener("click", () => aller(-1));
+    btnD.addEventListener("click", () => aller(1));
+    document.addEventListener("keydown", e => {
+      if (modale.open) return;
+      if (e.key === "ArrowLeft")  aller(-1);
+      if (e.key === "ArrowRight") aller(1);
+    });
+  }
+
+  // La scène 640 × 440 remplit l'écran
+  function redimensionner() {
+    scene.style.setProperty("--scale", Math.max(innerWidth / 640, innerHeight / 440));
+  }
+  addEventListener("resize", redimensionner);
+  redimensionner();
+
+  // Premier affichage sans rotation
+  anneau.style.transition = "none";
+  afficher();
+  anneau.getBoundingClientRect();
+  anneau.style.transition = "";
+}
+
+document.querySelectorAll(".visite").forEach(initVisite);

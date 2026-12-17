@@ -1,0 +1,53 @@
+@font-face {
+    font-family: 'Bella';
+    src: url('../../fonts/Bella/Bella.ttf') format('truetype');
+    font-display: swap;
+}
+
+/* Inter Variable (téléchargée) : poids de 100 à 900, pour le titre de l'accueil */
+@font-face {
+    font-family: 'Inter Titre';
+    src: url('../../fonts/Inter/Inter-VariableFont.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+.intro__titre {
+    margin: 0;
+    font-family: 'Inter Titre', sans-serif;
+    font-size: 48px;
+    line-height: 1.1;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.intro__texte {
+    margin: 0;
+    max-width: 460px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--noir);
+}
+
+.btn-salles {
+    align-self: flex-start;
+    margin-top: 10px;
+    font-family: 'Bella', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 26px;
+    background: var(--noir);
+    color: var(--blanc);
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background .15s;
+    border-radius: 12px;
+}
+
+.btn-salles:hover {
+    background: #333333;
+    color: var(--blanc);
+}

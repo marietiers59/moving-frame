@@ -1,0 +1,36 @@
+/* ---------- Page d'une salle ---------- */
+.salle-page {
+    flex: 1 1 480px;
+    min-width: 0;
+    align-self: flex-start;
+}
+
+.salle-rond--active {
+    background: var(--noir);
+    color: var(--blanc);
+}
+
+/* ---------- Logo (retour à l'accueil) ---------- */
+.logo {
+    display: inline-flex;
+    align-items: center;
+    margin-right: auto;
+}
+
+.logo img {
+    height: 88px;
+    width: auto;
+    display: block;
+}
+
+.intro {
+    background: rgba(225, 216, 216, 0.641);
+    padding: 40px;
+    border-radius: 18px;
+    backdrop-filter: blur(10px);
+}
+
+.salles {
+    background: transparent;
+    padding: 32px 0;
+}
