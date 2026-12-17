@@ -88,6 +88,20 @@ body:has(.visite) { overflow: hidden; }
 }
 .rideau--ferme .rideau__nom { opacity: 1; transition-delay: .4s; }
 
+/* Zoom du tableau vers la fiche (visite-salle.js, ouvrirZoom) */
+.visite-scene.sur-tableau { cursor: zoom-in; }
+::view-transition-group(oeuvre-zoom) {
+  animation-duration: .6s;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+::view-transition-old(oeuvre-zoom),
+::view-transition-new(oeuvre-zoom) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .45s; }
+
 /* Fiche d'œuvre : même DA que l'accueil (fond beige, Inter Titre, Bella, boutons noirs) */
 .visite-modale {
   width: min(900px, 94vw);
