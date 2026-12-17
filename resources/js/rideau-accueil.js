@@ -4,7 +4,8 @@ import { CLE_ARRIVEE, DUREE_RIDEAU, attendre, couleurTicket, rideau } from './ri
 // qui le rouvre à son arrivée (rouvrirArrivee dans visite-salle.js).
 document.addEventListener('click', async (e) => {
     const lien = e.target.closest('.accueil .salle-ticket, .accueil .btn-salles');
-    if (!lien || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    // Un lien vers un autre site (target="_blank") s'ouvre normalement, sans rideau
+    if (!lien || lien.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     e.preventDefault();
 
