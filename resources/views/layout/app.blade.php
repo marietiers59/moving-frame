@@ -6,6 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="{{ Vite::asset('resources/images/favicon.ico') }}">
 
+    {{-- Arrivée depuis l'accueil (rideau.js) : la page reste couverte de la couleur du rideau
+         jusqu'à ce qu'il se rouvre ; au plus 2 s si la page n'est pas une salle --}}
+    <script>
+        (function () {
+            var couleur = sessionStorage.getItem('rideau-arrivee');
+            if (!couleur) return;
+            var html = document.documentElement;
+            html.classList.add('rideau-arrivee');
+            html.style.setProperty('--rideau-arrivee', couleur);
+            setTimeout(function () {
+                html.classList.remove('rideau-arrivee');
+                sessionStorage.removeItem('rideau-arrivee');
+            }, 2000);
+        })();
+    </script>
     @vite(["resources/css/normalize.css", 'resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>

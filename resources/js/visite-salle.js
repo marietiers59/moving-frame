@@ -1,3 +1,5 @@
+import { COULEURS_SALLES, DUREE_RIDEAU, attendre, rideau, rouvrirArrivee } from "./rideau";
+
 let arretVisite = null;
 
 function initVisite(racine) {
@@ -353,24 +355,10 @@ function initVisite(racine) {
 }
 
 document.querySelectorAll(".visite").forEach(initVisite);
+if (document.querySelector(".visite")) rouvrirArrivee();
 
 // Changement de salle sans rechargement : le rideau se ferme pendant que la nouvelle
 // salle se télécharge, la visite est remplacée derrière, puis le rideau se rouvre.
-const COULEURS_SALLES = ["#77BB68", "#1295E5", "#64266F", "#323A83", "#77BB68"]; // couleurs des tickets
-const DUREE_RIDEAU = 650;
-const attendre = ms => new Promise(fin => setTimeout(fin, ms));
-
-function rideau(couleur, nom) {
-  const r = document.createElement("div");
-  r.className = "rideau";
-  r.style.setProperty("--couleur", couleur);
-  r.setAttribute("aria-hidden", "true");
-  r.innerHTML = '<div class="rideau__pan"></div><div class="rideau__pan"></div><p class="rideau__nom"></p>';
-  r.querySelector(".rideau__nom").textContent = nom;
-  document.body.append(r);
-  return r;
-}
-
 async function changerSalle(url, ajouterHistorique) {
   const tickets = [...document.querySelectorAll(".visite-salles .salle-ticket")];
   const lien = tickets.find(t => t.href === url);
