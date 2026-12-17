@@ -46,14 +46,21 @@
     @endif
 
     <nav class="visite-barre" aria-label="Parcours des œuvres">
+        <div class="visite-barre__bulle visite-barre__cote visite-barre__cote--gauche">{{ $precedentes ?? '' }}</div>
+
         <button class="visite-pas gauche" type="button" aria-label="Œuvre précédente">{!! $pas !!}</button>
-        <h1 class="visite-barre__salle">{{ $salle->nom }}</h1>
-        <span class="visite-barre__compteur"></span>
-        <div class="visite-barre__infos">
+
+        <div class="visite-barre__bulle visite-barre__infos">
+            <h1 class="visite-barre__salle">{{ $salle->nom }}</h1>
+            <span class="visite-barre__compteur"></span>
             <strong class="visite-barre__nom"></strong>
             <span class="visite-barre__meta"></span>
         </div>
+
         <button class="visite-barre__action" type="button">Voir la fiche</button>
+
         <button class="visite-pas droite" type="button" aria-label="Œuvre suivante">{!! $pas !!}</button>
+
+        <div class="visite-barre__bulle visite-barre__cote visite-barre__cote--droite">{{ $suivantes ?? '' }}</div>
     </nav>
 </div>

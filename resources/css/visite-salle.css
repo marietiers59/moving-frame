@@ -6,52 +6,85 @@
 .visite {
   position: fixed;
   inset: 0;
-  z-index: 50;   /* sous l'en-tête du site (z-index 100) */
+  z-index: 50;
+  /* sous l'en-tête du site (z-index 100) */
   overflow: hidden;
   background: #0d0b09;
   font-family: var(--police, system-ui, sans-serif);
 }
-body:has(.visite) { overflow: hidden; }
+
+body:has(.visite) {
+  overflow: hidden;
+}
 
 /* Scène 640 × 440 mise à l'échelle pour remplir l'écran */
 .visite-scene {
   position: absolute;
-  left: 50%; top: 50%;
-  width: 640px; height: 440px;
+  left: 50%;
+  top: 50%;
+  width: 640px;
+  height: 440px;
   transform: translate(-50%, -50%) scale(var(--scale, 1));
   touch-action: pan-y;
 }
-.visite-camera { width: 100%; height: 100%; }
+
+.visite-camera {
+  width: 100%;
+  height: 100%;
+}
 
 /* Les murs sont disposés en cercle ; l'anneau tourne pour changer de mur */
 .visite-anneau {
   position: relative;
-  width: 100%; height: 100%;
+  width: 100%;
+  height: 100%;
   transform-style: preserve-3d;
   transition: transform .9s ease-in-out;
 }
+
 .visite-mur {
-  position: absolute; inset: 0;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   backface-visibility: hidden;
 }
-.visite-mur > img.fond {
-  display: block; width: 100%; height: 100%;
-  object-fit: cover; object-position: center;
+
+.visite-mur>img.fond {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 /* Sol et plafond : comblent les coins pendant la rotation */
-.visite-sol, .visite-plafond { position: absolute; left: 50%; border-radius: 50%; transform: rotateX(90deg); }
-.visite-sol     { top: 100%; background: #e2bd8f; }
-.visite-plafond { top: 0;    background: #e9ecf1; }
+.visite-sol,
+.visite-plafond {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  transform: rotateX(90deg);
+}
+
+.visite-sol {
+  top: 100%;
+  background: #e2bd8f;
+}
+
+.visite-plafond {
+  top: 0;
+  background: #e9ecf1;
+}
 
 /* Le tableau accroché au mur */
 .visite-tableau {
   position: absolute;
-  left: 50%; top: 40%;
+  left: 50%;
+  top: 40%;
   transform: translate(-50%, -50%);
   margin: 0;
 }
+
 /* --tableau (visite-salle.js) ramène le tableau dans la largeur d'un écran en hauteur */
 .visite-tableau img {
   display: block;
@@ -65,73 +98,129 @@ body:has(.visite) { overflow: hidden; }
 .visite-pupitre {
   display: none;
   position: absolute;
-  left: 128.4px; top: 216px;
-  width: 24.5px; height: 26.2px;
+  left: 128.4px;
+  top: 216px;
+  width: 24.5px;
+  height: 26.2px;
   padding: 0;
   border: 0;
   background: none;
   transform: skewX(9deg);
   cursor: pointer;
 }
-.visite-pupitre:focus-visible { outline: 1px solid var(--noir); }
-.visite-scene.sur-pupitre { cursor: pointer; }
+
+.visite-pupitre:focus-visible {
+  outline: 1px solid var(--noir);
+}
+
+.visite-scene.sur-pupitre {
+  cursor: pointer;
+}
 
 @media (min-aspect-ratio: 1/1) and (min-height: 501px) {
-  .visite-pupitre { display: block; }
+  .visite-pupitre {
+    display: block;
+  }
 }
 
 /* Mascotte : le perso du logo, debout sur le bord gauche de la barre */
 .visite-mascotte {
-  position: fixed; z-index: 61;
-  left: 14px; bottom: 84px;
+  position: fixed;
+  z-index: 61;
+  left: 14px;
+  bottom: 84px;
   height: 64px;
   transform-origin: 50% 100%;
   pointer-events: none;
   filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .18));
   animation: visite-mascotte-souffle 2.4s ease-in-out infinite;
 }
-.visite-mascotte.vers-gauche { scale: -1 1; }
+
+.visite-mascotte.vers-gauche {
+  scale: -1 1;
+}
+
 /* .9s : la durée de la rotation de l'anneau */
-.visite-mascotte.marche { animation: visite-mascotte-marche .9s ease-in-out; }
+.visite-mascotte.marche {
+  animation: visite-mascotte-marche .9s ease-in-out;
+}
 
 @media (min-width: 760px) {
   .visite-mascotte {
-    left: calc(50% - min(310px, 50vw - 16px) + 6px); bottom: 92px;
+    left: calc(50% - min(310px, 50vw - 16px) + 6px);
+    bottom: 92px;
     height: clamp(80px, 17vh, 150px);
   }
 }
 
 @keyframes visite-mascotte-souffle {
-  50% { transform: scale(1.02, .97); }
+  50% {
+    transform: scale(1.02, .97);
+  }
 }
+
 @keyframes visite-mascotte-marche {
-  0%   { transform: scale(1.1, .85); }
-  15%  { transform: translateY(-34px) rotate(8deg) scale(.94, 1.08); }
-  30%  { transform: scale(1.12, .84); }
-  45%  { transform: translateY(-26px) rotate(-6deg) scale(.95, 1.06); }
-  60%  { transform: scale(1.1, .86); }
-  75%  { transform: translateY(-18px) rotate(10deg) scale(.96, 1.05); }
-  90%  { transform: scale(1.05, .93); }
-  100% { transform: none; }
+  0% {
+    transform: scale(1.1, .85);
+  }
+
+  15% {
+    transform: translateY(-34px) rotate(8deg) scale(.94, 1.08);
+  }
+
+  30% {
+    transform: scale(1.12, .84);
+  }
+
+  45% {
+    transform: translateY(-26px) rotate(-6deg) scale(.95, 1.06);
+  }
+
+  60% {
+    transform: scale(1.1, .86);
+  }
+
+  75% {
+    transform: translateY(-18px) rotate(10deg) scale(.96, 1.05);
+  }
+
+  90% {
+    transform: scale(1.05, .93);
+  }
+
+  100% {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .visite-mascotte, .visite-mascotte.marche { animation: none; }
+
+  .visite-mascotte,
+  .visite-mascotte.marche {
+    animation: none;
+  }
 }
 
 /* Zoom du tableau vers la fiche (visite-salle.js, ouvrirZoom) */
-.visite-scene.sur-tableau { cursor: zoom-in; }
+.visite-scene.sur-tableau {
+  cursor: zoom-in;
+}
+
 ::view-transition-group(oeuvre-zoom) {
   animation-duration: .6s;
   animation-timing-function: cubic-bezier(.2, .8, .2, 1);
 }
+
 ::view-transition-old(oeuvre-zoom),
 ::view-transition-new(oeuvre-zoom) {
   height: 100%;
   object-fit: cover;
 }
+
 ::view-transition-old(root),
-::view-transition-new(root) { animation-duration: .45s; }
+::view-transition-new(root) {
+  animation-duration: .45s;
+}
 
 /* Fiche d'œuvre : même DA que l'accueil (fond beige, Inter Titre, Bella, boutons noirs) */
 .visite-modale {
@@ -146,11 +235,18 @@ body:has(.visite) { overflow: hidden; }
   font-family: 'Inter', system-ui, sans-serif;
   box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
 }
+
 .visite-modale::backdrop {
   background: rgba(18, 149, 229, .35);
   backdrop-filter: blur(6px);
 }
-.visite-modale[open] { position: fixed; inset: 0; margin: auto; }
+
+.visite-modale[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+
 .visite-modale-entete {
   display: flex;
   align-items: center;
@@ -159,6 +255,7 @@ body:has(.visite) { overflow: hidden; }
   padding: 14px 16px;
   border-bottom: 1.5px solid #1A1A1A;
 }
+
 .visite-modale-titre {
   margin: 0;
   font-family: 'Inter Titre', sans-serif;
@@ -168,8 +265,10 @@ body:has(.visite) { overflow: hidden; }
   overflow-wrap: anywhere;
   text-transform: uppercase;
 }
+
 .visite-modale-fermer {
-  width: 44px; height: 44px;
+  width: 44px;
+  height: 44px;
   border: 1.5px solid #1A1A1A;
   border-radius: 12px;
   background: #FFFFFF;
@@ -178,19 +277,39 @@ body:has(.visite) { overflow: hidden; }
   line-height: 1;
   cursor: pointer;
 }
-.visite-modale-fermer:hover { background: #1A1A1A; color: #FFFFFF; }
+
+.visite-modale-fermer:hover {
+  background: #1A1A1A;
+  color: #FFFFFF;
+}
+
 .visite-modale-corps {
   display: grid;
   grid-template-columns: 1fr;
   gap: 20px;
   padding: 16px;
 }
+
 @media (min-width: 760px) {
-  .visite-modale { max-height: 90vh; }
-  .visite-modale-entete { padding: 20px 28px; }
-  .visite-modale-titre { font-size: 32px; }
-  .visite-modale-corps { grid-template-columns: 1fr 1fr; gap: 28px; padding: 28px; }
+  .visite-modale {
+    max-height: 90vh;
+  }
+
+  .visite-modale-entete {
+    padding: 20px 28px;
+  }
+
+  .visite-modale-titre {
+    font-size: 32px;
+  }
+
+  .visite-modale-corps {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    padding: 28px;
+  }
 }
+
 .visite-modale-media img,
 .visite-modale-media video {
   display: block;
@@ -200,6 +319,7 @@ body:has(.visite) { overflow: hidden; }
   border-radius: 12px;
   background: #000;
 }
+
 .visite-modale-bouton {
   min-height: 44px;
   padding: 0 20px;
@@ -213,10 +333,29 @@ body:has(.visite) { overflow: hidden; }
   cursor: pointer;
   transition: background .15s;
 }
-.visite-modale-bouton:hover { background: #333333; }
-.visite-modale-bouton[aria-pressed="true"] { background: #FFFFFF; color: #1A1A1A; outline: 2px solid #1A1A1A; }
-.visite-modale-auteur { margin: 0 0 12px; font-style: italic; color: #555555; }
-.visite-modale-texte { margin: 0; line-height: 1.6; font-size: 15px; }
+
+.visite-modale-bouton:hover {
+  background: #333333;
+}
+
+.visite-modale-bouton[aria-pressed="true"] {
+  background: #FFFFFF;
+  color: #1A1A1A;
+  outline: 2px solid #1A1A1A;
+}
+
+.visite-modale-auteur {
+  margin: 0 0 12px;
+  font-style: italic;
+  color: #555555;
+}
+
+.visite-modale-texte {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
 .visite-modale-pied {
   display: flex;
   flex-wrap: wrap;
@@ -225,6 +364,7 @@ body:has(.visite) { overflow: hidden; }
   margin-top: 18px;
   font-size: 13px;
 }
+
 .visite-modale-pied span {
   padding: 4px 10px;
   border: 1.5px solid #1A1A1A;
@@ -234,11 +374,15 @@ body:has(.visite) { overflow: hidden; }
 /* Les pas, posés sur le parquet */
 /* Barre de navigation : pilule translucide au bas de la salle, comme les cartes de l'accueil */
 .visite-barre {
-  position: fixed; z-index: 60;
-  left: 50%; bottom: 12px;
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 12px;
   transform: translateX(-50%);
   width: min(620px, calc(100vw - 16px));
-  display: flex; align-items: center; gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px;
   background: rgba(225, 216, 216, .641);
   backdrop-filter: blur(10px);
@@ -246,112 +390,239 @@ body:has(.visite) { overflow: hidden; }
   font-family: 'Inter', system-ui, sans-serif;
   color: var(--noir);
 }
-.visite-barre[hidden] { display: none; }
+
+.visite-barre[hidden] {
+  display: none;
+}
+
 .visite-barre__infos {
-  flex: 1; min-width: 0;
-  display: flex; flex-direction: column; gap: 2px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   padding-left: 6px;
 }
+
 /* Pagination : petit encadré centré au-dessus de la barre */
 .visite-barre__salle {
-  position: absolute; left: 50%; bottom: calc(100% + 40px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 40px);
   transform: translateX(-50%);
-  font-family: 'Inter Titre', sans-serif; font-weight: 900;
-  font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+  font-family: 'Inter Titre', sans-serif;
+  font-weight: 900;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
   color: var(--noir);
   white-space: nowrap;
   text-shadow: 0 0 6px rgba(225, 216, 216, .9);
 }
+
 .visite-barre__compteur {
-  position: absolute; left: 50%; bottom: calc(100% + 8px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
   transform: translateX(-50%);
   padding: 4px 12px;
   background: #FFFFFF;
   border-radius: 8px;
-  font-size: 13px; font-weight: 700; letter-spacing: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
 .visite-barre__nom {
-  font-family: 'Inter Titre', sans-serif; font-weight: 900; text-transform: uppercase;
-  font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: 'Inter Titre', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.visite-barre__meta { display: none; font-size: 13px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.visite-barre__meta {
+  display: none;
+  font-size: 13px;
+  opacity: .8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .visite-barre__action {
   flex: none;
-  min-height: 44px; padding: 0 12px;
-  border: 0; border-radius: 12px;
-  background: var(--noir); color: var(--blanc);
-  font-family: 'Bella', sans-serif; font-size: 14px; text-transform: uppercase;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--noir);
+  color: var(--blanc);
+  font-family: 'Bella', sans-serif;
+  font-size: 14px;
+  text-transform: uppercase;
   cursor: pointer;
 }
-.visite-barre__action:hover, .visite-barre__action:focus-visible { background: #333333; }
+
+.visite-barre__action:hover,
+.visite-barre__action:focus-visible {
+  background: #333333;
+}
 
 /* Poignées rondes de part et d'autre : les pas de l'ancienne version, dans un disque */
 .visite-pas {
   flex: none;
-  width: 44px; height: 44px;
+  width: 44px;
+  height: 44px;
   padding: 9px;
-  border: 1.5px solid var(--noir); border-radius: 50%;
+  border: 1.5px solid var(--noir);
+  border-radius: 50%;
   background: var(--blanc);
   color: var(--noir);
   cursor: pointer;
 }
-.visite-pas.gauche svg { transform: scaleX(-1); }
-.visite-pas svg { display: block; width: 100%; height: 100%; }
-.visite-pas:hover, .visite-pas:focus-visible { background: #EDEDED; }
-.visite-pas[hidden] { display: none; }
+
+.visite-pas.gauche svg {
+  transform: scaleX(-1);
+}
+
+.visite-pas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.visite-pas:hover,
+.visite-pas:focus-visible {
+  background: #EDEDED;
+}
+
+.visite-pas[hidden] {
+  display: none;
+}
 
 @media (min-width: 600px) {
-  .visite-barre { bottom: 20px; width: min(620px, calc(100vw - 32px)); gap: 14px; padding: 10px 12px; }
-  .visite-barre__nom { font-size: 17px; }
-  .visite-barre__meta { display: block; }
-  .visite-barre__action { padding: 0 20px; font-size: 16px; }
-  .visite-pas { width: 56px; height: 56px; padding: 12px; }
+  .visite-barre {
+    bottom: 20px;
+    width: min(620px, calc(100vw - 32px));
+    gap: 14px;
+    padding: 10px 12px;
+  }
+
+  .visite-barre__nom {
+    font-size: 17px;
+  }
+
+  .visite-barre__meta {
+    display: block;
+  }
+
+  .visite-barre__action {
+    padding: 0 20px;
+    font-size: 16px;
+  }
+
+  .visite-pas {
+    width: 56px;
+    height: 56px;
+    padding: 12px;
+  }
 }
 
 /* Liens vers les autres salles. Téléphone et tablette : bandeau qui défile
    horizontalement sous l'en-tête. Ordinateur : tickets à droite, comme sur l'accueil. */
 .visite-salles {
-  position: fixed; z-index: 60;
-  top: 84px; left: 0; right: 0;
+  position: fixed;
+  z-index: 60;
+  top: 84px;
+  left: 0;
+  right: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   padding: 6px 12px;
-  display: flex; align-items: center; gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.visite-salles .salles { flex: none; width: auto; padding: 0; }
-.visite-salles .salles__liste { flex-direction: row; flex-wrap: nowrap; gap: 8px; }
-.visite-salles .salles__item + .salles__item::before { display: none; }
-.visite-salles .salle-ticket img { width: 72px; }
+
+.visite-salles .salles {
+  flex: none;
+  width: auto;
+  padding: 0;
+}
+
+.visite-salles .salles__liste {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.visite-salles .salles__item+.salles__item::before {
+  display: none;
+}
+
+.visite-salles .salle-ticket img {
+  width: 72px;
+}
+
 .visite-salles .btn-salles {
   flex: none;
   margin-top: 0;
-  min-height: 44px; padding: 0 14px;
+  min-height: 44px;
+  padding: 0 14px;
   font-size: 13px;
   white-space: nowrap;
 }
 
 @media (min-width: 760px) {
-  .visite-salles { top: 96px; padding: 8px 24px; gap: 16px; }
-  .visite-salles .salle-ticket img { width: 96px; }
+  .visite-salles {
+    top: 96px;
+    padding: 8px 24px;
+    gap: 16px;
+  }
+
+  .visite-salles .salle-ticket img {
+    width: 96px;
+  }
 }
 
 @media (min-width: 1024px) {
   .visite-salles {
-    top: 50%; left: auto; right: 48px;
+    top: 50%;
+    left: auto;
+    right: 48px;
     transform: translateY(-50%);
     max-height: calc(100vh - 200px);
     overflow-x: visible;
     overflow-y: auto;
     /* marge : le ticket actif se décale vers la gauche et ne doit pas être rogné */
     padding: 12px 16px 12px 24px;
-    flex-direction: column; align-items: flex-end; gap: 16px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 16px;
   }
-  .visite-salles .salles__liste { flex-direction: column; gap: 0; }
-  .visite-salles .salle-ticket img { width: 150px; }
-  .visite-salles .btn-salles { margin-top: 10px; min-height: 48px; padding: 0 26px; font-size: inherit; white-space: normal; }
+
+  .visite-salles .salles__liste {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .visite-salles .salle-ticket img {
+    width: 150px;
+  }
+
+  .visite-salles .btn-salles {
+    margin-top: 10px;
+    min-height: 48px;
+    padding: 0 26px;
+    font-size: inherit;
+    white-space: normal;
+  }
 }
 
 /* Votes en cœurs et commentaires, sous la vidéo */
@@ -362,7 +633,14 @@ body:has(.visite) { overflow: hidden; }
   gap: 10px;
   margin-top: 14px;
 }
-.visite-modale-compteur { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+
+.visite-modale-compteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+
 .visite-modale-coeur {
   display: inline-flex;
   align-items: center;
@@ -377,7 +655,12 @@ body:has(.visite) { overflow: hidden; }
   font-size: 15px;
   cursor: pointer;
 }
-.visite-modale-coeur[aria-pressed="true"] { background: #1A1A1A; color: #FFFFFF; }
+
+.visite-modale-coeur[aria-pressed="true"] {
+  background: #1A1A1A;
+  color: #FFFFFF;
+}
+
 .visite-modale-lien {
   margin-left: auto;
   padding: 10px 16px;
@@ -389,24 +672,272 @@ body:has(.visite) { overflow: hidden; }
   text-transform: uppercase;
   text-decoration: none;
 }
-.visite-modale-lien:hover { background: #333333; }
-.visite-modale-commentaire { padding: 8px 0; border-top: 1px solid #BDBDBD; }
-.visite-modale-commentaire h4 { margin: 0 0 4px; font-size: 14px; }
-.visite-modale-commentaire p { margin: 0; }
-.visite-modale h3 { margin: 22px 0 8px; font-family: 'Inter Titre', sans-serif; font-size: 20px; font-weight: 900; text-transform: uppercase; }
+
+.visite-modale-lien:hover {
+  background: #333333;
+}
+
+.visite-modale-commentaire {
+  padding: 8px 0;
+  border-top: 1px solid #BDBDBD;
+}
+
+.visite-modale-commentaire h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.visite-modale-commentaire p {
+  margin: 0;
+}
+
+.visite-modale h3 {
+  margin: 22px 0 8px;
+  font-family: 'Inter Titre', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
 
 /* Téléphone tenu en largeur : peu de hauteur, les tickets passent en colonne à droite
    et la mascotte s'efface pour laisser voir le tableau */
 @media (orientation: landscape) and (max-height: 500px) {
-  .visite-mascotte { display: none; }
-  .visite-salles {
-    top: 84px; bottom: 96px; left: auto; right: 0;
-    overflow-x: visible; overflow-y: auto;
-    padding: 4px 12px 4px 16px;
-    flex-direction: column; align-items: flex-end; gap: 8px;
+  .visite-mascotte {
+    display: none;
   }
-  .visite-salles .salles__liste { flex-direction: column; gap: 6px; }
-  .visite-salles .salle-ticket img { width: 64px; }
-  .visite-salles .btn-salles { min-height: 36px; padding: 0 10px; font-size: 11px; }
-  .visite-barre__salle { bottom: calc(100% + 34px); }
+
+  .visite-salles {
+    top: 84px;
+    bottom: 96px;
+    left: auto;
+    right: 0;
+    overflow-x: visible;
+    overflow-y: auto;
+    padding: 4px 12px 4px 16px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .visite-salles .salles__liste {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .visite-salles .salle-ticket img {
+    width: 64px;
+  }
+
+  .visite-salles .btn-salles {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .visite-barre__salle {
+    bottom: calc(100% + 34px);
+  }
+}
+/* ---------- Barre de navigation unique, composée de bulles ---------- */
+.visite-barre {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: min(1180px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  border-radius: 0;
+}
+
+/* Une seule barre continue : le fond et le bord sont portés par la nav */
+.visite-barre {
+  background: rgba(225, 216, 216, .85);
+  border: 1.5px solid var(--noir);
+  border-radius: 18px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+.visite-barre__bulle,
+.visite-barre__infos {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+/* Pas de salle voisine : la case reste vide et n'occupe pas de place */
+.visite-barre__cote:not(:has(a)) { display: none; }
+
+.visite-barre__cote {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  flex: 0 0 auto;
+}
+
+.visite-barre__infos {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+}
+
+/* Titre de la salle, compteur et infos de l'œuvre : dans la bulle, plus au-dessus */
+.visite-barre__salle {
+  position: static;
+  transform: none;
+  bottom: auto;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-shadow: none;
+}
+
+.visite-barre__compteur {
+  position: static;
+  transform: none;
+  bottom: auto;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: 1px solid var(--noir);
+  font-size: 12px;
+}
+
+.visite-barre__action {
+  flex: 0 0 auto;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--noir);
+  color: var(--blanc);
+}
+
+.visite-barre .visite-pas {
+  flex: 0 0 auto;
+}
+
+.visite-barre .btn-salles {
+  margin: 0;
+  min-width: 180px;
+  min-height: 56px;
+  padding: 8px 16px;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  background: var(--noir);
+  color: var(--blanc);
+  border-radius: 12px;
+}
+
+@media (max-width: 760px) {
+  .visite-barre {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: calc(100vw - 16px);
+    gap: 8px;
+  }
+  .visite-barre__infos { order: -1; flex: 1 1 100%; }
+  .visite-barre__cote { padding: 6px; }
+  .visite-barre .btn-salles { min-width: 0; min-height: 44px; font-size: 12px; padding: 6px 10px; }
+  .visite-barre__action { min-height: 44px; padding: 0 14px; }
+}
+
+/* Infos de l'œuvre : le texte passe à la ligne au lieu d'être coupé par « ... » */
+.visite-barre__infos { overflow: visible; }
+.visite-barre__nom,
+.visite-barre__meta {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+}
+.visite-barre__meta { display: block; }
+
+/* Salles voisines : flèche + petit libellé Inter */
+.visite-barre .visite-salle-lien {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 120px;
+  min-height: 56px;
+  padding: 6px 14px;
+}
+.visite-salle-lien__fleche {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.visite-salle-lien__texte {
+  font-family: 'Inter Titre', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Pagination et nom de la salle : au-dessus de la barre floutée, hors de la barre */
+.visite-barre__infos { position: static; }
+.visite-barre__salle {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 40px);
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-shadow: 0 0 6px rgba(225, 216, 216, .9);
+  white-space: nowrap;
+}
+.visite-barre__compteur {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  align-self: auto;
+  padding: 4px 12px;
+  border: 0;
+  background: #FFFFFF;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Barre plus compacte */
+.visite-barre {
+  width: min(760px, calc(100vw - 24px));
+  gap: 8px;
+  padding: 6px 8px;
+}
+.visite-barre .visite-salle-lien {
+  min-width: 96px;
+  min-height: 48px;
+  padding: 4px 10px;
+  gap: 2px;
+}
+.visite-salle-lien__fleche { width: 18px; height: 18px; }
+.visite-salle-lien__texte { font-size: 10px; }
+.visite-barre__action { min-height: 44px; padding: 0 16px; font-size: 13px; }
+.visite-barre .visite-pas { width: 40px; height: 40px; }
+
+/* Barre du bas : sans bordure, même flou et même fond que la barre du haut */
+.visite-barre {
+  border: 0;
+  background: rgba(243, 239, 228, .72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
