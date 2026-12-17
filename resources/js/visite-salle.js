@@ -46,7 +46,7 @@ function initVisite(racine) {
     mur.innerHTML = `
       <img class="fond" src="${donnees.mur}" alt="">
       <figure class="visite-tableau"><a href="${o.lien}"><img src="${o.image}" alt=""></a></figure>
-      <button class="visite-pupitre" type="button">Voir la fiche</button>`;
+      <button class="visite-pupitre" type="button" aria-label="Voir la fiche de l'œuvre"></button>`;
     mur.querySelector(".visite-tableau img").alt = o.nom;
 
     anneau.append(mur);
