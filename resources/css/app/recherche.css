@@ -28,10 +28,22 @@
     gap: 16px;
     padding: 24px 32px;
     background: rgba(225, 216, 216, 0.641);
-    border-radius: 18px;
+    border-radius: 12px;
 }
-.recherche-oeuvres__champ { display: flex; flex-direction: column; gap: 6px; margin: 0; }
-.recherche-oeuvres__champ label { font-family: 'Inter Titre', sans-serif; text-transform: uppercase; font-size: 14px; }
+
+.recherche-oeuvres__champ {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+}
+
+.recherche-oeuvres__champ label {
+    font-family: 'Inter Titre', sans-serif;
+    text-transform: uppercase;
+    font-size: 14px;
+}
+
 .recherche-oeuvres__champ input,
 .recherche-oeuvres__champ select {
     padding: 10px 12px;
@@ -40,6 +52,7 @@
     background: var(--blanc);
     font: inherit;
 }
+
 .recherche-oeuvres__actions {
     grid-column: 1 / -1;
     display: flex;
@@ -48,7 +61,11 @@
     margin: 0;
 }
 
-.recherche-oeuvres__compteur { margin: 0; font-weight: 700; }
+.recherche-oeuvres__compteur {
+    margin: 0;
+    font-weight: 700;
+}
+
 .recherche-oeuvres__vide {
     margin: 0;
     padding: 24px 32px;
@@ -61,13 +78,57 @@
     background: rgba(225, 216, 216, 0.641);
     border-radius: 18px;
 }
-.carte-oeuvre__lien { display: block; color: var(--noir); text-decoration: none; }
-.carte-oeuvre__vignette { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; background: #000; margin-bottom: 8px; }
-.carte-oeuvre__nom { font-family: 'Inter Titre', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 16px; }
-.carte-oeuvre__auteur { margin: 6px 0 0; font-style: italic; font-size: 14px; }
-.carte-oeuvre__theme { margin: 2px 0 0; font-size: 13px; color: var(--gris-texte); }
-.carte-oeuvre__tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 8px 0 0; list-style: none; }
-.carte-oeuvre__tag { padding: 2px 8px; border: 1.5px solid var(--noir); border-radius: 12px; font-size: 12px; }
+
+.carte-oeuvre__lien {
+    display: block;
+    color: var(--noir);
+    text-decoration: none;
+}
+
+.carte-oeuvre__vignette {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #000;
+    margin-bottom: 8px;
+}
+
+.carte-oeuvre__nom {
+    font-family: 'Inter Titre', sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 16px;
+}
+
+.carte-oeuvre__auteur {
+    margin: 6px 0 0;
+    font-style: italic;
+    font-size: 14px;
+}
+
+.carte-oeuvre__theme {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--gris-texte);
+}
+
+.carte-oeuvre__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    margin: 8px 0 0;
+    list-style: none;
+}
+
+.carte-oeuvre__tag {
+    padding: 2px 8px;
+    border: 1.5px solid var(--noir);
+    border-radius: 12px;
+    font-size: 12px;
+}
 
 .pagination {
     display: flex;
@@ -77,6 +138,7 @@
     gap: 16px;
     margin: 0;
 }
+
 .pagination__lien {
     padding: 10px 18px;
     border-radius: 12px;
@@ -86,8 +148,14 @@
     text-transform: uppercase;
     text-decoration: none;
 }
-.pagination__lien--desactive { background: rgba(26, 26, 26, 0.35); }
-.pagination__position { font-weight: 700; }
+
+.pagination__lien--desactive {
+    background: rgba(26, 26, 26, 0.35);
+}
+
+.pagination__position {
+    font-weight: 700;
+}
 
 .bouton--rechercher,
 .bouton--reinitialiser {
@@ -102,14 +170,115 @@
     cursor: pointer;
     border: 1.5px solid var(--noir);
 }
-.bouton--rechercher { background: var(--noir); color: var(--blanc); }
-.bouton--reinitialiser { background: var(--blanc); color: var(--noir); }
+
+.bouton--rechercher {
+    background: var(--noir);
+    color: var(--blanc);
+}
+
+.bouton--reinitialiser {
+    background: var(--blanc);
+    color: var(--noir);
+}
 
 @media (max-width: 760px) {
-    .recherche-oeuvres { padding: 24px 20px 48px; }
+    .recherche-oeuvres {
+        padding: 24px 20px 48px;
+    }
 }
 
 /* Débordement sur téléphone (#56) : le titre tient dans l'écran */
 @media (max-width: 479px) {
     .recherche-oeuvres__titre { padding: 18px 20px; font-size: 28px; overflow-wrap: break-word; }
+}
+
+/* ---------- Page recherche : champs et boutons ---------- */
+
+/* Champs du formulaire : même hauteur et même largeur */
+.recherche-oeuvres__formulaire {
+    align-items: end;
+}
+
+.recherche-oeuvres__champ label {
+    min-height: 20px;
+    display: block;
+}
+
+.recherche-oeuvres__champ input,
+.recherche-oeuvres__champ select {
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--noir);
+    border-radius: 12px;
+    -webkit-appearance: none;
+    appearance: none;
+}
+/* Le champ « search » garde un arrondi natif : on l'aligne sur les autres */
+.recherche-oeuvres__champ input[type="search"] { border-radius: 12px; }
+
+/* Rechercher : bouton plein, action principale */
+.recherche-oeuvres__actions .bouton--rechercher {
+    min-width: 180px;
+    height: 48px;
+    justify-content: center;
+    background: var(--noir);
+    color: var(--blanc);
+    border: 1.5px solid var(--noir);
+}
+
+.recherche-oeuvres__actions .bouton--rechercher:hover {
+    background: var(--gris-fonce);
+    border-color: var(--gris-fonce);
+}
+
+/* Effacer les filtres : contour en pointillés, action secondaire */
+.recherche-oeuvres__actions .bouton--reinitialiser {
+    min-width: 180px;
+    height: 48px;
+    justify-content: center;
+    background: var(--blanc);
+    color: var(--noir);
+    border: 1.5px dashed var(--noir);
+}
+
+.recherche-oeuvres__actions .bouton--reinitialiser:hover {
+    background: #EDEDED;
+}
+
+/* Pagination : même famille de boutons */
+.pagination__lien {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    min-height: 44px;
+    border: 1.5px solid var(--noir);
+    background: var(--blanc);
+    color: var(--noir);
+}
+
+.pagination__lien:hover {
+    background: var(--noir);
+    color: var(--blanc);
+}
+
+.pagination__lien--desactive {
+    background: transparent;
+    border-style: dashed;
+    color: var(--gris-fonce);
+    opacity: 0.5;
+}
+
+/* Cartes : retour visuel au survol et au clavier */
+.carte-oeuvre__lien:hover .carte-oeuvre__nom {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.carte-oeuvre__lien:focus-visible {
+    outline: 2px solid var(--noir);
+    outline-offset: 4px;
+    border-radius: 12px;
 }
