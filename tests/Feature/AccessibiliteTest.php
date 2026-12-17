@@ -33,6 +33,7 @@ beforeEach(function () {
 
 // Les pages publiques du musée, visibles sans compte.
 dataset('pages publiques', [
+    'entrée' => fn () => route('entree'),
     'accueil' => fn () => route('accueil'),
     'contact' => fn () => route('contact'),
     'connexion' => fn () => route('login'),

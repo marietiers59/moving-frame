@@ -75,6 +75,9 @@ return [
 
     'home' => '/home',
 
+    // Après déconnexion : retour à l'accueil, sans rejouer la page d'entrée
+    'redirects' => ['logout' => '/accueil'],
+
     /*
     |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain
