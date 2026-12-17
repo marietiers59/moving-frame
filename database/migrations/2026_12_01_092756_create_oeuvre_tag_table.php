@@ -24,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('ouvre_tag');
+        Schema::dropIfExists('oeuvre_tag');
     }
 };

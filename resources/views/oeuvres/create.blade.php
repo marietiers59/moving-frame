@@ -16,7 +16,7 @@
         <p><label>Nom <input type="text" name="nom" value="{{ old('nom') }}"></label></p>
         <p><label>Auteur <input type="text" name="auteur" value="{{ old('auteur') }}"></label></p>
         <p><label>Description <textarea name="description">{{ old('description') }}</textarea></label></p>
-        <p><label>Image ou vidéo <input type="file" name="media" accept="image/jpeg,image/png,image/webp,video/mp4"></label></p>        <p><label>Miniature <input type="file" name="thumbnail"></label></p>
+        <p><label>Image, vidéo ou son <input type="file" name="media" accept="image/jpeg,image/png,image/webp,video/mp4,audio/mpeg,audio/ogg,audio/wav,audio/mp4,.mp3,.ogg,.wav,.m4a"></label></p>        <p><label>Miniature <input type="file" name="thumbnail"></label></p>
 
         <fieldset class="champ-tags">
             <legend>Tags (facultatif)</legend>

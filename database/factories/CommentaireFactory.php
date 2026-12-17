@@ -19,6 +19,7 @@ class CommentaireFactory extends Factory {
         return [
             'titre' => $this->faker->words(4, true),
             'contenu' => $this->faker->paragraph(),
+            'note' => $this->faker->numberBetween(1, 5),
             'created_at' => $created_at,
             'updated_at' => $this->faker->dateTimeBetween($created_at,'now')
         ];
