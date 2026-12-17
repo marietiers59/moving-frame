@@ -1,0 +1,142 @@
+/* Page d'entrée : logo animé et coups de pinceau (resources/js/entree.js) */
+[x-cloak] { display: none !important; }
+
+/* Ni z-index, ni opacity, ni transform sur ces conteneurs : ça casserait le multiply de la vidéo */
+.entree {
+    position: relative;
+    flex: 1;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column !important;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--blanc);
+    cursor: pointer;
+}
+.entree--fini { cursor: auto; }
+
+.entree__toile {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.entree__scene {
+    position: relative;
+    width: min(760px, 135vw, 105vh);
+    aspect-ratio: 16 / 9;
+    flex-shrink: 0;
+}
+.entree__logo,
+.entree__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: opacity .35s, filter .35s;
+}
+.entree__video {
+    mix-blend-mode: multiply;
+    opacity: 0;
+}
+.entree--peinture:has(.entree__video) .entree__logo { opacity: 0; transition: none; }
+.entree--peinture .entree__video { opacity: 1; transition: none; }
+/* Le bleu nuit est passé : le logo noir devient blanc */
+.entree--blanc .entree__logo { opacity: 1 !important; filter: invert(1); transition: opacity .35s; }
+.entree--blanc .entree__video { opacity: 0 !important; transition: opacity .35s; }
+
+/* Tant que la vidéo n'est pas là, le logo se balance au rythme des quatre coups */
+.entree--peinture:not(:has(.entree__video)) .entree__logo {
+    animation: entree-coups 4.5s ease-in-out;
+    transform-origin: 50% 80%;
+}
+@keyframes entree-coups {
+    10% { transform: scale(1.08, .9); }
+    23% { transform: rotate(16deg) scale(.96, 1.06); }
+    43% { transform: rotate(-18deg) scale(.96, 1.06); }
+    63% { transform: rotate(16deg) scale(.96, 1.06); }
+    77% { transform: scale(.94, 1.14); }
+    88% { transform: scale(1.12, .86); }
+}
+
+.entree__bas {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 0 16px;
+    text-align: center;
+    min-height: 210px;
+}
+.entree__titre {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--noir);
+    transition: opacity .3s;
+}
+.entree__titre img {
+    width: min(270px, 60vw, 30vh);
+    height: auto;
+}
+.entree--peinture .entree__titre { opacity: 0; }
+.entree--fini .entree__titre {
+    color: var(--blanc);
+    animation: entree-apparait .7s ease-out both;
+}
+.entree--fini .entree__titre img { filter: invert(1); }
+
+.entree__colorier,
+.entree__entrer,
+.entree__passer,
+.entree__sans-js {
+    border-radius: 999px;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+}
+.entree__colorier {
+    padding: 10px 22px;
+    border: 1.5px solid var(--noir);
+    background: transparent;
+    color: var(--noir);
+}
+.entree__colorier:hover { background: var(--noir); color: var(--blanc); }
+.entree__entrer,
+.entree__sans-js {
+    position: relative;
+    padding: 14px 30px;
+    background: var(--blanc);
+    color: #323A83;
+    font-weight: 600;
+    animation: entree-apparait .7s .25s ease-out both;
+    transition: background .2s, color .2s;
+}
+.entree__entrer:hover { background: #77BB68; color: var(--noir); }
+.entree__passer {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    padding: 8px 16px;
+    border: 0;
+    background: rgb(26 26 26 / .8);
+    color: var(--blanc);
+    font-size: 14px;
+}
+@keyframes entree-apparait {
+    from { opacity: 0; translate: 0 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entree * { animation: none !important; transition: none !important; }
+}

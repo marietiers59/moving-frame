@@ -13,8 +13,10 @@
                 {{-- Œuvre sonore : vignette + lecteur audio personnalisé (#40) --}}
                 <img src="{{ Storage::url($oeuvre->thumbnail_url) }}" alt="{{ $oeuvre->nom }}">
                 @include('partials.lecteur-audio', ['pistes' => $pistes, 'debut' => $debut])
-            @else
+            @elseif (str_ends_with($oeuvre->media_url, '.mp4'))
                 <video controls poster="{{ Storage::url($oeuvre->thumbnail_url) }}" src="{{ Storage::url($oeuvre->media_url) }}" aria-label="{{ $oeuvre->nom }}"></video>
+            @else
+                <img src="{{ Storage::url($oeuvre->media_url) }}" alt="{{ $oeuvre->nom }}">
             @endif
         </div>
 

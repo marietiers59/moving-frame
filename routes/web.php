@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\Route;
 
 
 Route::get('/', function () {
+    return view('entree', ['video' => file_exists(resource_path('images/entree/logo.mp4'))]);
+})->name("entree");
+
+Route::get('/accueil', function () {
     return view('welcome');
 })->name("accueil");
 
