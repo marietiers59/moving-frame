@@ -2,6 +2,8 @@ import placementOeuvres from './placement-oeuvres'; // #29
 import Alpine from 'alpinejs';
 import lecteurAudio from './lecteur-audio';
 import apercuPlan from './apercu-plan';
+import apercuPlan from './apercu-plan';
+import './carrousel';
 import './eclaboussure';
 import entree from './entree';
 

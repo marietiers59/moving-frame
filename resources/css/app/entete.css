@@ -112,3 +112,20 @@
     flex-direction: column;
     gap: 22px;
 }
+
+/* Avatar de l'utilisateur connecté dans la barre de navigation */
+.site-header__user {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+.site-header__avatar {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    object-fit: cover;
+    border: 2px solid var(--noir);
+    border-radius: 50%;
+    background: var(--blanc);
+}
