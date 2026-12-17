@@ -224,7 +224,14 @@ export default () => ({
         video.pause();
 
         const toile = this.$refs.toile;
-        const v = preparerVortex(video, toile.width, toile.height);
+        const accueil = this.$refs.entrer.href;
+        let v;
+        try {
+            v = preparerVortex(video, toile.width, toile.height);
+        } catch {
+            // Image illisible (vidéo d'une autre origine sans en-têtes CORS) : on va à l'accueil sans vortex.
+            return location.assign(accueil);
+        }
         const cadre = this.$refs.accueil;
         cadre.width = window.innerWidth;
         cadre.height = window.innerHeight;
@@ -233,9 +240,13 @@ export default () => ({
         const debut = performance.now();
         const image = (maintenant) => {
             const p = Math.min(1, (maintenant - debut) / DUREE_VORTEX);
-            dessinerVortex(toile.getContext('2d'), v, p);
+            try {
+                dessinerVortex(toile.getContext('2d'), v, p);
+            } catch {
+                return location.assign(accueil);
+            }
             if (p < 1) return requestAnimationFrame(image);
-            location.assign(this.$refs.entrer.href);
+            location.assign(accueil);
         };
         requestAnimationFrame(image);
     },
