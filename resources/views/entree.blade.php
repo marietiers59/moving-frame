@@ -30,13 +30,13 @@
             <span>L'animation à l'ère du numérique</span>
         </h1>
         <button class="entree__colorier" type="button" x-show="etat === 'attente'">Cliquez pour colorier</button>
-        <a class="entree__entrer" x-ref="entrer" x-show="etat === 'fini'" x-cloak href="{{ route('salles.visite') }}">Entrer dans le musée</a>
+        <a class="entree__entrer" x-ref="entrer" x-show="etat === 'fini'" x-cloak href="{{ route('accueil') }}">Entrer dans le musée</a>
     </div>
 
     <button class="entree__passer" type="button" x-show="etat !== 'fini'" @click.stop="finir()">Passer</button>
 
     <noscript>
-        <a class="entree__sans-js" href="{{ route('salles.visite') }}">Entrer dans le musée</a>
+        <a class="entree__sans-js" href="{{ route('accueil') }}">Entrer dans le musée</a>
     </noscript>
 </main>
 </body>
