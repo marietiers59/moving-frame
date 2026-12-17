@@ -18,6 +18,20 @@
         <p><label>Description <textarea name="description">{{ old('description') }}</textarea></label></p>
         <p><label>Image ou vidéo <input type="file" name="media" accept="image/jpeg,image/png,image/webp,video/mp4"></label></p>        <p><label>Miniature <input type="file" name="thumbnail"></label></p>
 
+        <fieldset class="champ-tags">
+            <legend>Tags (facultatif)</legend>
+            @forelse($tags as $tag)
+                <p>
+                    <label>
+                        <input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, old('tags', [])))>
+                        {{ $tag->intitule }}
+                    </label>
+                </p>
+            @empty
+                <p>Aucun tag n'existe encore.</p>
+            @endforelse
+        </fieldset>
+
         <fieldset>
             <legend>Exposer dans une salle (facultatif)</legend>
             <p>

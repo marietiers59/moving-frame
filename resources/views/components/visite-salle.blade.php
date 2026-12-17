@@ -38,13 +38,16 @@
         <div class="visite-camera"><div class="visite-anneau"></div></div>
     </div>
 
+    {{-- Mascotte du musée : le perso du logo marche quand on change de mur (décorative) --}}
+    <img class="visite-mascotte" src="{{ Vite::asset('resources/images/visite/mascotte.png') }}" alt="" aria-hidden="true">
+
     @if (trim($slot) !== '')
         <aside class="visite-salles">{{ $slot }}</aside>
     @endif
 
     <nav class="visite-barre" aria-label="Parcours des œuvres">
         <button class="visite-pas gauche" type="button" aria-label="Œuvre précédente">{!! $pas !!}</button>
-        <span class="visite-barre__salle">{{ $salle->nom }}</span>
+        <h1 class="visite-barre__salle">{{ $salle->nom }}</h1>
         <span class="visite-barre__compteur"></span>
         <div class="visite-barre__infos">
             <strong class="visite-barre__nom"></strong>

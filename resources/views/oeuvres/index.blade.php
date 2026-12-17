@@ -49,7 +49,10 @@
         @if ($oeuvres->isEmpty())
             <p class="recherche-oeuvres__vide">Aucune œuvre ne correspond à ces critères.</p>
         @else
-            <ul class="recherche-oeuvres__liste">
+            <div class="carrousel" data-carrousel>
+                <button type="button" class="carrousel__fleche carrousel__fleche--prec" data-carrousel-prec aria-label="Œuvres précédentes"><img src="{{ Vite::asset('resources/images/pas-empreintes.png') }}" alt=""></button>
+
+                <ul class="recherche-oeuvres__liste" tabindex="0" aria-label="Résultats de la recherche, faites défiler horizontalement">
                 @foreach ($oeuvres as $oeuvre)
                     <li class="carte-oeuvre">
                         <a class="carte-oeuvre__lien" href="{{ route('oeuvres.show', $oeuvre) }}">
@@ -67,7 +70,11 @@
                         @endif
                     </li>
                 @endforeach
-            </ul>
+                </ul>
+
+                <button type="button" class="carrousel__fleche" data-carrousel-suiv aria-label="Œuvres suivantes"><img src="{{ Vite::asset('resources/images/pas-empreintes.png') }}" alt=""></button>
+            </div>
+            <ul class="carrousel__points" aria-label="Position dans le carrousel"></ul>
 
             {{-- Pagination : les liens gardent les filtres grâce à withQueryString() --}}
             @if ($oeuvres->hasPages())

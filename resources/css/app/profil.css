@@ -1,0 +1,98 @@
+.profil {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 20px 72px;
+}
+
+.profil__carte {
+    width: 100%;
+    max-width: 720px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    background: rgba(225, 216, 216, 0.641);
+    border-radius: 18px;
+    backdrop-filter: blur(10px);
+    box-sizing: border-box;
+}
+
+.profil__titre {
+    margin: 0;
+    font-family: 'Inter Titre', sans-serif;
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.profil__avatar {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border: 2px solid var(--noir);
+    border-radius: 50%;
+    background: var(--blanc);
+}
+
+.profil__bloc {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 20px;
+    border-top: 1.5px solid var(--noir);
+}
+
+.profil__sous-titre {
+    margin: 0;
+    font-family: 'Bella', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+.profil__formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+}
+.profil__formulaire .champ { width: 100%; }
+.profil__fichier { padding: 8px 12px; }
+
+.profil__liste {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.profil__item {
+    padding: 12px 16px;
+    background: var(--blanc);
+    border: 1.5px solid var(--noir);
+    border-radius: 12px;
+    line-height: 1.5;
+}
+
+.profil__lien {
+    font-weight: 700;
+    color: var(--noir);
+}
+
+.profil__vide {
+    margin: 0;
+    padding: 12px 16px;
+    color: var(--gris-texte);
+    font-style: italic;
+}
+
+@media (max-width: 760px) {
+    .profil { padding: 24px 16px 48px; }
+    .profil__carte { padding: 24px; }
+    .profil__titre { font-size: 32px; }
+}

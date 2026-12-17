@@ -56,15 +56,6 @@
     border-radius: 18px;
 }
 
-.recherche-oeuvres__liste {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 20px;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-}
-
 .carte-oeuvre {
     padding: 14px;
     background: rgba(225, 216, 216, 0.641);
