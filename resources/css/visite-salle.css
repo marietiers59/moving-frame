@@ -932,7 +932,6 @@ body:has(.visite) {
 .visite-salle-lien__fleche { width: 18px; height: 18px; }
 .visite-salle-lien__texte { font-size: 10px; }
 .visite-barre__action { min-height: 44px; padding: 0 16px; font-size: 13px; }
-.visite-barre .visite-pas { width: 40px; height: 40px; }
 
 /* Barre du bas : sans bordure, même flou et même fond que la barre du haut */
 .visite-barre {
