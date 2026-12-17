@@ -130,10 +130,6 @@ class OeuvreController extends Controller
         return back();
     }
 
-    public function annulerAvis(Request $request, Oeuvre $oeuvre){
-        $oeuvre->likes()->detach($request->user()->id);
-        return back();
-    }
 
     public function create()
     {
@@ -161,7 +157,7 @@ class OeuvreController extends Controller
             'nom'         => 'required|string|max:100',
             'auteur'      => 'required|string|max:100',
             'description' => 'required|string',
-            'media'       => 'required|file|mimes:jpg,jpeg,png,webp,mp4|max:51200',
+            'media'       => 'required|file|mimes:jpg,jpeg,png,webp,mp4,mp3,ogg,wav,m4a|max:51200',
             'thumbnail'   => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
             'salle_id'    => 'nullable|integer|exists:salles,id',
             'coord_x'     => 'nullable|integer|min:0|required_with:salle_id',
@@ -220,7 +216,7 @@ class OeuvreController extends Controller
             'nom'         => 'required|string|max:100',
             'auteur'      => 'required|string|max:100',
             'description' => 'required|string',
-            'media'       => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4|max:51200',
+            'media'       => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,mp3,ogg,wav,m4a|max:51200',
             'thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'tags'        => 'nullable|array',
             'tags.*'      => 'integer|distinct|exists:tags,id',

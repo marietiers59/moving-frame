@@ -22,7 +22,11 @@ class LikesSeeder extends Seeder {
         foreach ($oeuvres as $oeuvre) {
             $nbLikes = $faker->numberBetween(1, count($user_ids));
             $selectedUserIds = $faker->randomElements($user_ids, $nbLikes);
-            $oeuvre->likes()->attach($selectedUserIds);
+            // Environ 80 % de « j'aime » et 20 % de « je n'aime pas »
+            $avis = collect($selectedUserIds)
+                ->mapWithKeys(fn ($id) => [$id => ['avis' => $faker->boolean(80)]])
+                ->all();
+            $oeuvre->likes()->attach($avis);
         }
     }
 }

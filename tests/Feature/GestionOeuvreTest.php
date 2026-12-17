@@ -128,3 +128,21 @@ test("la liste des œuvres s'affiche avec une œuvre sans salle", function () {
 
     $this->get(route('oeuvres.index'))->assertOk();
 });
+
+test("un commissaire peut envoyer une œuvre sonore en mp3", function () {
+    $this->actingAs($this->commissaire)->post(route('oeuvres.store'), champsOeuvre([
+        'media' => UploadedFile::fake()->create('generique.mp3', 200, 'audio/mpeg'),
+    ]))->assertRedirect(route('salles.index'));
+
+    $oeuvre = Oeuvre::sole();
+    expect($oeuvre->estAudio())->toBeTrue();
+    Storage::disk('public')->assertExists($oeuvre->media_url);
+});
+
+test("un fichier qui n'est ni une image, ni une vidéo, ni un son est refusé", function () {
+    $this->actingAs($this->commissaire)->post(route('oeuvres.store'), champsOeuvre([
+        'media' => UploadedFile::fake()->create('notes.pdf', 50, 'application/pdf'),
+    ]))->assertSessionHasErrors('media');
+
+    expect(Oeuvre::count())->toBe(0);
+});
