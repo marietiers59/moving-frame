@@ -41,6 +41,7 @@ Laravel 13 (PHP 8.3+), Fortify pour l'authentification, Blade, Alpine.js, Vite, 
 - Racine : l'application Laravel. Installation et déploiement : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 - `prototype/` : la maquette HTML du premier jour (façade, rideau, atrium, salles), avec son historique.
 - `docs/accessibilite/` : l'audit et le rapport d'accessibilité.
+- `public/videos/groupe-9.mp4` : la vidéo de présentation du projet, ouverte par le bouton « En savoir plus » de l'accueil.
 - `livrables/` : identité graphique et articles rendus.
 
 Le dépôt d'origine est hébergé sur le GitLab de l'Université d'Artois ; celui-ci en est une copie avec tout l'historique des commits.
