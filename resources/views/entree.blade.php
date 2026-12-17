@@ -42,7 +42,8 @@
              srcset="{{ Vite::asset('resources/images/entree/logo-anime-derniere-image-720.jpg') }} 1280w,
                      {{ Vite::asset('resources/images/entree/logo-anime-derniere-image-1080.webp') }} 1920w"
              sizes="100vw" width="1280" height="720" alt="">
-        <video class="entree__video" x-ref="video" muted playsinline preload="none" aria-hidden="true"
+        {{-- crossorigin : en développement, Vite sert la vidéo depuis une autre origine ; sans lui, la toile ne peut pas lire ses pixels pour le vortex --}}
+        <video class="entree__video" x-ref="video" crossorigin="anonymous" muted playsinline preload="none" aria-hidden="true"
                @ended="finir()">
             {{-- La première source qui convient est jouée : la plus légère d'abord --}}
             <source src="{{ Vite::asset('resources/images/entree/logo-anime-720.webm') }}" type="video/webm; codecs=av01.0.05M.10" media="(max-width: 1280px)">
