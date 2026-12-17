@@ -26,6 +26,55 @@
             <p class="oeuvre-page__meta">Thème : {{ $oeuvre->salle?->theme ?? 'aucune salle pour le moment' }}</p>
             <p class="oeuvre-page__texte">{{ $oeuvre->description }}</p>
 
+            {{-- Gestion de l'œuvre : modifier (#20), exposer ou retirer (#21), supprimer (#22) --}}
+            <div class="oeuvre-page__gestion">
+                @can('update', $oeuvre)
+                    <a class="oeuvre-page__modifier" href="{{ route('oeuvres.edit', $oeuvre) }}">Modifier l'œuvre</a>
+                @endcan
+
+                @if (is_null($oeuvre->salle_id) && $salles->isNotEmpty())
+                    @if ($errors->any())
+                        <ul class="oeuvre-page__erreurs">
+                            @foreach ($errors->all() as $erreur)
+                                <li>{{ $erreur }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    <form class="oeuvre-page__exposer" action="{{ route('oeuvres.expose', $oeuvre) }}" method="POST">
+                        @csrf
+                        <label for="salle_id">Salle</label>
+                        <select id="salle_id" name="salle_id" required>
+                            @foreach ($salles as $choix)
+                                <option value="{{ $choix->id }}" @selected(old('salle_id') == $choix->id)>{{ $choix->nom }}</option>
+                            @endforeach
+                        </select>
+                        <label for="coord_x">Coordonnée X</label>
+                        <input id="coord_x" name="coord_x" type="number" min="0" value="{{ old('coord_x') }}" required>
+                        <label for="coord_y">Coordonnée Y</label>
+                        <input id="coord_y" name="coord_y" type="number" min="0" value="{{ old('coord_y') }}" required>
+                        <button type="submit">Exposer dans la salle</button>
+                    </form>
+                @endif
+
+                @can('removeFromSalle', $oeuvre)
+                    <form class="oeuvre-page__retirer" action="{{ route('oeuvres.retirer', $oeuvre) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit">Retirer de la salle</button>
+                    </form>
+                @endcan
+
+                @can('delete', $oeuvre)
+                    <form class="oeuvre-page__supprimer" action="{{ route('oeuvres.destroy', $oeuvre) }}" method="POST"
+                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette œuvre ? Cette action est irréversible.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit">Supprimer l'œuvre</button>
+                    </form>
+                @endcan
+            </div>
+
             <h2 class="oeuvre-page__titre-section">Tags</h2>
             @if ($oeuvre->tags->isNotEmpty())
                 {{-- Une liste annonce le nombre de tags aux lecteurs d'écran (RGAA 9.3) --}}
@@ -56,14 +105,18 @@
                 @auth
                     <form method="POST" action="{{ route('oeuvres.avis', $oeuvre) }}" class="oeuvre-page__votes">
                         @csrf
-                        <button class="coeur-bouton" name="avis" value="1" aria-label="J'aime" aria-pressed="{{ $monAvis === true ? 'true' : 'false' }}">
+                        <button class="coeur-bouton" type="submit" name="avis" value="1" aria-label="J'aime ({{ $likes }} {{ $likes > 1 ? 'likes' : 'like' }})" aria-pressed="{{ $monAvis === true ? 'true' : 'false' }}">
                             <i class="fa-solid fa-heart" aria-hidden="true"></i> {{ $likes }}
                         </button>
-                        <button class="coeur-bouton" name="avis" value="0" aria-label="J'aime pas" aria-pressed="{{ $monAvis === false ? 'true' : 'false' }}">
+                        <button class="coeur-bouton" type="submit" name="avis" value="0" aria-label="J'aime pas ({{ $dislikes }} {{ $dislikes > 1 ? 'dislikes' : 'dislike' }})" aria-pressed="{{ $monAvis === false ? 'true' : 'false' }}">
                             <i class="fa-solid fa-heart-crack" aria-hidden="true"></i> {{ $dislikes }}
                         </button>
                     </form>
                 @else
+                    <p class="oeuvre-page__compteurs">
+                        {{ $likes }} {{ $likes > 1 ? 'likes' : 'like' }},
+                        {{ $dislikes }} {{ $dislikes > 1 ? 'dislikes' : 'dislike' }}
+                    </p>
                     <a class="btn-salles" href="{{ route('login') }}">Connecte-toi pour aimer et commenter</a>
                 @endauth
             </section>
