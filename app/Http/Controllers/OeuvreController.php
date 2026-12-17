@@ -6,7 +6,10 @@ use App\Models\Oeuvre;
 use App\Models\Salle;
 use App\Models\Tag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use App\Role;
+use Illuminate\Http\RedirectResponse;
 
 class OeuvreController extends Controller
 {
@@ -76,8 +79,20 @@ class OeuvreController extends Controller
             ])->all();
         }
 
+        $user = auth()->user();
+        $salles = collect();
+
+        if ($user && is_null($oeuvre->salle_id)) {
+            $salles = $user->role === Role::ADMIN
+                ? Salle::all()
+                : Salle::where('user_id', $user->id)
+                    ->where('editable', true)
+                    ->get();
+        }
+
         return view('oeuvres.show', [
             'oeuvre' => $oeuvre,
+            'salles' => $salles,
             'pistes' => $pistes,
             'debut' => $debut,
             // Œuvres similaires (#28)
@@ -118,5 +133,184 @@ class OeuvreController extends Controller
     public function annulerAvis(Request $request, Oeuvre $oeuvre){
         $oeuvre->likes()->detach($request->user()->id);
         return back();
+    }
+
+    public function create()
+    {
+        Gate::authorize('create', Oeuvre::class);
+
+        $user = auth()->user();
+
+        $salles = $user->role === Role::ADMIN
+            ? Salle::all()
+            : Salle::where('user_id', $user->id)
+                ->where('editable', true)
+                ->get();
+
+        return view('oeuvres.create', compact('salles'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Gate::authorize('create', Oeuvre::class);
+
+        $data = $request->validate([
+            'nom'         => 'required|string|max:100',
+            'auteur'      => 'required|string|max:100',
+            'description' => 'required|string',
+            'media'       => 'required|file|mimes:jpg,jpeg,png,webp,mp4|max:51200',
+            'thumbnail'   => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'salle_id'    => 'nullable|integer|exists:salles,id',
+            'coord_x'     => 'nullable|integer|min:0|required_with:salle_id',
+            'coord_y'     => 'nullable|integer|min:0|required_with:salle_id',
+        ]);
+
+        $user = $request->user();
+
+        if (! empty($data['salle_id'])) {
+            $salle = Salle::findOrFail($data['salle_id']);
+
+            if ($user->role !== Role::ADMIN && ($salle->user_id !== $user->id || ! $salle->editable)) {
+                abort(403, "Vous ne pouvez pas rattacher une œuvre à cette salle.");
+            }
+        } else {
+            $data['coord_x'] = $data['coord_y'] = null;
+        }
+
+        Oeuvre::create([
+            'user_id'       => $user->id,
+            'salle_id'      => $data['salle_id'] ?? null,
+            'nom'           => $data['nom'],
+            'auteur'        => $data['auteur'],
+            'description'   => $data['description'],
+            'date_creation' => now(),
+            'media_url'     => $request->file('media')->store('oeuvres', 'public'),
+            'thumbnail_url' => $request->file('thumbnail')->store('oeuvres/miniatures', 'public'),
+            'coord_x'       => $data['coord_x'],
+            'coord_y'       => $data['coord_y'],
+            'valide'        => true,
+        ]);
+
+        return redirect()->route('salles.index')
+            ->with('success', 'Œuvre créée avec succès.');
+    }
+
+    public function edit(Oeuvre $oeuvre)
+    {
+        Gate::authorize('update', $oeuvre);
+
+        return view('oeuvres.edit', compact('oeuvre'));
+    }
+
+    public function update(Request $request, Oeuvre $oeuvre): RedirectResponse
+    {
+        Gate::authorize('update', $oeuvre);
+
+        $data = $request->validate([
+            'nom'         => 'required|string|max:100',
+            'auteur'      => 'required|string|max:100',
+            'description' => 'required|string',
+            'media'       => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4|max:51200',
+            'thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        $updates = [
+            'nom'         => $data['nom'],
+            'auteur'      => $data['auteur'],
+            'description' => $data['description'],
+        ];
+
+        if ($request->hasFile('media')) {
+            if ($oeuvre->media_url) {
+                Storage::disk('public')->delete($oeuvre->media_url);
+            }
+            $updates['media_url'] = $request->file('media')->store('oeuvres', 'public');
+        }
+
+        if ($request->hasFile('thumbnail')) {
+            if ($oeuvre->thumbnail_url) {
+                Storage::disk('public')->delete($oeuvre->thumbnail_url);
+            }
+            $updates['thumbnail_url'] = $request->file('thumbnail')->store('oeuvres/miniatures', 'public');
+        }
+
+        $oeuvre->update($updates);
+
+        return redirect()->route('oeuvres.show', $oeuvre)
+            ->with('success', 'Œuvre modifiée avec succès.');
+    }
+
+    public function destroy(Oeuvre $oeuvre): RedirectResponse
+    {
+        Gate::authorize('delete', $oeuvre);
+
+        $salleId = $oeuvre->salle_id;
+
+        if ($oeuvre->media_url) {
+            Storage::disk('public')->delete($oeuvre->media_url);
+        }
+
+        if ($oeuvre->thumbnail_url) {
+            Storage::disk('public')->delete($oeuvre->thumbnail_url);
+        }
+
+        $oeuvre->delete();
+
+        if ($salleId) {
+            return redirect()->route('salles.show', $salleId)
+                ->with('success', 'Œuvre supprimée avec succès.');
+        }
+
+        return redirect()->route('oeuvres.index')
+            ->with('success', 'Œuvre supprimée avec succès.');
+    }
+
+    public function expose(Request $request, Oeuvre $oeuvre): RedirectResponse
+    {
+        $data = $request->validate([
+            'salle_id' => 'required|integer|exists:salles,id',
+            'coord_x'  => 'required|integer|min:0',
+            'coord_y'  => 'required|integer|min:0',
+        ]);
+
+        if (! is_null($oeuvre->salle_id)) {
+            return back()->withErrors([
+                'salle_id' => "Cette œuvre est déjà exposée dans une salle. Retirez-la d'abord de sa salle actuelle.",
+            ]);
+        }
+
+        $salle = Salle::findOrFail($data['salle_id']);
+
+        Gate::authorize('expose', [$oeuvre, $salle]);
+
+        $oeuvre->update([
+            'salle_id' => $salle->id,
+            'coord_x'  => $data['coord_x'],
+            'coord_y'  => $data['coord_y'],
+        ]);
+
+        return redirect()->route('salles.show', $salle)
+            ->with('success', 'Œuvre exposée dans la salle avec succès.');
+    }
+
+    public function retirer(Oeuvre $oeuvre): RedirectResponse
+    {
+        Gate::authorize('removeFromSalle', $oeuvre);
+
+        $salle = $oeuvre->salle;
+
+        $oeuvre->update([
+            'salle_id' => null,
+            'coord_x'  => null,
+            'coord_y'  => null,
+        ]);
+
+        if ($salle) {
+            return redirect()->route('salles.show', $salle)
+                ->with('success', 'Œuvre retirée de la salle.');
+        }
+
+        return redirect()->route('oeuvres.show', $oeuvre)
+            ->with('success', 'Œuvre retirée de la salle.');
     }
 }

@@ -1,4 +1,9 @@
+let arretVisite = null;
+
 function initVisite(racine) {
+  arretVisite?.abort();
+  arretVisite = new AbortController();
+  const { signal } = arretVisite;
   const donnees = JSON.parse(racine.querySelector(".visite-donnees").textContent);
   const oeuvres = donnees.oeuvres;
   const scene   = racine.querySelector(".visite-scene");
@@ -6,6 +11,7 @@ function initVisite(racine) {
   const anneau  = racine.querySelector(".visite-anneau");
   const btnG    = racine.querySelector(".visite-pas.gauche");
   const btnD    = racine.querySelector(".visite-pas.droite");
+  const barre   = racine.querySelector(".visite-barre");
   const murs    = [];
   const N       = oeuvres.length;
   let pas       = 0;   // nombre de murs parcourus (positif ou négatif)
@@ -41,13 +47,11 @@ function initVisite(racine) {
       <img class="fond" src="${donnees.mur}" alt="">
       <figure class="visite-tableau"><a href="${o.lien}"><img src="${o.image}" alt=""></a></figure>`;
     mur.querySelector(".visite-tableau img").alt = o.nom;
-    mur.querySelector(".visite-tableau").addEventListener("click", () => ouvrir(o));
 
     anneau.append(mur);
     murs.push(mur);
   }
 
-  const barre    = racine.querySelector(".visite-barre");
   const compteur = racine.querySelector(".visite-barre__compteur");
   const nomBarre = racine.querySelector(".visite-barre__nom");
   const metaBarre = racine.querySelector(".visite-barre__meta");
@@ -70,18 +74,69 @@ function initVisite(racine) {
     metaBarre.textContent = [courante.auteur, courante.date].filter(Boolean).join(", ");
   }
 
-  actionBarre.addEventListener("click", () => ouvrir(courante));
+  actionBarre.addEventListener("click", () => ouvrirZoom(courante));
 
+  // La mascotte se tourne vers le mur suivant et sautille pendant la rotation
+  const mascotte = racine.querySelector(".visite-mascotte");
   function aller(sens) {
     pas += sens;
     afficher();
+    mascotte.classList.toggle("vers-gauche", sens < 0);
+    mascotte.classList.remove("marche");
+    void mascotte.offsetWidth; // relance l'animation même si on clique pendant qu'elle joue
+    mascotte.classList.add("marche");
   }
 
   // Cartel de musée : vidéo de l'œuvre et fiche (titre, auteur, date, texte)
   const modale = document.createElement("dialog");
   modale.className = "visite-modale";
   racine.append(modale);
-  modale.addEventListener("click", e => { if (e.target === modale) modale.close(); });
+  modale.addEventListener("click", e => { if (e.target === modale) fermerZoom(); });
+
+  // Le tableau grossit jusqu'à devenir la vidéo de la fiche (View Transitions),
+  // et rapetisse sur le mur à la fermeture. Sans support, la fiche s'ouvre d'un coup.
+  const zoomPossible = document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tableauActif = () => racine.querySelector(".visite-mur.actif .visite-tableau img");
+  const nommer = (element, nom) => { if (element) element.style.viewTransitionName = nom; };
+
+  function ouvrirZoom(o) {
+    if (!zoomPossible) return ouvrir(o);
+    nommer(tableauActif(), "oeuvre-zoom");
+    document.startViewTransition(() => {
+      nommer(tableauActif(), "");
+      ouvrir(o);
+      nommer(modale.querySelector("video"), "oeuvre-zoom");
+    });
+  }
+
+  function fermerZoom() {
+    if (!zoomPossible || !modale.open) return modale.close();
+    document.startViewTransition(() => {
+      nommer(modale.querySelector("video"), "");
+      modale.close();
+      nommer(tableauActif(), "oeuvre-zoom");
+    }).finished.finally(() => nommer(tableauActif(), ""));
+  }
+  // Échap passe aussi par le zoom arrière
+  modale.addEventListener("cancel", e => { e.preventDefault(); fermerZoom(); });
+
+  // Clic sur le tableau : avec la perspective, le navigateur ne trouve pas le tableau sous
+  // la souris (le clic arrive sur la caméra). Le mur actif fait face, à plat : on calcule
+  // donc nous-mêmes la place du tableau, au centre et à 40 % de la hauteur de la scène.
+  function surLeTableau(e) {
+    const image = tableauActif();
+    if (!image) return false;
+    const s = scene.getBoundingClientRect();
+    const echelle = s.width / 640;
+    return Math.abs(e.clientX - (s.left + s.width / 2)) <= image.offsetWidth * echelle / 2
+        && Math.abs(e.clientY - (s.top + s.height * 0.4)) <= image.offsetHeight * echelle / 2;
+  }
+  scene.addEventListener("click", e => {
+    if (!surLeTableau(e)) return;
+    e.preventDefault(); // le lien du tableau reste pour le clavier
+    ouvrirZoom(courante);
+  });
+  scene.addEventListener("mousemove", e => scene.classList.toggle("sur-tableau", surLeTableau(e)));
 
   // Bouton de vote : icône FontAwesome (cœur ou cœur brisé) et son compteur
   function bouton(valeur, classe, compte, actif) {
@@ -113,7 +168,7 @@ function initVisite(racine) {
     fermer.className = "visite-modale-fermer";
     fermer.setAttribute("aria-label", "Fermer");
     fermer.textContent = "×";
-    fermer.addEventListener("click", () => modale.close());
+    fermer.addEventListener("click", () => fermerZoom());
     entete.append(titre, fermer);
 
     // Gauche : le lecteur vidéo, puis les votes et les commentaires dessous
@@ -231,14 +286,14 @@ function initVisite(racine) {
       if (modale.open) return;
       if (e.key === "ArrowLeft")  aller(-1);
       if (e.key === "ArrowRight") aller(1);
-    });
+    }, { signal });
   }
 
   // La scène 640 × 440 remplit l'écran
   function redimensionner() {
     scene.style.setProperty("--scale", Math.max(innerWidth / 640, innerHeight / 440));
   }
-  addEventListener("resize", redimensionner);
+  addEventListener("resize", redimensionner, { signal });
   redimensionner();
 
   // Premier affichage sans rotation
@@ -249,3 +304,64 @@ function initVisite(racine) {
 }
 
 document.querySelectorAll(".visite").forEach(initVisite);
+
+// Changement de salle sans rechargement : le rideau se ferme pendant que la nouvelle
+// salle se télécharge, la visite est remplacée derrière, puis le rideau se rouvre.
+const COULEURS_SALLES = ["#77BB68", "#1295E5", "#64266F", "#323A83", "#77BB68"]; // couleurs des tickets
+const DUREE_RIDEAU = 650;
+const attendre = ms => new Promise(fin => setTimeout(fin, ms));
+
+function rideau(couleur, nom) {
+  const r = document.createElement("div");
+  r.className = "rideau";
+  r.style.setProperty("--couleur", couleur);
+  r.setAttribute("aria-hidden", "true");
+  r.innerHTML = '<div class="rideau__pan"></div><div class="rideau__pan"></div><p class="rideau__nom"></p>';
+  r.querySelector(".rideau__nom").textContent = nom;
+  document.body.append(r);
+  return r;
+}
+
+async function changerSalle(url, ajouterHistorique) {
+  const tickets = [...document.querySelectorAll(".visite-salles .salle-ticket")];
+  const lien = tickets.find(t => t.href === url);
+  const index = tickets.indexOf(lien);
+  const r = rideau(COULEURS_SALLES[Math.max(index, 0) % 5], lien?.querySelector("img").alt ?? "");
+  r.getBoundingClientRect();
+  r.classList.add("rideau--ferme");
+
+  try {
+    const [reponse] = await Promise.all([fetch(url), attendre(DUREE_RIDEAU + 150)]);
+    const page = new DOMParser().parseFromString(await reponse.text(), "text/html");
+    const nouvelle = page.querySelector(".visite");
+    if (!reponse.ok || !nouvelle) throw new Error("pas une salle");
+
+    document.querySelector(".visite").replaceWith(nouvelle);
+    document.title = page.title;
+    if (ajouterHistorique) history.pushState(null, "", url);
+    initVisite(nouvelle);
+  } catch {
+    location.href = url; // en cas de souci, on charge la page normalement
+    return;
+  }
+
+  r.classList.remove("rideau--ferme");
+  await attendre(DUREE_RIDEAU + 100);
+  r.remove();
+}
+
+const sansAnimation = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Délégation : les tickets sont remplacés à chaque changement de salle
+document.addEventListener("click", e => {
+  const lien = e.target.closest(".visite-salles .salle-ticket");
+  if (!lien || sansAnimation || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  if (!lien.classList.contains("salle-ticket--active")) changerSalle(lien.href, true);
+});
+
+// Boutons précédent / suivant du navigateur entre deux salles
+if (document.querySelector(".visite")) {
+  history.replaceState(null, "", location.href);
+  addEventListener("popstate", () => changerSalle(location.href, false));
+}
