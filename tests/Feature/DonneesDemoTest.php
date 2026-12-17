@@ -14,7 +14,7 @@ beforeEach(function () {
     $this->withoutVite();
 });
 
-test("un commentaire de démonstration a une note entre 1 et 5", function () {
+test('un commentaire de démonstration a une note entre 1 et 5', function () {
     $user = User::factory()->create(['password' => 'password']);
     $salle = Salle::factory()->create(['user_id' => $user->id]);
     $oeuvre = Oeuvre::factory()->create(['salle_id' => $salle->id]);

@@ -6,13 +6,15 @@ use App\Models\Oeuvre;
 use App\Models\Tag;
 use Illuminate\Database\Seeder;
 
-class OeuvresTagsSeeder extends Seeder {
+class OeuvresTagsSeeder extends Seeder
+{
     /**
      * Les tags de chaque œuvre, retrouvés par nom pour ne pas dépendre des ids.
      *
      * @return void
      */
-    public function run() {
+    public function run()
+    {
         $liens = [
             'Space Invaders' => ['pixel-art', 'sprite', 'jeu-vidéo'],
             'Pac-Man' => ['pixel-art', 'sprite'],

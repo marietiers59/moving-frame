@@ -32,14 +32,14 @@ function champsOeuvre(array $autres = []): array
     ], $autres);
 }
 
-test("un visiteur ne peut ni ouvrir ni envoyer le formulaire de création", function () {
+test('un visiteur ne peut ni ouvrir ni envoyer le formulaire de création', function () {
     $this->get(route('oeuvres.create'))->assertRedirect(route('login'));
     $this->actingAs($this->visiteur)->get(route('oeuvres.create'))->assertForbidden();
     $this->actingAs($this->visiteur)->post(route('oeuvres.store'), champsOeuvre())->assertForbidden();
     expect(Oeuvre::count())->toBe(0);
 });
 
-test("un commissaire crée une œuvre sans salle", function () {
+test('un commissaire crée une œuvre sans salle', function () {
     $this->actingAs($this->commissaire)->get(route('oeuvres.create'))->assertOk();
 
     $this->actingAs($this->commissaire)->post(route('oeuvres.store'), champsOeuvre())
@@ -53,7 +53,7 @@ test("un commissaire crée une œuvre sans salle", function () {
     Storage::disk('public')->assertExists($oeuvre->thumbnail_url);
 });
 
-test("un commissaire crée une œuvre dans sa salle, avec des coordonnées", function () {
+test('un commissaire crée une œuvre dans sa salle, avec des coordonnées', function () {
     $this->actingAs($this->commissaire)->post(route('oeuvres.store'), champsOeuvre([
         'salle_id' => $this->salle->id, 'coord_x' => 10, 'coord_y' => 20,
     ]))->assertRedirect();
@@ -86,7 +86,7 @@ test("le commissaire de la salle modifie l'œuvre et garde l'image si aucune n'e
     expect($oeuvre->nom)->toBe('Nouveau nom')->and($oeuvre->media_url)->toBe($media);
 });
 
-test("un visiteur ne peut ni modifier ni supprimer une œuvre", function () {
+test('un visiteur ne peut ni modifier ni supprimer une œuvre', function () {
     $oeuvre = Oeuvre::factory()->create(['salle_id' => $this->salle->id]);
 
     $this->actingAs($this->visiteur)->get(route('oeuvres.edit', $oeuvre))->assertForbidden();
@@ -106,7 +106,7 @@ test("le créateur d'une œuvre sans salle peut la modifier et la supprimer, pas
     expect(Oeuvre::find($oeuvre->id))->toBeNull();
 });
 
-test("supprimer une œuvre efface ses fichiers et ramène à sa salle", function () {
+test('supprimer une œuvre efface ses fichiers et ramène à sa salle', function () {
     Storage::disk('public')->put('oeuvres/a.png', 'a');
     Storage::disk('public')->put('oeuvres/miniatures/a.png', 'a');
     $oeuvre = Oeuvre::factory()->create([
@@ -129,7 +129,7 @@ test("la liste des œuvres s'affiche avec une œuvre sans salle", function () {
     $this->get(route('oeuvres.index'))->assertOk();
 });
 
-test("un commissaire peut envoyer une œuvre sonore en mp3", function () {
+test('un commissaire peut envoyer une œuvre sonore en mp3', function () {
     $this->actingAs($this->commissaire)->post(route('oeuvres.store'), champsOeuvre([
         'media' => UploadedFile::fake()->create('generique.mp3', 200, 'audio/mpeg'),
     ]))->assertRedirect(route('salles.index'));

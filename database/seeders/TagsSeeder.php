@@ -2,16 +2,18 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
-class TagsSeeder extends Seeder {
+class TagsSeeder extends Seeder
+{
     /**
      * Les tags du musée, rangés par famille.
      *
      * @return void
      */
-    public function run() {
+    public function run()
+    {
         $tags = [
             [
                 'intitule' => 'pixel-art',

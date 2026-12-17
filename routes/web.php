@@ -1,16 +1,14 @@
 <?php
 
+use App\Http\Controllers\CommentaireController;
 use App\Http\Controllers\OeuvreController;
 use App\Http\Controllers\ParcoursController;
 use App\Http\Controllers\PlacementController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SalleController;
 use App\Http\Controllers\TagController;
-use App\Http\Controllers\CommentaireController;
 use App\Models\Salle;
-use App\Models\User;
 use Illuminate\Support\Facades\Route;
-
 
 // Page d'entrée (#55) : les salles servent à précharger la visite pendant la vidéo du logo
 Route::get('/', function () {
@@ -19,20 +17,19 @@ Route::get('/', function () {
         ->get();
 
     return view('entree', ['salles' => $salles]);
-})->name("entree");
+})->name('entree');
 
 Route::get('/accueil', function () {
     return view('welcome');
-})->name("accueil");
+})->name('accueil');
 
 Route::get('/contact', function () {
     return view('contact');
-})->name("contact");
+})->name('contact');
 
 Route::get('/home', function () {
     return view('home');
-})->middleware('auth')->name("home");
-
+})->middleware('auth')->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/salles', [SalleController::class, 'index'])->name('salles.index');
@@ -51,9 +48,9 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 });
 
-Route::get('/salles/{salle}', [SalleController::class, 'show'])->name("salles.show");
+Route::get('/salles/{salle}', [SalleController::class, 'show'])->name('salles.show');
 
-Route::get('/visite', [SalleController::class, 'visite'])->name("salles.visite");
+Route::get('/visite', [SalleController::class, 'visite'])->name('salles.visite');
 
 // Recherche et filtrage des œuvres (#27) : à déclarer avant /oeuvres/{oeuvre}
 Route::get('/oeuvres', [OeuvreController::class, 'index'])->name('oeuvres.index');
@@ -68,7 +65,6 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/oeuvres/{oeuvre}/retirer', [OeuvreController::class, 'retirer'])->name('oeuvres.retirer');
 });
 
-
 Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show'])->name('oeuvres.show');
 Route::middleware('auth')->group(function () {
     Route::get('/salles/{salle}/parcours', [ParcoursController::class, 'edit'])->name('parcours.edit');
@@ -77,7 +73,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/salles/{salle}/placement', [PlacementController::class, 'edit'])->name('salles.placement');
     Route::patch('/oeuvres/{oeuvre}/position', [PlacementController::class, 'update'])->name('oeuvres.position');
 });
-
 
 Route::patch('/salles/{salle}/verrouillage', [SalleController::class, 'verrouiller'])
     ->name('salles.verrouiller')

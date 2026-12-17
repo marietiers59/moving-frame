@@ -14,7 +14,7 @@ uses(RefreshDatabase::class);
  */
 function domDe(string $html): DOMXPath
 {
-    $dom = new DOMDocument();
+    $dom = new DOMDocument;
     // libxml ne connaît pas les balises HTML5 (main, nav…) : on masque ses avertissements.
     libxml_use_internal_errors(true);
     $dom->loadHTML('<?xml encoding="UTF-8">'.$html);

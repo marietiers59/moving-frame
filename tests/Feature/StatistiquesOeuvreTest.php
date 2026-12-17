@@ -17,7 +17,8 @@ beforeEach(function () {
     $this->oeuvre = Oeuvre::factory()->for($salle)->create();
 });
 
-function commenter(Oeuvre $oeuvre, int $note): void {
+function commenter(Oeuvre $oeuvre, int $note): void
+{
     Commentaire::factory()->create([
         'oeuvre_id' => $oeuvre->id,
         'user_id' => User::factory()->create(['password' => 'password'])->id,

@@ -2,32 +2,34 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Oeuvre;
 use App\Models\Salle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class SalleController extends Controller
 {
-    public function show(Salle $salle){
+    public function show(Salle $salle)
+    {
         $oeuvres = $salle->oeuvres()
             ->where('valide', true)
             ->orderBy('id')
             ->get();
 
         return view('salles.show', [
-            'title'   => $salle->nom,
-            'salle'   => $salle,
+            'title' => $salle->nom,
+            'salle' => $salle,
             'oeuvres' => $oeuvres,
         ]);
     }
 
-    public function visite(Salle $salle){
+    public function visite(Salle $salle)
+    {
         $salle = Salle::where('entree', true)->firstOrFail();
+
         return redirect()->route('salles.show', $salle);
     }
 
@@ -43,21 +45,21 @@ class SalleController extends Controller
         Gate::authorize('create', Salle::class);
 
         $data = $request->validate([
-            'nom'         => 'required|string|max:100',
-            'theme'       => 'required|string|max:50',
+            'nom' => 'required|string|max:100',
+            'theme' => 'required|string|max:50',
             'description' => 'required|string',
-            'plan'        => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'plan' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
             // Case « Salle d'entrée » du formulaire (#50)
-            'entree'      => 'boolean',
+            'entree' => 'boolean',
         ]);
 
         $salle = Salle::create([
-            'user_id'     => $request->user()->id,
-            'nom'         => $data['nom'],
-            'theme'       => $data['theme'],
+            'user_id' => $request->user()->id,
+            'nom' => $data['nom'],
+            'theme' => $data['theme'],
             'description' => $data['description'],
-            'plan_url'    => $request->file('plan')->store('plans', 'public'),
-            'editable'    => true,
+            'plan_url' => $request->file('plan')->store('plans', 'public'),
+            'editable' => true,
         ]);
 
         // Une seule salle d'entrée : on éteint les autres, comme dans entree() (#50)
@@ -70,23 +72,21 @@ class SalleController extends Controller
             });
         }
 
-
         return redirect()->route('salles.index')
             ->with('success', 'Votre salle a été créée avec succès.');
 
     }
-
 
     public function update(Request $request, Salle $salle): RedirectResponse
     {
         Gate::authorize('update', $salle);
 
         $data = $request->validate([
-            'nom'         => 'required|string|max:100',
-            'theme'       => 'required|string|max:50',
+            'nom' => 'required|string|max:100',
+            'theme' => 'required|string|max:50',
             'description' => 'required|string',
             // Nouveau plan facultatif (#16) : sans fichier, on garde l'ancien
-            'plan'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'plan' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $champs = collect($data)->only(['nom', 'theme', 'description'])->all();
@@ -153,7 +153,7 @@ class SalleController extends Controller
         });
 
         return redirect()->route('salles.index')
-            ->with('success', 'La salle « ' . $salle->nom . ' » est maintenant la salle d\'entrée.');
+            ->with('success', 'La salle « '.$salle->nom.' » est maintenant la salle d\'entrée.');
     }
 
     public function verrouiller(Salle $salle): RedirectResponse
@@ -164,7 +164,6 @@ class SalleController extends Controller
         $salle->save();
 
         return redirect()->route('salles.index')
-            ->with('success', 'La salle « ' . $salle->nom . ' » est maintenant ' . ($salle->editable ? 'déverrouillée.' : 'verrouillée.'));
+            ->with('success', 'La salle « '.$salle->nom.' » est maintenant '.($salle->editable ? 'déverrouillée.' : 'verrouillée.'));
     }
-
 }
