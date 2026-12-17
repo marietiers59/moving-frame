@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving Frame</title>
+<meta name="claude:search" content="Prototype de site one-page pour Moving Frame, un musée virtuel sur l'animation à l'ère du numérique. On arrive devant une façade en pierre avec une porte art déco en bois sculpté, puis un rideau rouge affiche un texte d'accueil. Dans l'atrium, un guichet sert de menu et mène, par un zoom et un fondu coloré, vers quatre salles sobres : image par image, passage au numérique, images de synthèse et IA. Un petit plan en coin indique où l'on se trouve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Bella;src:url(fonts/Bella.ttf) format("truetype");font-display:swap;unicode-range:U+0020-002F,U+003A-007D}
+:root{color-scheme:light;--wood:#4a3020;--wood2:#6b4428;--brass:#c8a14a;--stone:#e6dccb;--wall:#f3efe8;--ink:#2a221c;--cream:#f6efe2;--red:#8e1b22}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--stone);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Bella,Inter,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:600 15px/1.1 Inter,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.scene{position:fixed;inset:0;display:none;overflow:hidden}
+.scene.on{display:block}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.door-hit{cursor:pointer}
+.door-hit:hover .glow,.door-hit:focus-visible .glow{opacity:.9}
+.glow{opacity:0;transition:opacity .3s}
+
+/* façade */
+#facade{background:var(--stone)}
+.cta{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:calc(100% - 32px)}
+.cta .main{background:var(--wood);color:var(--cream);border-color:var(--wood)}
+.cta .ghost{background:rgba(246,239,226,.85);color:var(--wood);border-color:var(--wood)}
+
+/* atrium + rideau */
+#hall{background:#e9e3d9}
+#hallSvg{height:calc(100% - var(--dh,0px))}
+.desk{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(960px,100%);padding:14px 16px max(16px,env(safe-area-inset-bottom,0px));
+ background:linear-gradient(var(--brass) 0 6px,var(--wood2) 6px 14px,var(--wood) 14px);color:var(--cream);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.desk::after{content:"";position:absolute;inset:14px 0 0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.14) 46px 48px);pointer-events:none}
+.desk>*{position:relative;z-index:1}
+.desk .plate{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:6px 4px 10px}
+.desk .plate b{font:22px Bella,Inter,sans-serif;color:var(--brass)}
+.desk .plate span{font-size:15px;color:#e8dcc6}
+.desk nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.desk nav button{border-radius:10px;border-color:rgba(246,239,226,.35);background:rgba(0,0,0,.18);flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px}
+.desk nav button small{font-weight:400;font-size:13px;color:#e3d5bd}
+.desk nav button:hover{background:rgba(200,161,74,.25)}
+.desk nav i{display:block;width:26px;height:4px;border-radius:2px;margin-bottom:6px}
+@media(max-width:700px){.desk nav button{padding:8px}.desk .plate span{display:none}}
+#curtain{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:90px 16px 40px;color:var(--cream);overflow:auto;
+ background:radial-gradient(120% 60% at 50% 0%,rgba(255,220,180,.18),transparent 60%),repeating-linear-gradient(90deg,#5a0c12 0,#8e1b22 34px,#a3262e 52px,#7a141b 78px,#5a0c12 104px);
+ transition:transform 1.5s cubic-bezier(.6,0,.3,1)}
+#curtain::before{content:"";position:absolute;left:0;right:0;top:0;height:64px;background:linear-gradient(#6d1016,#8e1b22);box-shadow:0 6px 0 var(--brass)}
+#curtain::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;background:radial-gradient(circle at 9px 0,var(--brass) 7px,transparent 8px) 0 0/18px 18px repeat-x}
+#curtain.up{transform:translateY(-102%)}
+.welcome{position:relative;max-width:640px;text-align:center;display:grid;gap:14px;background:rgba(40,6,9,.4);padding:clamp(20px,4vw,36px);border-radius:16px;border:1px solid rgba(200,161,74,.5)}
+.welcome h1{font-size:clamp(32px,5vw,48px);color:#fbe9c4}
+.welcome p{margin:0}.welcome .sub{font:600 19px Inter,sans-serif;color:var(--brass);margin-top:-6px}.welcome .kick{font-size:17px;margin-bottom:-6px}
+.welcome .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.welcome .main{background:var(--brass);color:#2a1408;border-color:var(--brass)}
+
+/* salles */
+.room{background:var(--wall);overflow-y:auto}
+.room .in{min-height:100%;display:flex;flex-direction:column;gap:22px;padding:84px max(5vw,16px) 0}
+.room header{max-width:1240px;width:100%;margin:0 auto;display:grid;gap:10px}
+.room .num{font:600 15px Inter,sans-serif;color:var(--c)}
+.room h2{font-size:clamp(32px,5vw,50px)}.room h2:focus,.room h2:focus-visible{outline:none}
+.room header p{margin:0;max-width:68ch;font-size:17px}
+.works{max-width:1240px;width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px 24px;padding-bottom:12px}
+.work{display:grid;gap:10px;align-content:start}
+.frame{background:#fff;border:10px solid #3a2a1e;padding:12px;box-shadow:0 10px 18px rgba(60,40,20,.18)}
+.frame svg{display:block;width:100%;height:auto}
+.cartel{background:#fff;border:1px solid #e1d9cc;padding:10px 12px;font-size:15px}
+.cartel b{display:block;font-size:16px}
+.cartel span{color:#6b5d50}
+.cartel details{margin-top:6px}
+.cartel summary{cursor:pointer;color:var(--c);font-weight:600;min-height:32px;display:flex;align-items:center}
+.cartel details p{margin:4px 0 0}
+.note{max-width:1240px;width:100%;margin:0 auto;font-size:13px;color:#7a6c5e}
+.floor{margin-top:auto;background:linear-gradient(#cdb48f 0 8px,#dcc6a2 8px);padding:18px max(5vw,16px) max(18px,env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-inline:calc(-1*max(5vw,16px))}
+.floor button{background:var(--wall);border-color:var(--wood);color:var(--wood)}
+.floor .main{background:var(--wood);color:var(--cream)}
+
+/* chrome */
+.bar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.bar>*{pointer-events:auto}
+.brand{font:20px Bella,Inter,sans-serif;background:rgba(246,239,226,.92);color:var(--wood);border-color:var(--wood)}
+#map{width:132px;height:118px;background:rgba(246,239,226,.92);border:1px solid var(--wood);border-radius:10px;padding:4px}
+#map [data-go]{cursor:pointer}
+#veil{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;overflow:hidden}
+#veil div{position:absolute;inset:0}
+#veil i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;margin:-37.5vmax 0 0 -37.5vmax}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:560px){#map{width:96px;height:86px}.brand{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#curtain,.glow{transition-duration:.01s}}
+</style>
+</head>
+<body>
+
+<!-- 0 · Façade -->
+<section class="scene on" id="facade" aria-label="Façade du musée">
+ <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax meet" id="facSvg">
+  <defs>
+   <pattern id="ashlar" width="240" height="120" patternUnits="userSpaceOnUse">
+    <rect width="240" height="120" fill="#e6dccb"/>
+    <path d="M0 .5H240M0 60.5H240M.5 0V60M120.5 60V120" stroke="#cfc2ab" stroke-width="2"/>
+   </pattern>
+   <linearGradient id="oak" x1="0" x2="1"><stop offset="0" stop-color="#5a3820"/><stop offset=".5" stop-color="#7a4e2e"/><stop offset="1" stop-color="#5a3820"/></linearGradient>
+   <linearGradient id="brassG" x1="0" x2="1"><stop offset="0" stop-color="#a8832f"/><stop offset=".5" stop-color="#f0d488"/><stop offset="1" stop-color="#a8832f"/></linearGradient>
+   <radialGradient id="lamp"><stop offset="0" stop-color="#fff2c9"/><stop offset="1" stop-color="#fff2c9" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="-800" y="-1500" width="3200" height="2500" fill="url(#ashlar)"/>
+  <rect x="-800" y="860" width="3200" height="1200" fill="#d4c8b3"/>
+  <rect x="320" y="900" width="960" height="34" fill="#cbbea6"/><rect x="270" y="934" width="1060" height="34" fill="#c2b49b"/><rect x="220" y="968" width="1160" height="32" fill="#b9aa90"/>
+  <rect x="500" y="170" width="600" height="690" fill="#ddd1bb"/>
+  <rect x="530" y="300" width="540" height="560" fill="#d3c6ad"/>
+  <rect x="555" y="320" width="490" height="540" fill="#c9bba0"/>
+  <rect x="470" y="130" width="660" height="170" fill="#efe7d8"/>
+  <path d="M470 130h660v12H470zM470 288h660v12H470z" fill="#d9ccb4"/>
+  <text x="800" y="226" text-anchor="middle" font-family="Bella,Inter,sans-serif" font-size="74" letter-spacing="4" fill="#fffaf0" transform="translate(2 2)">MOVING FRAME</text><text x="800" y="226" text-anchor="middle" font-family="Bella,Inter,sans-serif" font-size="74" letter-spacing="4" fill="#9a8a70">MOVING FRAME</text><text x="800" y="270" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="28" letter-spacing="1" fill="#fffaf0" transform="translate(2 2)">L’animation à l’ère du numérique</text><text x="800" y="270" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="28" letter-spacing="1" fill="#9a8a70">L’animation à l’ère du numérique</text>
+  
+  <path d="M610 240h380" stroke="#c9b99c" stroke-width="2"/>
+  <rect x="580" y="340" width="440" height="110" fill="#2f2a26"/>
+  <g stroke="url(#brassG)" stroke-width="4"><path d="M800 450L590 350M800 450L650 345M800 450L725 342M800 450V340M800 450L875 342M800 450L950 345M800 450L1010 350"/></g>
+  <path d="M730 450a70 70 0 0 1 140 0z" fill="url(#brassG)"/>
+  <rect x="580" y="446" width="440" height="8" fill="#a8832f"/>
+  <g class="door-hit" id="dEntree" role="button" tabindex="0" aria-label="Pousser la porte et entrer">
+   <rect x="570" y="440" width="460" height="430" fill="#fff2c9" class="glow"/>
+   <rect x="580" y="454" width="220" height="406" fill="url(#oak)"/>
+   <rect x="800" y="454" width="220" height="406" fill="url(#oak)"/>
+   <g fill="none" stroke="#3e2615" stroke-width="3">
+    <rect x="605" y="480" width="170" height="160"/><rect x="620" y="495" width="140" height="130"/>
+    <rect x="825" y="480" width="170" height="160"/><rect x="840" y="495" width="140" height="130"/>
+    <rect x="605" y="665" width="170" height="170"/><rect x="825" y="665" width="170" height="170"/>
+    <path d="M690 600l-50-80h100zM910 600l-50-80h100zM690 580l-30-48h60zM910 580l-30-48h60z"/>
+    <path d="M630 690v120M650 690v120M670 690v120M710 690v120M730 690v120M750 690v120M850 690v120M870 690v120M890 690v120M930 690v120M950 690v120M970 690v120"/>
+   </g>
+   <path d="M800 454v406" stroke="#2e1c10" stroke-width="5"/>
+   <rect x="772" y="640" width="12" height="110" rx="6" fill="url(#brassG)"/>
+   <rect x="816" y="640" width="12" height="110" rx="6" fill="url(#brassG)"/>
+  </g>
+  <g><circle cx="400" cy="470" r="90" fill="url(#lamp)" opacity=".7"/><path d="M380 430h40l-8 70h-24z" fill="#f7e7b8" stroke="#8a6a2a" stroke-width="3"/><path d="M372 430h56M392 500h16v20h-16z" stroke="#8a6a2a" stroke-width="5"/></g>
+  <g><circle cx="1200" cy="470" r="90" fill="url(#lamp)" opacity=".7"/><path d="M1180 430h40l-8 70h-24z" fill="#f7e7b8" stroke="#8a6a2a" stroke-width="3"/><path d="M1172 430h56M1192 500h16v20h-16z" stroke="#8a6a2a" stroke-width="5"/></g>
+ </svg>
+ <div class="cta">
+  <button class="main" id="bEnter">Entrer dans le musée</button>
+  <button class="ghost" id="bSkip">Aller directement au guichet</button>
+ </div>
+</section>
+
+<!-- 1 · Atrium + rideau -->
+<section class="scene" id="hall" aria-label="Atrium d'accueil">
+ <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax meet" id="hallSvg">
+  <defs><linearGradient id="oak2" x1="0" x2="1"><stop offset="0" stop-color="#5a3820"/><stop offset=".5" stop-color="#7a4e2e"/><stop offset="1" stop-color="#5a3820"/></linearGradient></defs>
+  <rect x="-800" y="-1500" width="3200" height="1500" fill="#e9e3d9"/><polygon points="-800,0 2400,0 1300,150 300,150" fill="#e9e3d9"/>
+  <polygon points="-800,0 300,150 300,700 -1600,2600 -1600,0" fill="#e2dacd"/>
+  <polygon points="2400,0 1300,150 1300,700 3200,2600 3200,0" fill="#e2dacd"/>
+  <rect x="300" y="150" width="1000" height="550" fill="#f3eee6"/>
+  <polygon points="300,700 1300,700 3200,2600 -1600,2600" fill="#d9ccb6"/>
+  <g stroke="#c9b99e" stroke-width="2" id="floorLines"></g>
+  <rect x="300" y="680" width="1000" height="20" fill="#d6c8af"/>
+  <g fill="#f7e7b8" stroke="#8a6a2a" stroke-width="3"><path d="M540 -1500v1570M1060 -1500v1570" fill="none"/><path d="M510 70h60l-10 34h-40zM1030 70h60l-10 34h-40z"/></g>
+  <g id="doors"></g>
+ </svg>
+ <div class="desk">
+  <div class="plate"><b>Accueil - Billetterie</b><span>Bonjour ! Quelle salle souhaitez-vous visiter ?</span></div>
+  <nav id="deskNav" aria-label="Salles du musée"></nav>
+ </div>
+ <div id="curtain">
+  <div class="welcome">
+   <p class="kick">Bienvenue</p>
+   <h1>MOVING FRAME</h1>
+   <p class="sub">L’animation à l’ère du numérique</p>
+   <p>Du dessin animé peint à la main aux images créées par une intelligence artificielle, cette exposition retrace la façon dont le numérique a transformé l'art de l'animation.</p>
+   <p>Trois salles, trois techniques : l'animation 2D, l'animation 3D et l'animation générative par l'IA. Chaque salle présente ses œuvres, que vous pourrez commenter et aimer une fois connecté.</p>
+   <p>Le guichet d'accueil vous orientera vers la porte de votre choix.</p>
+   <div class="row"><button class="main" id="bRaise">Lever le rideau</button><button id="bBack0">Revenir à la façade</button></div>
+  </div>
+ </div>
+</section>
+
+<div id="rooms"></div>
+
+<div class="bar">
+ <button class="brand" id="bHome" title="Revoir l'entrée (tout recommencer)">Moving Frame</button>
+ <svg id="map" viewBox="0 0 132 118" role="img" aria-label="Plan du musée"></svg>
+</div>
+<div id="veil" aria-hidden="true"><div id="la"></div><div id="lb"></div></div>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- Contenu ---------- */
+const ROOMS=[
+ {id:'salle-1',t:'Animation 2D',d:'1937 – 1999',c:'#3f6fa8',pal:['#f3efe8','#9fc0e0','#3f6fa8','#e8a87c'],
+  p:"Des personnages dessinés à plat, image après image. Chez Disney, le dessin à la main règne pendant des décennies ; dans les années 1990, l'ordinateur prend en charge la couleur et l'assemblage des images, sans remplacer le trait.",
+  w:[
+   ['cel','Blanche-Neige et les Sept Nains',"Studios Disney, 1937","Le premier long métrage d'animation des studios Disney. Chaque image est dessinée sur papier puis peinte à la main sur une feuille transparente, le cellulo."],
+   ['pix','Le système CAPS',"Disney et Pixar, 1989","Un logiciel qui colorie et assemble les dessins scannés : la peinture des cellulos devient numérique. Comme passer du pinceau au pot de peinture d'un logiciel de dessin."],
+   ['pix','La Belle et la Bête, la scène du bal',"Studios Disney, 1991","Les personnages sont dessinés à la main, mais la salle de bal est un décor en 3D : la caméra peut tourner autour d'eux."],
+   ['pix','Le Roi lion, la ruée des gnous',"Studios Disney, 1994","Des centaines de gnous dévalent la gorge : ils sont générés par ordinateur puis rendus pour ressembler au dessin du reste du film."],
+   ['pix','Princesse Mononoké',"Studio Ghibli, 1997","Le studio commence à mêler peinture numérique et images de synthèse à son dessin traditionnel, par petites touches."]]},
+ {id:'salle-2',t:'Animation 3D',d:'1986 – 2006',c:'#2f8f5b',pal:['#f3efe8','#a9dcbf','#2f8f5b','#f2c14e'],
+  p:"Ici, plus rien n'est dessiné à plat : on construit des personnages en volume dans l'ordinateur, on les anime comme des marionnettes virtuelles, puis l'ordinateur calcule chaque image avec sa lumière.",
+  w:[
+   ['cg','Luxo Jr.',"Pixar, John Lasseter, 1986","Deux lampes de bureau jouent avec un ballon : un court métrage qui prouve qu'un objet en images de synthèse peut exprimer des émotions."],
+   ['cg','Toy Story',"Pixar, 1995","Le premier long métrage entièrement réalisé en images de synthèse."],
+   ['cg','Shrek',"DreamWorks, 2001","Premier lauréat de l'Oscar du meilleur film d'animation, créé en 2002."],
+   ['cg','Happy Feet',"George Miller, Warner Bros., 2006","Les danses des manchots s'appuient sur la capture de mouvement de vrais danseurs de claquettes. Oscar du meilleur film d'animation en 2007."]]},
+ {id:'salle-3',t:'Animation générative',d:"2015 – aujourd'hui",c:'#6b4fa0',pal:['#f3efe8','#cbbfe6','#6b4fa0','#3f6fa8'],
+  p:"Les outils d'IA peuvent générer les images intermédiaires, appliquer un style ou créer une séquence à partir d'une simple phrase. Ils posent aussi des questions : droits d'auteur, place des animateurs, originalité.",
+  w:[
+   ['ai','Les images intermédiaires',"Outils d'interpolation, années 2020","L'animateur dessine les poses clés et l'IA propose les dessins entre deux. C'est le travail de l'intervalliste, en partie automatisé."],
+   ['ai','Le transfert de style',"Recherche en vision par ordinateur, depuis 2015","On applique le style d'une image (une peinture, par exemple) à une vidéo, image après image."],
+   ['ai',"La vidéo générée à partir d'un texte","Runway Gen-2 (2023), OpenAI Sora (annoncé en 2024)","On décrit une scène en quelques mots, et le modèle produit une courte séquence animée."],
+   ['ai','Un débat ouvert',"Studios, auteurs et juristes","Sur quelles images ces modèles ont-ils appris ? Qui est l'auteur du résultat ? La question divise encore la profession."]]}
+];
+const PAL={facade:['#e6dccb','#7a4e2e','#c8a14a','#cfc2ab'],hall:['#f3eee6','#d9ccb6','#8e1b22','#c8a14a']};
+ROOMS.forEach(r=>PAL[r.id]=r.pal);
+const ORDER=['facade','hall',...ROOMS.map(r=>r.id)];
+
+/* ---------- Motifs provisoires des œuvres ---------- */
+function motif(k,c,i){
+ const s=b=>`<svg viewBox="0 0 200 140" aria-hidden="true">${b}</svg>`;
+ if(k==='flip')return s([0,1,2,3,4].map(j=>`<circle cx="${30+j*35}" cy="${30+Math.abs(Math.cos((j+i)*.8))*70}" r="12" fill="${c}" opacity="${(.2+j*.2).toFixed(2)}"/>`).join('')+'<path d="M10 122h180" stroke="#3b2f24" stroke-width="2"/>');
+ if(k==='cel')return s(`<rect x="20" y="20" width="120" height="90" fill="#e9dcc4"/><rect x="45" y="32" width="120" height="90" fill="#fff" fill-opacity=".55" stroke="#9a8a70"/><circle cx="${95+i*6}" cy="78" r="24" fill="${c}"/><circle cx="${88+i*6}" cy="72" r="4" fill="#fff"/>`);
+ if(k==='pix'){let b='';for(let x=0;x<10;x++)for(let y=0;y<7;y++){const d=Math.hypot(x-4.5-i*.6+1,y-3);b+=`<rect x="${x*20}" y="${y*20}" width="19" height="19" fill="${c}" opacity="${Math.max(.08,1-d/5).toFixed(2)}"/>`}return s(b)}
+ if(k==='cg')return s(`<circle cx="100" cy="70" r="52" fill="${c}" opacity=".2"/><g fill="none" stroke="${c}" stroke-width="2"><circle cx="100" cy="70" r="52"/><ellipse cx="100" cy="70" rx="52" ry="18"/><ellipse cx="100" cy="70" rx="52" ry="38"/><ellipse cx="100" cy="70" rx="18" ry="52"/><ellipse cx="100" cy="70" rx="38" ry="52"/></g><circle cx="${82+i*4}" cy="52" r="10" fill="#fff" opacity=".8"/>`);
+ let b='',r=i*7+3;const n=()=>(r=(r*9301+49297)%233280)/233280;
+ for(let j=0;j<60;j++){const x=n()*200,y=n()*140,inC=Math.hypot(x-130,y-70)<42;b+=`<circle cx="${(inC?x:x*.55).toFixed(1)}" cy="${y.toFixed(1)}" r="${inC?4:2.5}" fill="${c}" opacity="${inC?.9:.35}"/>`}
+ return s(b+`<circle cx="130" cy="70" r="42" fill="none" stroke="${c}" stroke-width="2"/>`);
+}
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ---------- Construction ---------- */
+$('rooms').innerHTML=ROOMS.map((r,n)=>`
+<section class="scene room" id="${r.id}" style="--c:${r.c}" aria-label="Salle ${n+1}">
+ <div class="in">
+  <header><span class="num">Salle ${n+1} · ${esc(r.d)}</span><h2 tabindex="-1">${esc(r.t)}</h2><p>${esc(r.p)}</p></header>
+  <div class="works">${r.w.map(([k,t,a,x],i)=>`<article class="work"><div class="frame">${motif(k,r.c,i)}</div>
+   <div class="cartel"><b>${esc(t)}</b><span>${esc(a)}</span><details><summary>Expliquer ceci</summary><p>${esc(x)}</p></details></div></article>`).join('')}</div>
+  <p class="note">Les cadres montrent des motifs provisoires, à remplacer par les visuels choisis par le commissaire.</p>
+  <div class="floor">
+   <button data-nav="${ROOMS[(n+ROOMS.length-1)%ROOMS.length].id}">‹ Salle précédente</button>
+   <button class="main" data-nav="hall">Retour au guichet</button>
+   <button data-nav="${ROOMS[(n+1)%ROOMS.length].id}">Salle suivante ›</button>
+  </div>
+ </div>
+</section>`).join('');
+
+$('floorLines').innerHTML=[...Array(25)].map((_,i)=>{const k=i-12;return`<path d="M${800+k*62.5} 700L${800+k*140} 1400"/>`}).join('')+[730,770,825,900,1000].map(y=>`<path d="M-800 ${y}H2400"/>`).join('');
+const DX=[500,800,1100];
+const short=['Animation 2D','Animation 3D','Animation IA'];
+$('doors').innerHTML=ROOMS.map((r,i)=>{const x=DX[i];return`
+ <g class="door-hit" data-door="${r.id}" role="button" tabindex="0" aria-label="Porte de la salle ${i+1} : ${esc(r.t)}">
+  <rect x="${x-95}" y="296" width="190" height="68" fill="${r.c}"/>
+  <text x="${x}" y="324" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="24" fill="#fff">Salle ${i+1}</text>
+  <text x="${x}" y="352" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="20" fill="#fff">${esc(short[i])}</text>
+  <rect x="${x-90}" y="372" width="180" height="328" fill="#d8ccb6"/>
+  <rect x="${x-80}" y="382" width="160" height="318" fill="#fff2c9" class="glow"/>
+  <rect x="${x-72}" y="390" width="144" height="310" fill="url(#oak2)"/>
+  <path d="M${x} 390v310" stroke="#2e1c10" stroke-width="3"/>
+  <g fill="none" stroke="#3e2615" stroke-width="2"><rect x="${x-60}" y="404" width="50" height="120"/><rect x="${x+10}" y="404" width="50" height="120"/><rect x="${x-60}" y="545" width="50" height="135"/><rect x="${x+10}" y="545" width="50" height="135"/></g>
+  <rect x="${x-10}" y="560" width="6" height="40" rx="3" fill="#c8a14a"/><rect x="${x+4}" y="560" width="6" height="40" rx="3" fill="#c8a14a"/>
+ </g>`}).join('');
+$('deskNav').innerHTML=ROOMS.map((r,i)=>`<button data-room="${r.id}"><i style="background:${r.c}"></i>Salle ${i+1}<small>${esc(r.t)}</small></button>`).join('');
+
+/* ---------- Plan en encart ---------- */
+function drawMap(cur){
+ const dot=cur==='facade'?[66,104]:cur==='hall'?[66,80]:[25+ROOMS.findIndex(r=>r.id===cur)*40.7,32];
+ $('map').innerHTML=`<rect data-go="hall" x="6" y="46" width="120" height="48" rx="3" fill="${cur==='hall'?'#e8d9bd':'#efe6d6'}" stroke="#4a3020"><title>Atrium</title></rect>
+ <text x="66" y="66" text-anchor="middle" font-size="11" font-family="Inter" fill="#4a3020" pointer-events="none">Atrium</text>
+ ${ROOMS.map((r,i)=>`<rect data-go="${r.id}" x="${6+i*40.7}" y="6" width="38" height="36" rx="3" fill="${cur===r.id?r.c:'#fff'}" stroke="${r.c}" stroke-width="2"><title>Salle ${i+1} : ${esc(r.t)}</title></rect>
+  <text x="${25+i*40.7}" y="22" text-anchor="middle" font-size="12" font-family="Inter" fill="${cur===r.id?'#fff':r.c}" pointer-events="none">${i+1}</text>`).join('')}
+ <rect data-go="facade" x="50" y="94" width="32" height="6" fill="#7a4e2e"><title>Entrée</title></rect>
+ <text x="66" y="113" text-anchor="middle" font-size="10" font-family="Inter" fill="#4a3020" pointer-events="none">Entrée</text>
+ <circle cx="${dot[0]}" cy="${dot[1]}" r="5" fill="#c8a14a" stroke="#4a3020" stroke-width="1.5" pointer-events="none"/>`;
+}
+$('map').addEventListener('click',e=>{const g=e.target.dataset?.go;if(g)nav(g)});
+
+/* ---------- Transitions : zoom + fondu « flou artistique » ---------- */
+const veil=$('veil'),la=$('la'),lb=$('lb');
+la.innerHTML=lb.innerHTML='<i></i>'.repeat(6);
+function blobs(layer,pal){[...layer.children].forEach((b,i)=>{const c=pal[i%pal.length];
+ b.style.background=`radial-gradient(circle,${c} 0%,${c}cc 32%,${c}00 68%)`;b.style.left=(8+Math.random()*84)+'%';b.style.top=(8+Math.random()*84)+'%'})}
+let cur='facade',busy=false;
+function originOf(el,scene){if(!el)return'50% 50%';const r=el.getBoundingClientRect(),s=scene.getBoundingClientRect();
+ return `${((r.left+r.width/2-s.left)/s.width*100).toFixed(1)}% ${((r.top+r.height/2-s.top)/s.height*100).toFixed(1)}%`}
+async function go(to,opt={}){
+ if(busy||to===cur||!$(to))return;busy=true;
+ const A=$(cur),B=$(to),back=ORDER.indexOf(to)<ORDER.indexOf(cur);
+ if(to==='hall')$('curtain').classList.toggle('up',!opt.curtain);
+ if(reduced){A.classList.remove('on');B.classList.add('on');return done(to)}
+ blobs(la,PAL[cur]);blobs(lb,PAL[to]);
+ A.style.transformOrigin=originOf(opt.from,A);
+ const T=1500;
+ A.animate(back?[{transform:'scale(1)',opacity:1},{transform:'scale(.75)',opacity:0}]:[{transform:'scale(1)',opacity:1},{transform:'scale(2.6)',opacity:0}],{duration:760,easing:'cubic-bezier(.55,0,.9,.45)',fill:'forwards'});
+ veil.animate([{opacity:0},{opacity:1,offset:.35},{opacity:1,offset:.62},{opacity:0}],{duration:T,easing:'ease-in-out'});
+ lb.animate([{opacity:0},{opacity:0,offset:.28},{opacity:1,offset:.6},{opacity:1}],{duration:T,fill:'both'});
+ [...la.children,...lb.children].forEach(b=>b.animate([{transform:'translate(0,0) scale(.8)'},{transform:`translate(${((Math.random()-.5)*30).toFixed(1)}vmax,${((Math.random()-.5)*30).toFixed(1)}vmax) scale(1.25)`}],{duration:T,easing:'ease-in-out'}));
+ await wait(T*.5);
+ A.classList.remove('on');A.getAnimations().forEach(a=>a.cancel());
+ B.classList.add('on');B.style.transformOrigin=back?originOf(opt.target,B):'50% 50%';
+ B.animate([{transform:`scale(${back?1.5:.86})`,opacity:0},{transform:'scale(1)',opacity:1}],{duration:800,easing:'cubic-bezier(.2,.6,.3,1)'});
+ await wait(T*.5);
+ done(to);
+}
+function done(to){cur=to;busy=false;drawMap(to);
+ $('live').textContent=to==='facade'?'Façade':to==='hall'?($('curtain').classList.contains('up')?'Atrium':"Rideau d'accueil"):'Salle '+(ROOMS.findIndex(r=>r.id===to)+1);
+ const h=to==='facade'?'entree':to==='hall'?'accueil':to;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
+ if(to.startsWith('salle')){$(to).scrollTop=0;$(to).querySelector('h2').focus({preventScroll:true})}
+}
+const doorOf=id=>document.querySelector(`[data-door="${id}"]`);
+function nav(to){
+ if(to===cur)return;
+ if(to==='hall')return go('hall',cur==='facade'?{curtain:true,from:$('dEntree')}:{target:doorOf(cur)});
+ if(to.startsWith('salle')&&cur==='hall'){$('curtain').classList.add('up');return go(to,{from:doorOf(to)})}
+ go(to);
+}
+
+/* ---------- Événements ---------- */
+$('dEntree').addEventListener('click',()=>nav('hall'));$('bEnter').onclick=()=>nav('hall');
+$('bSkip').onclick=()=>go('hall',{from:$('dEntree'),curtain:false});
+$('bRaise').onclick=()=>{$('curtain').classList.add('up');$('live').textContent='Atrium';setTimeout(()=>$('deskNav').querySelector('button').focus({preventScroll:true}),reduced?0:1300)};
+$('bBack0').onclick=()=>go('facade');
+$('bHome').onclick=()=>go('facade');
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-door]');if(d&&cur==='hall'&&$('curtain').classList.contains('up'))return nav(d.dataset.door);
+ const r=e.target.closest('[data-room]');if(r)return nav(r.dataset.room);
+ const n=e.target.closest('[data-nav]');if(n)nav(n.dataset.nav);
+});
+document.addEventListener('keydown',e=>{
+ const d=e.target.closest?.('.door-hit');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();d.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+ if(e.key==='Escape'&&cur.startsWith('salle'))nav('hall')});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1),t=h==='accueil'?'hall':h==='entree'?'facade':h;if(t!==cur&&$(t))nav(t)});
+
+/* Cadrage portrait : on recadre les dessins sur la porte */
+function fit(){const portrait=innerWidth/innerHeight<.9;
+ $('facSvg').setAttribute('viewBox',portrait?'430 90 740 920':'0 0 1600 1000');
+ $('facSvg').setAttribute('preserveAspectRatio',portrait?'xMidYMid meet':'xMidYMax meet');
+ $('hallSvg').setAttribute('viewBox',portrait?'270 60 1060 760':'0 0 1600 1000');
+ document.documentElement.style.setProperty('--dh',portrait?document.querySelector('.desk').offsetHeight-20+'px':'0px')}
+const ro=new ResizeObserver(fit);ro.observe(document.body);fit();
+
+/* Démarrage : la façade est la page 0, sauf lien direct (#accueil, #salle-2…) */
+const h0=location.hash.slice(1);
+if(h0.startsWith('salle-')&&$(h0)||h0==='accueil'){const t=h0==='accueil'?'hall':h0;$('facade').classList.remove('on');$(t).classList.add('on');$('curtain').classList.add('up');cur=t}
+drawMap(cur);
+}
+</script>
+</body>
+</html>

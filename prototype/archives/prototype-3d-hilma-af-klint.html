@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musée Hilma af Klint</title>
+<meta name="claude:search" content="Prototype de site one-page pour un musée virtuel consacré à la peintre Hilma af Klint, par l'équipe Poupoune. On arrive devant un mur bleu et une grande double-porte peinte. Un clic ouvre les battants et fait entrer dans un atrium en 3D. On s'y promène point par point, comme dans une visite Street View, et on clique sur les tableaux pour lire leur fiche.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--blue:#1f3154;--deep:#14213a;--pink:#f2b5b0;--orange:#ee8a3c;--yellow:#f4c84a;--lav:#b9a6d3;--ink:#fdf6ee;--glass:rgba(20,33,58,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow:hidden}
+button{font:600 15px/1 Figtree,system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.2)}
+button:focus-visible,.door:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+button[aria-pressed=true]{background:var(--pink);color:var(--deep);border-color:var(--pink)}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+
+/* ---------- Porte ---------- */
+#entry{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(120% 80% at 50% 110%,#2b4373 0%,var(--blue) 55%,var(--deep) 100%);transition:opacity .9s ease,transform 1.1s cubic-bezier(.6,0,.4,1)}
+#entry.enter{opacity:0;transform:scale(2.6);pointer-events:none}
+#entry.gone{display:none}
+.wall{position:absolute;inset:0;pointer-events:none}
+.wall svg{width:100%;height:100%}
+.stage{position:relative;display:grid;justify-items:center;gap:clamp(12px,2.4vh,24px);padding:16px;text-align:center}
+.stage h1{font-size:clamp(34px,6vw,58px)}
+.stage p{margin:0;max-width:34em;color:#e9ddd2}
+.kicker{font-size:17px;color:var(--pink)}
+.portal{position:relative;width:min(78vw,380px);aspect-ratio:3/4.1;perspective:1400px}
+.arch{position:absolute;inset:-18px -18px 0;border-radius:200px 200px 6px 6px;background:linear-gradient(#cdb89c,#a88f72);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.light{position:absolute;inset:0;border-radius:180px 180px 2px 2px;overflow:hidden;
+ background:radial-gradient(circle at 50% 70%,#fff8e6 0%,#ffe1a8 30%,#f2b5b0 60%,#b9a6d3 100%)}
+.light::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.9),transparent 55%);opacity:0;transition:opacity 1.4s}
+.open .light::after{opacity:1}
+.door{position:absolute;inset:0;display:flex;border-radius:180px 180px 2px 2px;cursor:pointer;transform-style:preserve-3d}
+.leaf{position:relative;flex:1;transition:transform 1.6s cubic-bezier(.55,.05,.3,1);backface-visibility:hidden;overflow:hidden;
+ background:linear-gradient(90deg,#7a4a2c,#93603b 50%,#7a4a2c)}
+.leaf.l{transform-origin:left center;border-radius:180px 0 0 2px;box-shadow:inset -3px 0 0 #4d2c18}
+.leaf.r{transform-origin:right center;border-radius:0 180px 2px 0;box-shadow:inset 3px 0 0 #4d2c18}
+.open .leaf.l{transform:rotateY(-108deg)}
+.open .leaf.r{transform:rotateY(108deg)}
+.leaf svg{position:absolute;inset:0;width:100%;height:100%}
+.knob{position:absolute;top:56%;width:12px;height:38px;border-radius:6px;background:linear-gradient(#f7dc8c,#b8892a);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.l .knob{right:10px}.r .knob{left:10px}
+.hint{font-size:15px;color:var(--yellow);animation:pulse 2.2s ease-in-out infinite}
+.open .hint{visibility:hidden}
+@keyframes pulse{50%{opacity:.45}}
+
+/* ---------- Musée ---------- */
+#museum{position:fixed;inset:0}
+#gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#gl.drag{cursor:grabbing}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.top{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px max(16px,env(safe-area-inset-left,0px));
+ background:linear-gradient(var(--glass),transparent)}
+.top h2{font-size:22px;margin-right:auto;white-space:nowrap}
+.top h2 small{font:400 14px Figtree,sans-serif;color:var(--pink);margin-left:8px}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:14px;padding:12px 16px max(12px,env(safe-area-inset-bottom,0px));
+ background:linear-gradient(transparent,var(--glass) 40%)}
+#map{flex:none;width:118px;height:132px;cursor:pointer}
+.cap{flex:1;display:grid;gap:8px}
+.cap h3{font-size:clamp(22px,3vw,30px)}
+.cap p{margin:0;max-width:62ch;color:#e9ddd2}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.tag{position:absolute;transform:translate(-50%,-120%);padding:6px 12px;border-radius:999px;background:var(--pink);color:var(--deep);font:600 14px Figtree,sans-serif;
+ white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sheet{position:absolute;top:76px;right:16px;width:min(380px,calc(100% - 32px));max-height:calc(100% - 250px);overflow:auto;padding:20px;border-radius:16px;
+ background:var(--glass);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(8px)}
+.sheet[hidden]{display:none}
+.sheet h3{font-size:26px;margin-bottom:6px}
+.sheet .meta{color:var(--pink);font-size:15px;margin:0 0 10px}
+.sheet p{margin:0 0 12px}
+.sheet .more{border-left:3px solid var(--yellow);padding-left:12px}
+.sheet .row{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:13px;color:#c9bfb6}
+.toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:8px 8px 8px 16px;border-radius:999px;background:var(--glass);border:1px solid rgba(255,255,255,.2)}
+.toast[hidden]{display:none}
+@media(max-width:640px){
+ .top h2 small{display:none}
+ #map{width:84px;height:94px}
+ .cap p{font-size:15px}
+ .sheet{top:auto;bottom:0;right:0;left:0;width:auto;max-height:60%;border-radius:16px 16px 0 0}
+ .tools button{padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){.leaf,#entry{transition-duration:.01s}.hint{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="museum" aria-label="Atrium du musée">
+ <canvas id="gl"></canvas>
+ <div id="tags"></div>
+ <div id="loading">Préparation de l'atrium…</div>
+ <header class="top">
+  <h2>Atrium<small>Musée Hilma af Klint · équipe Poupoune</small></h2>
+  <div class="tools">
+   <button id="bDoor" title="Revoir la porte d'entrée (reset total)">Porte</button>
+   <button id="bReset" title="Recentrer la vue (reset partiel)">Recentrer</button>
+   <button id="bAuto" aria-pressed="true" title="Rotation lente de la vue">Pause</button>
+   <button id="bHelp" title="Comment visiter">Aide</button>
+   <button id="bFull" title="Plein écran">Plein écran</button>
+  </div>
+ </header>
+ <div class="toast" id="toast" hidden>Bon retour ! <button id="bToastDoor">Revoir la porte</button><button id="bToastX" aria-label="Fermer">×</button></div>
+ <aside class="sheet" id="sheet" hidden aria-live="polite"></aside>
+ <footer class="bottom">
+  <svg id="map" viewBox="-14 -16 28 32" aria-label="Plan de l'atrium"></svg>
+  <div class="cap">
+   <h3 id="stopName">Entrée</h3>
+   <p id="stopText"></p>
+   <div class="nav">
+    <button id="bPrev">‹ Précédent</button>
+    <button id="bNext">Suivant ›</button>
+   </div>
+  </div>
+ </footer>
+</section>
+
+<section id="entry" aria-label="Entrée du musée">
+ <div class="wall" aria-hidden="true">
+  <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
+   <circle cx="130" cy="140" r="150" fill="#f2b5b0" opacity=".16"/>
+   <circle cx="130" cy="140" r="95" fill="#ee8a3c" opacity=".18"/>
+   <circle cx="880" cy="560" r="190" fill="#f4c84a" opacity=".12"/>
+   <path d="M880 560m-120 0a120 120 0 1 1 240 0a95 95 0 1 1 -190 0a70 70 0 1 1 140 0a45 45 0 1 1 -90 0a22 22 0 1 1 44 0" fill="none" stroke="#f4c84a" stroke-width="6" opacity=".35"/>
+   <path d="M60 620 C 200 520, 260 700, 420 610" fill="none" stroke="#b9a6d3" stroke-width="5" opacity=".35"/>
+   <path d="M800 90 c40 -60 120 -60 140 10 c-60 10 -100 40 -140 -10z" fill="#f2b5b0" opacity=".25"/>
+   <rect x="0" y="640" width="1000" height="60" fill="#0e1830" opacity=".6"/>
+  </svg>
+ </div>
+ <div class="stage">
+  <span class="kicker">L'équipe Poupoune présente</span>
+  <h1>Hilma af Klint</h1>
+  <div class="portal" id="portal">
+   <div class="arch"></div>
+   <div class="light"></div>
+   <div class="door" id="door" role="button" tabindex="0" aria-label="Ouvrir la double-porte et entrer dans le musée">
+    <div class="leaf l"><svg viewBox="0 0 100 270" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="10" y="40" width="80" height="220" rx="4" fill="none" stroke="#5d3720" stroke-width="3"/>
+      <path d="M100 95 a55 55 0 0 0 0 110z" fill="#f2b5b0"/>
+      <path d="M100 120 a30 30 0 0 0 0 60z" fill="#ee8a3c"/>
+      <path d="M100 140 a10 10 0 0 0 0 20z" fill="#14213a"/>
+      <path d="M25 235 q25 -30 50 0" fill="none" stroke="#f4c84a" stroke-width="3"/>
+     </svg><span class="knob"></span></div>
+    <div class="leaf r"><svg viewBox="0 0 100 270" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="10" y="40" width="80" height="220" rx="4" fill="none" stroke="#5d3720" stroke-width="3"/>
+      <path d="M0 95 a55 55 0 0 1 0 110z" fill="#f4c84a"/>
+      <path d="M0 120 a30 30 0 0 1 0 60z" fill="#b9a6d3"/>
+      <path d="M0 140 a10 10 0 0 1 0 20z" fill="#fdf6ee"/>
+      <path d="M25 235 q25 -30 50 0" fill="none" stroke="#f2b5b0" stroke-width="3"/>
+     </svg><span class="knob"></span></div>
+   </div>
+  </div>
+  <span class="hint">Cliquez sur la porte pour entrer</span>
+  <p>Pionnière de l'abstraction, la peintre suédoise (1862–1944) a peint des formes invisibles avant Kandinsky.</p>
+ </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='poupoune-musee';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Données ---------- */
+const STOPS=[
+ {n:'Entrée',x:0,z:11.5,yaw:0,t:"Vous venez de franchir la double-porte. Devant vous, la spirale centrale ; au fond, le mur des Dix Plus Grands."},
+ {n:'La spirale',x:0,z:3.2,yaw:0,t:"Hilma af Klint dessinait souvent l'escargot et la spirale : le symbole d'une évolution qui monte en tournant."},
+ {n:'Chaos primordial',x:-8,z:5.5,yaw:Math.PI/2,t:"La toute première série des Peintures pour le Temple (1906–1907) : l'eau, la spirale, l'origine du monde."},
+ {n:'Le Cygne',x:-8,z:-5.5,yaw:Math.PI/2,t:"Noir et blanc, masculin et féminin : des opposés qui cherchent l'unité."},
+ {n:'Les Dix Plus Grands',x:0,z:-8.5,yaw:0,t:"Quatre âges de la vie peints en 1907 sur des feuilles de plus de trois mètres. Le passage mène à la Salle 1."},
+ {n:'Le Retable',x:8,z:-5.5,yaw:-Math.PI/2,t:"Une pyramide de couleurs monte vers un soleil d'or : la dernière série du cycle du Temple (1915)."},
+ {n:'La Colombe',x:8,z:5.5,yaw:-Math.PI/2,t:"Quatre couleurs en équilibre autour de cercles : la colombe devenue pure géométrie."},
+ {n:"Banque d'accueil",x:6.5,z:9,yaw:Math.PI,t:"Plan du musée, audioguide et vestiaire. Les salles suivantes se visitent par le passage au fond de l'atrium."}
+];
+const ART={
+ tl1:{n:'Les Dix Plus Grands, n° 1, Enfance',m:'1907 · tempera sur papier marouflé sur toile · environ 3,2 × 2,4 m',t:"Fleurs, spirales et boucles flottent sur un fond bleu clair : le monde vu par un enfant, tout en croissance.",x:"Imaginez une partition géante : chaque forme est une note, et la série entière joue la vie humaine de l'enfance à la vieillesse. Af Klint les a peintes au sol, en quelques semaines, en se disant guidée."},
+ tl3:{n:'Les Dix Plus Grands, n° 3, Jeunesse',m:'1907 · tempera sur papier marouflé sur toile · environ 3,2 × 2,4 m',t:"Le fond devient orange vif : l'énergie de la jeunesse, des formes qui s'ouvrent comme des corolles.",x:"La couleur du fond sert de repère d'âge, comme les saisons d'un arbre : bleu pour l'enfance, orange et rose pour la jeunesse, lilas pour l'âge adulte."},
+ tl7:{n:'Les Dix Plus Grands, n° 7, Âge adulte',m:'1907 · tempera sur papier marouflé sur toile · environ 3,2 × 2,4 m',t:"Sur fond lilas, les formes se croisent et s'équilibrent : la maturité.",x:"Les lettres et boucles qui parcourent la toile ressemblent à de l'écriture : af Klint pensait que la peinture pouvait transmettre un savoir, comme un texte."},
+ tl9:{n:'Les Dix Plus Grands, n° 9, Vieillesse',m:'1907 · tempera sur papier marouflé sur toile · environ 3,2 × 2,4 m',t:"Des cercles calmes et ordonnés sur un fond pâle : la sagesse et le détachement.",x:"Comparez avec l'Enfance : moins de mouvement, plus de géométrie. La vie se termine sur une forme d'harmonie."},
+ swan:{n:'Le Cygne, n° 17',m:'1915 · huile sur toile · groupe IX',t:"Un cercle coupé en deux mondes, noir et blanc, dont les couleurs s'échangent.",x:"Pensez au yin et au yang : deux opposés qui ne s'annulent pas mais s'emboîtent. La série commence par des cygnes figuratifs puis devient purement géométrique."},
+ prim:{n:'Chaos primordial, n° 16',m:'1906–1907 · huile sur toile · groupe I',t:"Bleu, vert et jaune : une spirale d'où naît le monde. C'est la première série des Peintures pour le Temple.",x:"Comme un carnet de croquis de la Création : de petites toiles où tout commence par l'eau, la spirale et la ligne."},
+ altar:{n:'Retable n° 1',m:'1915 · huile et feuille de métal sur toile · environ 2,4 × 1,8 m',t:"Une pyramide de bandes colorées monte vers un soleil doré.",x:"Comme un escalier vers la lumière : chaque marche de couleur est une étape spirituelle. Les trois Retables devaient orner l'autel d'un temple rêvé par l'artiste."},
+ dove:{n:'La Colombe, n° 1',m:'1915 · huile sur toile · groupe IX',t:"Un carré divisé en quarts noirs, blancs, bleus et jaunes autour de cercles.",x:"La colombe symbolise l'amour et la paix ; ici elle n'est plus qu'un jeu d'équilibres entre quatre couleurs."},
+ bio:{n:'Hilma af Klint (1862–1944)',m:'Peintre suédoise, née à Solna, morte à Djursholm',t:"Formée à l'Académie royale des beaux-arts de Stockholm, elle mène une carrière de portraitiste tout en peignant en secret, dès 1906, des œuvres abstraites.",x:"Avec quatre amies, le groupe « Les Cinq », elle pratique des séances spirites. Les 193 Peintures pour le Temple (1906–1915) en découlent. Elle demande que ces œuvres ne soient pas montrées avant vingt ans après sa mort ; leur redécouverte bouscule l'histoire de l'art abstrait."},
+ salle:{n:'Salle 1',m:'À construire par l\'équipe',t:"Ce passage mènera à la première salle de l'exposition. Chaque salle affichera la liste de ses œuvres, comme le demande le sujet.",x:"Dans le site Laravel final, chaque salle et chaque œuvre viendront de la base de données gérée par le commissaire."}
+};
+
+/* ---------- Porte ---------- */
+const entry=$('entry'),portal=$('portal'),door=$('door');
+let audio=null;
+function chime(){
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const t=audio.currentTime;
+  [392,523.25,659.25,783.99].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;
+   g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.08,t+i*.12+.05);g.gain.exponentialRampToValueAtTime(.0001,t+i*.12+2.4);
+   o.connect(g).connect(audio.destination);o.start(t+i*.12);o.stop(t+i*.12+2.5)})}catch(e){}
+}
+let opening=false;
+function openDoor(){
+ if(opening)return;opening=true;chime();
+ portal.classList.add('open');entry.classList.add('open');
+ setTimeout(()=>entry.classList.add('enter'),reduced?50:1300);
+ setTimeout(()=>{entry.classList.add('gone');saved.entered=true;save();arrive()},reduced?200:2300);
+}
+door.addEventListener('click',openDoor);
+door.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDoor()}});
+function showDoor(){
+ opening=false;entry.classList.remove('gone','enter','open');portal.classList.remove('open');$('sheet').hidden=true;$('toast').hidden=true;door.focus();
+}
+$('bDoor').onclick=showDoor;$('bToastDoor').onclick=showDoor;$('bToastX').onclick=()=>$('toast').hidden=true;
+
+/* ---------- Textures peintes ---------- */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cvs(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
+function tex(c){const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+function flower(g,x,y,r,n,col,inner){g.save();g.translate(x,y);g.fillStyle=col;
+ for(let i=0;i<n;i++){g.rotate(Math.PI*2/n);g.beginPath();g.ellipse(r*.55,0,r*.5,r*.2,0,0,Math.PI*2);g.fill()}
+ g.fillStyle=inner;g.beginPath();g.arc(0,0,r*.25,0,7);g.fill();g.restore()}
+function spiral(g,x,y,r,turns,col,w){g.strokeStyle=col;g.lineWidth=w;g.beginPath();
+ for(let a=0;a<turns*Math.PI*2;a+=.05){const rr=r*a/(turns*Math.PI*2);g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.stroke()}
+function paintTL(bg,cols,seed){const[c,g]=cvs(512,700),R=rng(seed);g.fillStyle=bg;g.fillRect(0,0,512,700);
+ for(let i=0;i<9;i++){g.strokeStyle=cols[i%cols.length];g.lineWidth=3+R()*4;g.beginPath();let x=R()*512,y=R()*700;g.moveTo(x,y);
+  for(let k=0;k<4;k++)g.bezierCurveTo(R()*512,R()*700,R()*512,R()*700,x=R()*512,y=R()*700);g.stroke()}
+ for(let i=0;i<7;i++)flower(g,60+R()*392,60+R()*580,40+R()*90,5+(R()*7|0),cols[i%cols.length],cols[(i+2)%cols.length]);
+ for(let i=0;i<3;i++)spiral(g,80+R()*352,80+R()*540,40+R()*60,3,cols[(i+1)%cols.length],4);
+ g.fillStyle='rgba(20,33,58,.7)';g.font='italic 34px Georgia';for(let i=0;i<4;i++)g.fillText(['ö','wu','Eros','aa'][i],R()*440,40+R()*640);
+ return tex(c)}
+function paintSwan(){const[c,g]=cvs(560,560);g.fillStyle='#111';g.fillRect(0,0,280,560);g.fillStyle='#f4efe6';g.fillRect(280,0,280,560);
+ const cs=[['#f4efe6','#111'],['#e0473b','#2f6fb3'],['#f4c84a','#7b4aa0'],['#111','#f4efe6']];
+ cs.forEach(([a,b],i)=>{const r=220-i*52;g.fillStyle=a;g.beginPath();g.arc(280,280,r,Math.PI/2,Math.PI*1.5);g.fill();g.fillStyle=b;g.beginPath();g.arc(280,280,r,-Math.PI/2,Math.PI/2);g.fill()});
+ return tex(c)}
+function paintPrim(){const[c,g]=cvs(420,560);const gr=g.createLinearGradient(0,0,0,560);gr.addColorStop(0,'#2c6e8f');gr.addColorStop(1,'#3f8f6b');g.fillStyle=gr;g.fillRect(0,0,420,560);
+ spiral(g,210,250,190,4,'#f4c84a',7);g.strokeStyle='#f2b5b0';g.lineWidth=4;
+ for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,420+i*22);for(let x=0;x<=420;x+=20)g.lineTo(x,420+i*22+Math.sin(x/30+i)*10);g.stroke()}
+ g.fillStyle='#fdf6ee';g.font='italic 30px Georgia';g.fillText('wu',300,80);return tex(c)}
+function paintAltar(){const[c,g]=cvs(480,640);g.fillStyle='#1c2440';g.fillRect(0,0,480,640);
+ const bands=['#5a3d8a','#2f6fb3','#3f9a6b','#f4c84a','#ee8a3c','#e0473b','#f2b5b0'];
+ bands.forEach((b,i)=>{const y=620-i*60,hw=220-i*28;g.fillStyle=b;g.beginPath();g.moveTo(240-hw,y);g.lineTo(240+hw,y);g.lineTo(240+hw-28,y-60);g.lineTo(240-hw+28,y-60);g.fill()});
+ const sg=g.createRadialGradient(240,140,10,240,140,110);sg.addColorStop(0,'#fff3c2');sg.addColorStop(1,'#c9962e');g.fillStyle=sg;g.beginPath();g.arc(240,140,105,0,7);g.fill();
+ g.strokeStyle='#1c2440';g.lineWidth=3;[80,55,30].forEach(r=>{g.beginPath();g.arc(240,140,r,0,7);g.stroke()});return tex(c)}
+function paintDove(){const[c,g]=cvs(520,520);[['#111',0,0],['#f4efe6',260,0],['#2f6fb3',0,260],['#f4c84a',260,260]].forEach(([f,x,y])=>{g.fillStyle=f;g.fillRect(x,y,260,260)});
+ [['#f4efe6',130,130],['#111',390,130],['#f4c84a',130,390],['#2f6fb3',390,390]].forEach(([f,x,y])=>{g.fillStyle=f;g.beginPath();g.arc(x,y,80,0,7);g.fill()});
+ g.fillStyle='#e0473b';g.beginPath();g.arc(260,260,46,0,7);g.fill();return tex(c)}
+function textTex(lines,w,h,bg,fg,size){const[c,g]=cvs(w,h);if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+ lines.forEach((l,i)=>{g.font=(i?`${size*.5}px Figtree, sans-serif`:`${size}px Marcellus, Georgia, serif`);g.fillText(l,w/2,h/2+(i-(lines.length-1)/2)*size*1.1)});return tex(c)}
+function floorTex(){const[c,g]=cvs(1024,1180);g.fillStyle='#d8cfc3';g.fillRect(0,0,1024,1180);const R=rng(7);
+ for(let i=0;i<13;i++)for(let j=0;j<15;j++){g.fillStyle=`hsl(30,${12+R()*6}%,${78+R()*6}%)`;g.fillRect(i*78.8+2,j*78.7+2,74.8,74.7)}
+ spiral(g,512,570,230,3.5,'#c9962e',10);g.strokeStyle='#b77a54';g.lineWidth=6;g.beginPath();g.arc(512,570,250,0,7);g.stroke();return tex(c)}
+
+/* ---------- Scène 3D ---------- */
+const cv=$('gl');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color('#e9dfd3');scene.fog=new THREE.Fog('#e9dfd3',22,60);
+const cam=new THREE.PerspectiveCamera(72,1,.05,120);cam.rotation.order='YXZ';
+const W=13,D=15,H=11;
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function box(w,h,d,x,y,z,m){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);scene.add(b);return b}
+scene.add(new THREE.HemisphereLight('#fffaf0','#8f7a66',.75));
+const sun=new THREE.DirectionalLight('#fff4dc',.55);sun.position.set(3,20,2);scene.add(sun);
+const warm=new THREE.PointLight('#ffd9a8',.6,30);warm.position.set(0,7,0);scene.add(warm);
+// sol
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(W*2,D*2),new THREE.MeshStandardMaterial({map:floorTex(),color:'#a89d92',roughness:.7}));fl.rotation.x=-Math.PI/2;scene.add(fl);
+// murs
+const wallM=mat('#f1ebe3'),trimM=mat('#c7b39a');
+box(W*2,H,.3,0,H/2,D,wallM); // avant
+box(.3,H,D*2,-W,H/2,0,wallM);box(.3,H,D*2,W,H/2,0,wallM);
+box(W-2.3,H,.3,-(W+2.3)/2,H/2,-D,wallM);box(W-2.3,H,.3,(W+2.3)/2,H/2,-D,wallM);box(4.6,H-5.6,.3,0,5.6+(H-5.6)/2,-D,wallM);
+box(W*2,.3,.4,0,.15,-D+.2,trimM);box(W*2,.3,.4,0,.15,D-.2,trimM);
+// salle suivante (aperçu)
+box(4.6,.05,6,0,.02,-D-3,mat('#cbb9a5'));box(4.6,6,.3,0,3,-D-6,mat('#ee8a3c'));box(.3,6,6,-2.3,3,-D-3,wallM);box(.3,6,6,2.3,3,-D-3,wallM);
+// plafond + oculus
+const ceil=new THREE.Mesh(new THREE.RingGeometry(4.2,40,64),mat('#efe7dc'));ceil.rotation.x=Math.PI/2;ceil.position.y=H;scene.add(ceil);
+const sky=new THREE.Mesh(new THREE.CircleGeometry(4.2,64),new THREE.MeshBasicMaterial({color:'#fffdf5'}));sky.rotation.x=Math.PI/2;sky.position.y=H+.01;scene.add(sky);
+const ringM=new THREE.Mesh(new THREE.TorusGeometry(4.25,.18,12,64),mat('#c9962e'));ringM.rotation.x=Math.PI/2;ringM.position.y=H-.1;scene.add(ringM);
+// colonnes
+const colM=mat('#e6dccf');
+[-9.5,9.5].forEach(x=>[-10,-3.5,3.5,10].forEach(z=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.45,.55,H,24),colM);c.position.set(x,H/2,z);scene.add(c);
+ box(1.4,.4,1.4,x,.2,z,trimM);box(1.4,.4,1.4,x,H-.2,z,trimM)}));
+// porte intérieure
+box(5,6.2,.2,0,3.1,D-.2,mat('#7a4a2c'));box(.08,6.2,.25,0,3.1,D-.25,mat('#4d2c18'));
+// spirale centrale
+const pts=[];for(let i=0;i<=200;i++){const t=i/200,a=t*Math.PI*6,r=1.5*(1-t*.75);pts.push(new THREE.Vector3(Math.cos(a)*r,.9+t*4.4,Math.sin(a)*r))}
+const helix=new THREE.CatmullRomCurve3(pts);
+const sp1=new THREE.Mesh(new THREE.TubeGeometry(helix,300,.13,12),new THREE.MeshStandardMaterial({color:'#f2a3a0',roughness:.35,metalness:.1}));
+const sp2=sp1.clone();sp2.material=new THREE.MeshStandardMaterial({color:'#f4c84a',roughness:.35,metalness:.2});sp2.rotation.y=Math.PI;
+const spiralG=new THREE.Group();spiralG.add(sp1,sp2);spiralG.position.set(0,0,-.5);scene.add(spiralG);
+const ped=new THREE.Mesh(new THREE.CylinderGeometry(1.9,2.1,.9,48),mat('#1f3154'));ped.position.set(0,.45,-.5);scene.add(ped);
+// accueil
+box(4,1.1,1.2,6.5,.55,12.6,mat('#1f3154'));box(4.2,.08,1.4,6.5,1.14,12.6,mat('#c9962e'));
+const desk=new THREE.Mesh(new THREE.PlaneGeometry(4,1.1),new THREE.MeshBasicMaterial({map:textTex(['Accueil','Billets · plan · audioguide'],800,220,'#1f3154','#fdf6ee',90)}));
+desk.position.set(6.5,.55,11.98);desk.rotation.y=Math.PI;scene.add(desk);
+// panneaux texte
+function panel(t,w,h,x,y,z,ry,key){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,z);m.rotation.y=ry;if(key)m.userData.art=key;scene.add(m);return m}
+const clickables=[];
+clickables.push(panel(textTex(['Hilma af Klint','1862 – 1944 · Les Peintures pour le Temple'],1200,300,null,'#1f3154',120),9,2.25,0,8.4,D-.2,Math.PI,'bio'));
+clickables.push(panel(textTex(['Salle 1','Les Dix Plus Grands, suite'],900,240,'#1f3154','#fdf6ee',100),3.6,.96,0,6.2,-D+.2,0,'salle'));
+// tableaux
+function art(t,w,h,x,y,z,ry,key){const g=new THREE.Group();
+ const fr=new THREE.Mesh(new THREE.BoxGeometry(w+.24,h+.24,.12),mat('#3a2a1e'));g.add(fr);
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));p.position.z=.065;p.userData.art=key;g.add(p);clickables.push(p);
+ g.position.set(x,y,z);g.rotation.y=ry;scene.add(g)}
+art(paintTL('#9fc3dd',['#f2b5b0','#f4c84a','#1f3154','#fdf6ee'],1),2.6,3.55,-9.6,3.3,-D+.25,0,'tl1');
+art(paintTL('#ee8a3c',['#f2b5b0','#fdf6ee','#7b4aa0','#f4c84a'],3),2.6,3.55,-5.4,3.3,-D+.25,0,'tl3');
+art(paintTL('#b9a6d3',['#f4c84a','#f2b5b0','#1f3154','#ee8a3c'],7),2.6,3.55,5.4,3.3,-D+.25,0,'tl7');
+art(paintTL('#efe3cf',['#b9a6d3','#ee8a3c','#9fc3dd','#1f3154'],9),2.6,3.55,9.6,3.3,-D+.25,0,'tl9');
+art(paintSwan(),3,3,-W+.25,3.2,-5.5,Math.PI/2,'swan');
+art(paintPrim(),2.4,3.2,-W+.25,3.2,5.5,Math.PI/2,'prim');
+art(paintAltar(),2.7,3.6,W-.25,3.4,-5.5,-Math.PI/2,'altar');
+art(paintDove(),3,3,W-.25,3.2,5.5,-Math.PI/2,'dove');
+// points de passage
+const hotM=new THREE.MeshBasicMaterial({color:'#f2b5b0',transparent:true,opacity:.95,side:THREE.DoubleSide});
+const hitM=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+const hots=STOPS.map((s,i)=>{const g=new THREE.Group();const r=new THREE.Mesh(new THREE.RingGeometry(.32,.5,40),hotM);r.rotation.x=-Math.PI/2;
+ const h=new THREE.Mesh(new THREE.CircleGeometry(.75,24),hitM);h.rotation.x=-Math.PI/2;h.userData.stop=i;g.add(r,h);g.position.set(s.x,.03,s.z);scene.add(g);clickables.push(h);return g});
+
+/* ---------- Visite ---------- */
+const st={i:saved.stop|0,yaw:0,pitch:0,fov:72,auto:true,idle:0,tw:null};
+if(st.i>=STOPS.length)st.i=0;
+cam.position.set(STOPS[st.i].x,1.65,STOPS[st.i].z);st.yaw=STOPS[st.i].yaw;
+const tags=$('tags');tags.innerHTML=STOPS.map(s=>`<span class="tag">${s.n}</span>`).join('');
+const tagEls=[...tags.children];
+function caption(){const s=STOPS[st.i];$('stopName').textContent=s.n;$('stopText').textContent=s.t;drawMap()}
+function angDiff(a,b){let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d}
+function go(i,faceYaw){
+ i=(i+STOPS.length)%STOPS.length;const s=STOPS[i];const from=cam.position.clone(),to=new THREE.Vector3(s.x,1.65,s.z);
+ const dir=to.clone().sub(from);const travelYaw=dir.length()>.1?Math.atan2(-dir.x,-dir.z):st.yaw;
+ const y0=st.yaw,y1=faceYaw??s.yaw;st.i=i;saved.stop=i;save();caption();$('sheet').hidden=true;
+ st.tw={t0:performance.now(),dur:reduced?1:Math.min(1800,500+dir.length()*90),from,to,y0,mid:y0+angDiff(y0,travelYaw),y1,p0:st.pitch};
+}
+function arrive(){cam.position.set(0,1.65,D-.5);st.yaw=0;st.pitch=0;go(0)}
+function tick(now){
+ const tw=st.tw;
+ if(tw){let k=Math.min(1,(now-tw.t0)/tw.dur);const e=k<.5?2*k*k:1-(-2*k+2)**2/2;
+  cam.position.lerpVectors(tw.from,tw.to,e);
+  st.yaw=k<.6?tw.y0+angDiff(tw.y0,tw.mid)*Math.min(1,k/.3):tw.mid+angDiff(tw.mid,tw.y1)*((k-.6)/.4);
+  st.pitch=tw.p0*(1-e);cam.fov=st.fov+Math.sin(k*Math.PI)*6;cam.updateProjectionMatrix();
+  if(k>=1){st.tw=null;st.yaw=tw.y1}}
+ else if(st.auto&&now-st.idle>2500&&!entryActive())st.yaw+=.0009;
+ cam.rotation.set(st.pitch,st.yaw,0);
+ const pulse=1+Math.sin(now/400)*.08;
+ hots.forEach((h,i)=>{h.scale.setScalar(i===st.i?0.001:pulse)});
+ spiralG.rotation.y=now/9000;
+ renderer.render(scene,cam);
+ const w=cv.clientWidth,h=cv.clientHeight,v=new THREE.Vector3();
+ tagEls.forEach((el,i)=>{v.set(STOPS[i].x,.6,STOPS[i].z);const dist=v.distanceTo(cam.position);v.project(cam);
+  const ok=i!==st.i&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1&&dist<24&&!st.tw;
+  el.style.display=ok?'block':'none';if(ok)el.style.left=((v.x+1)/2*w)+'px',el.style.top=((1-v.y)/2*h)+'px'});
+ if(now-lastMap>150){lastMap=now;drawMap()}
+ requestAnimationFrame(tick);
+}
+let lastMap=0;
+const entryActive=()=>!entry.classList.contains('gone');
+const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(cv);
+
+/* plan */
+function drawMap(){
+ const s=STOPS,p=cam.position,a=st.yaw,l=4;
+ $('map').innerHTML=`<rect x="-13" y="-15" width="26" height="30" rx="1" fill="#14213a" stroke="#f2b5b0" stroke-width=".4"/>
+ <rect x="-2.3" y="-15.6" width="4.6" height="1" fill="#ee8a3c"/><circle cx="0" cy="-.5" r="2" fill="#f4c84a" opacity=".6"/>
+ <path d="M${p.x} ${p.z} L${p.x-Math.sin(a-.5)*l} ${p.z-Math.cos(a-.5)*l} L${p.x-Math.sin(a+.5)*l} ${p.z-Math.cos(a+.5)*l}Z" fill="#fdf6ee" opacity=".35"/>`+
+ s.map((t,i)=>`<circle data-i="${i}" cx="${t.x}" cy="${t.z}" r="${i===st.i?1.3:.9}" fill="${i===st.i?'#f4c84a':'#f2b5b0'}"><title>${t.n}</title></circle>`).join('');
+}
+$('map').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i!=null)go(+i)});
+
+/* interactions */
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+let down=null;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw:st.yaw,pitch:st.pitch,moved:false};cv.setPointerCapture(e.pointerId);cv.classList.add('drag');st.idle=performance.now()});
+cv.addEventListener('pointermove',e=>{
+ if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>6)down.moved=true;
+  const k=st.fov/72*.005;st.yaw=down.yaw+dx*k;st.pitch=Math.max(-1.1,Math.min(1.1,down.pitch+dy*k));st.idle=performance.now();return}
+ const hit=pick(e);cv.style.cursor=hit?'pointer':'grab'});
+cv.addEventListener('pointerup',e=>{cv.classList.remove('drag');const d=down;down=null;if(!d||d.moved||st.tw)return;
+ const hit=pick(e);if(!hit)return;const u=hit.object.userData;if(u.stop!=null)go(u.stop);else if(u.art)showArt(u.art)});
+function pick(e){const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+ const h=ray.intersectObjects(clickables,false)[0];return h&&h.distance<30?h:null}
+cv.addEventListener('wheel',e=>{e.preventDefault();st.fov=Math.max(35,Math.min(85,st.fov+e.deltaY*.03));cam.fov=st.fov;cam.updateProjectionMatrix()},{passive:false});
+addEventListener('keydown',e=>{if(entryActive()||e.target.tagName==='BUTTON'&&e.key===' ')return;
+ const m={ArrowLeft:()=>st.yaw+=.12,ArrowRight:()=>st.yaw-=.12,ArrowUp:()=>st.pitch=Math.min(1.1,st.pitch+.1),ArrowDown:()=>st.pitch=Math.max(-1.1,st.pitch-.1),
+  n:()=>go(st.i+1),p:()=>go(st.i-1),Escape:()=>$('sheet').hidden=true}[e.key];if(m){m();st.idle=performance.now()}});
+
+/* fiche */
+function showArt(k){const a=ART[k],sh=$('sheet');
+ sh.innerHTML=`<h3></h3><p class="meta"></p><p class="t"></p><p class="more" hidden></p>
+ <div class="row"><button id="bMore">Expliquer ceci</button><button id="bClose">Retour à la visite</button></div>
+ <p class="note">Évocation dessinée en code, pas une reproduction : à remplacer par les images de l'œuvre.</p>`;
+ sh.querySelector('h3').textContent=a.n;sh.querySelector('.meta').textContent=a.m;sh.querySelector('.t').textContent=a.t;sh.querySelector('.more').textContent=a.x;
+ sh.hidden=false;$('bMore').onclick=e=>{const m=sh.querySelector('.more');m.hidden=!m.hidden;e.target.textContent=m.hidden?'Expliquer ceci':'Masquer l\'explication'};
+ $('bClose').onclick=()=>sh.hidden=true;$('bClose').focus()}
+function help(){const sh=$('sheet');
+ sh.innerHTML=`<h3>Comment visiter</h3><p>Faites glisser la vue pour regarder autour de vous, comme dans Street View. La molette zoome.</p>
+ <p>Cliquez sur un rond rose au sol pour vous y rendre, ou sur un point du plan en bas à gauche.</p>
+ <p>Cliquez sur un tableau ou un panneau pour ouvrir sa fiche. Au clavier : flèches pour regarder, N et P pour avancer ou reculer.</p>
+ <div class="row"><button id="bClose">Retour à la visite</button></div>`;sh.hidden=false;$('bClose').onclick=()=>sh.hidden=true}
+
+$('bPrev').onclick=()=>go(st.i-1);$('bNext').onclick=()=>go(st.i+1);
+$('bReset').onclick=()=>{st.fov=72;cam.fov=72;cam.updateProjectionMatrix();go(st.i,STOPS[st.i].yaw)};
+$('bAuto').onclick=e=>{st.auto=!st.auto;e.currentTarget.setAttribute('aria-pressed',st.auto);e.currentTarget.textContent=st.auto?'Pause':'Rotation'};
+$('bHelp').onclick=help;
+$('bFull').onclick=()=>{const d=document;try{d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+
+/* démarrage */
+$('loading').remove();caption();requestAnimationFrame(tick);
+if(saved.entered&&location.hash!=='#porte'){entry.classList.add('gone');$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,9000)}
+else door.focus();
+}
+</script>
+</body>
+</html>
