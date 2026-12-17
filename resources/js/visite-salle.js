@@ -1,4 +1,9 @@
+let arretVisite = null;
+
 function initVisite(racine) {
+  arretVisite?.abort();
+  arretVisite = new AbortController();
+  const { signal } = arretVisite;
   const donnees = JSON.parse(racine.querySelector(".visite-donnees").textContent);
   const oeuvres = donnees.oeuvres;
   const scene   = racine.querySelector(".visite-scene");
@@ -6,6 +11,7 @@ function initVisite(racine) {
   const anneau  = racine.querySelector(".visite-anneau");
   const btnG    = racine.querySelector(".visite-pas.gauche");
   const btnD    = racine.querySelector(".visite-pas.droite");
+  const barre   = racine.querySelector(".visite-barre");
   const murs    = [];
   const N       = oeuvres.length;
   let pas       = 0;   // nombre de murs parcourus (positif ou négatif)
@@ -47,7 +53,6 @@ function initVisite(racine) {
     murs.push(mur);
   }
 
-  const barre    = racine.querySelector(".visite-barre");
   const compteur = racine.querySelector(".visite-barre__compteur");
   const nomBarre = racine.querySelector(".visite-barre__nom");
   const metaBarre = racine.querySelector(".visite-barre__meta");
@@ -231,14 +236,14 @@ function initVisite(racine) {
       if (modale.open) return;
       if (e.key === "ArrowLeft")  aller(-1);
       if (e.key === "ArrowRight") aller(1);
-    });
+    }, { signal });
   }
 
   // La scène 640 × 440 remplit l'écran
   function redimensionner() {
     scene.style.setProperty("--scale", Math.max(innerWidth / 640, innerHeight / 440));
   }
-  addEventListener("resize", redimensionner);
+  addEventListener("resize", redimensionner, { signal });
   redimensionner();
 
   // Premier affichage sans rotation
@@ -249,3 +254,64 @@ function initVisite(racine) {
 }
 
 document.querySelectorAll(".visite").forEach(initVisite);
+
+// Changement de salle sans rechargement : le rideau se ferme pendant que la nouvelle
+// salle se télécharge, la visite est remplacée derrière, puis le rideau se rouvre.
+const COULEURS_SALLES = ["#77BB68", "#1295E5", "#64266F", "#323A83", "#77BB68"]; // couleurs des tickets
+const DUREE_RIDEAU = 650;
+const attendre = ms => new Promise(fin => setTimeout(fin, ms));
+
+function rideau(couleur, nom) {
+  const r = document.createElement("div");
+  r.className = "rideau";
+  r.style.setProperty("--couleur", couleur);
+  r.setAttribute("aria-hidden", "true");
+  r.innerHTML = '<div class="rideau__pan"></div><div class="rideau__pan"></div><p class="rideau__nom"></p>';
+  r.querySelector(".rideau__nom").textContent = nom;
+  document.body.append(r);
+  return r;
+}
+
+async function changerSalle(url, ajouterHistorique) {
+  const tickets = [...document.querySelectorAll(".visite-salles .salle-ticket")];
+  const lien = tickets.find(t => t.href === url);
+  const index = tickets.indexOf(lien);
+  const r = rideau(COULEURS_SALLES[Math.max(index, 0) % 5], lien?.querySelector("img").alt ?? "");
+  r.getBoundingClientRect();
+  r.classList.add("rideau--ferme");
+
+  try {
+    const [reponse] = await Promise.all([fetch(url), attendre(DUREE_RIDEAU + 150)]);
+    const page = new DOMParser().parseFromString(await reponse.text(), "text/html");
+    const nouvelle = page.querySelector(".visite");
+    if (!reponse.ok || !nouvelle) throw new Error("pas une salle");
+
+    document.querySelector(".visite").replaceWith(nouvelle);
+    document.title = page.title;
+    if (ajouterHistorique) history.pushState(null, "", url);
+    initVisite(nouvelle);
+  } catch {
+    location.href = url; // en cas de souci, on charge la page normalement
+    return;
+  }
+
+  r.classList.remove("rideau--ferme");
+  await attendre(DUREE_RIDEAU + 100);
+  r.remove();
+}
+
+const sansAnimation = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Délégation : les tickets sont remplacés à chaque changement de salle
+document.addEventListener("click", e => {
+  const lien = e.target.closest(".visite-salles .salle-ticket");
+  if (!lien || sansAnimation || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  if (!lien.classList.contains("salle-ticket--active")) changerSalle(lien.href, true);
+});
+
+// Boutons précédent / suivant du navigateur entre deux salles
+if (document.querySelector(".visite")) {
+  history.replaceState(null, "", location.href);
+  addEventListener("popstate", () => changerSalle(location.href, false));
+}
