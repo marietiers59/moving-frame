@@ -287,11 +287,40 @@ function initVisite(racine) {
       if (e.key === "ArrowLeft")  aller(-1);
       if (e.key === "ArrowRight") aller(1);
     }, { signal });
+
+    // Sur écran tactile, un glissement horizontal du doigt change de mur :
+    // vers la gauche pour l'œuvre suivante, vers la droite pour la précédente.
+    let depart = null;
+    scene.addEventListener("touchstart", e => {
+      depart = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true, signal });
+    // Un glissement horizontal ne doit pas faire défiler ni zoomer la page
+    scene.addEventListener("touchmove", e => {
+      if (!depart || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - depart.x;
+      const dy = e.touches[0].clientY - depart.y;
+      if (e.cancelable && Math.abs(dx) > Math.abs(dy)) e.preventDefault();
+    }, { passive: false, signal });
+    scene.addEventListener("touchend", e => {
+      if (!depart) return;
+      const dx = e.changedTouches[0].clientX - depart.x;
+      const dy = e.changedTouches[0].clientY - depart.y;
+      depart = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      e.preventDefault(); // pas de clic sur le tableau à la fin du glissement
+      aller(dx < 0 ? 1 : -1);
+    }, { signal });
   }
 
-  // La scène 640 × 440 remplit l'écran
+  // La scène 640 × 440 remplit l'écran. Sur un écran en hauteur (téléphone), elle est
+  // agrandie pour la hauteur, donc le mur dépasse à gauche et à droite : --tableau est le
+  // facteur qui ramène le tableau dans la largeur visible, marges comprises.
   function redimensionner() {
-    scene.style.setProperty("--scale", Math.max(innerWidth / 640, innerHeight / 440));
+    const largeur = document.documentElement.clientWidth;
+    const hauteur = innerHeight;
+    const echelle = Math.max(largeur / 640, hauteur / 440);
+    scene.style.setProperty("--scale", echelle);
+    scene.style.setProperty("--tableau", Math.min(1, (largeur - 48) / (240 * echelle)));
   }
   addEventListener("resize", redimensionner, { signal });
   redimensionner();
