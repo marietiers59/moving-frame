@@ -3,7 +3,7 @@
 // au centre de l'écran s'ouvre en spirale et dévoile l'accueil, chargé derrière pendant la lecture.
 
 const PAUSE_FIN = 1500; // durée de l'image figée avant le vortex, en millisecondes
-const DUREE_VORTEX = 2200;
+const DUREE_VORTEX = 1200;
 const LARGEUR_CALCUL = 960; // le vortex est calculé à cette largeur puis agrandi à l'écran
 
 const fenetreActive = () => document.visibilityState === 'visible' && document.hasFocus();
