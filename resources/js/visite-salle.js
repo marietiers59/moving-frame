@@ -237,7 +237,7 @@ function initVisite(racine) {
     const commenter = document.createElement("a");
     commenter.className = "visite-modale-lien";
     if (o.connecte) {
-      commenter.href = o.page;
+      commenter.href = `${o.page}#commentaires`; // arrive directement sur la section commentaires
       commenter.textContent = "Écrire un commentaire";
     } else {
       commenter.href = o.login;

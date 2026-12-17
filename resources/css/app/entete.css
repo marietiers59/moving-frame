@@ -32,13 +32,24 @@
     gap: 36px;
 }
 
-.site-header__compte { gap: 22px; }
+.site-header__compte {
+    gap: 22px;
+}
 
-.logo { margin-right: 0; }
+.logo {
+    margin-right: 0;
+}
 
-.site-header .logo img { height: 36px; width: auto; display: block; }
+.site-header .logo img {
+    height: 36px;
+    width: auto;
+    display: block;
+}
 
-.site-header__liens { display: flex; gap: 28px; }
+.site-header__liens {
+    display: flex;
+    gap: 28px;
+}
 
 .site-header__liens a,
 .site-header__lien {
@@ -48,12 +59,15 @@
     color: var(--noir);
     text-decoration: none;
 }
+
 .site-header__lien {
     font-family: 'Bella', sans-serif;
 }
 
 .site-header__liens a:hover,
-.site-header__lien:hover { text-decoration: underline; }
+.site-header__lien:hover {
+    text-decoration: underline;
+}
 
 .site-header .btn-login {
     min-height: 34px;
@@ -63,7 +77,9 @@
     border-radius: 12px;
 }
 
-.site-header form { margin: 0; }
+.site-header form {
+    margin: 0;
+}
 
 .site-header__user {
     font-family: 'Inter', system-ui, sans-serif;
@@ -123,6 +139,7 @@
     gap: 10px;
     text-decoration: none;
 }
+
 .site-header__avatar {
     width: 36px;
     height: 36px;
@@ -136,8 +153,15 @@
 /* ---------- Menu des écrans étroits (mobile first, #38) ----------
    Base : téléphone et tablette, les liens et le compte sont repliés
    derrière le bouton Menu. À partir de 1024px : l'en-tête complet. */
-.site-header { flex-wrap: wrap; row-gap: 0; }
-.site-header__gauche { flex: 1 1 auto; gap: 16px; }
+.site-header {
+    flex-wrap: wrap;
+    row-gap: 0;
+}
+
+.site-header__gauche {
+    flex: 1 1 auto;
+    gap: 16px;
+}
 
 .site-header__bouton-menu {
     display: inline-flex;
@@ -155,15 +179,31 @@
     text-transform: uppercase;
     cursor: pointer;
 }
+
 .site-header__bouton-menu:hover,
-.site-header__bouton-menu:focus-visible { background: #EDEDED; }
-.site-header__fleche { font-size: 12px; transition: transform .2s; }
-.site-header--ouvert .site-header__fleche { transform: rotate(180deg); }
+.site-header__bouton-menu:focus-visible {
+    background: #EDEDED;
+}
+
+.site-header__fleche {
+    font-size: 12px;
+    transition: transform .2s;
+}
+
+.site-header--ouvert .site-header__fleche {
+    transform: rotate(180deg);
+}
 
 .site-header__liens,
-.site-header__compte { display: none; }
+.site-header__compte {
+    display: none;
+}
 
-.site-header--ouvert .site-header__gauche { flex: 1 1 100%; flex-wrap: wrap; }
+.site-header--ouvert .site-header__gauche {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+}
+
 .site-header--ouvert .site-header__liens {
     display: flex;
     flex: 1 1 100%;
@@ -171,7 +211,11 @@
     gap: 0;
     padding: 8px 0 4px;
 }
-.site-header--ouvert .site-header__liens a { padding: 12px 4px; }
+
+.site-header--ouvert .site-header__liens a {
+    padding: 12px 4px;
+}
+
 .site-header--ouvert .site-header__compte {
     display: flex;
     flex: 1 1 100%;
@@ -182,13 +226,27 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .site-header__fleche { transition: none; }
+    .site-header__fleche {
+        transition: none;
+    }
 }
 
 @media (min-width: 1024px) {
-    .site-header { flex-wrap: nowrap; }
-    .site-header__gauche { flex: 0 1 auto; gap: 36px; }
-    .site-header__bouton-menu { display: none; }
+    .site-header {
+        flex-wrap: nowrap;
+    }
+
+    .site-header__gauche {
+        flex: 0 1 auto;
+        gap: 36px;
+    }
+
+    .site-header__bouton-menu {
+        display: none;
+    }
+
     .site-header__liens,
-    .site-header__compte { display: flex; }
+    .site-header__compte {
+        display: flex;
+    }
 }

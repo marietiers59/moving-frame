@@ -96,3 +96,10 @@
     .profil__carte { padding: 24px; }
     .profil__titre { font-size: 32px; }
 }
+
+/* Débordement sur téléphone (#56) */
+.profil__carte { min-width: 0; }
+@media (max-width: 479px) {
+    .profil__carte { padding: 28px 20px; }
+    .profil__titre { font-size: 32px; overflow-wrap: break-word; }
+}

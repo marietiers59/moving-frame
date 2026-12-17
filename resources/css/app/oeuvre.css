@@ -38,11 +38,32 @@
     background: #000;
 }
 
-.oeuvre-page__auteur { margin: 0 0 6px; font-style: italic; color: var(--gris-texte); font-size: 16px; }
-.oeuvre-page__meta { margin: 0 0 14px; font-size: 14px; color: var(--gris-texte); }
-.oeuvre-page__texte { margin: 0 0 18px; line-height: 1.6; font-size: 15px; }
+.oeuvre-page__auteur {
+    margin: 0 0 6px;
+    font-style: italic;
+    color: var(--gris-texte);
+    font-size: 16px;
+}
 
-.oeuvre-page__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.oeuvre-page__meta {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--gris-texte);
+}
+
+.oeuvre-page__texte {
+    margin: 0 0 18px;
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+.oeuvre-page__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
 .oeuvre-page__tags li {
     padding: 4px 10px;
     border: 1.5px solid var(--noir);
@@ -50,23 +71,78 @@
     font-size: 13px;
     list-style: none;
 }
-.oeuvre-page__tags { padding: 0; }
-.oeuvre-page__infos { display: flex; flex-direction: column; min-width: 0; }
-.oeuvre-page__infos > p { margin: 0 0 14px; line-height: 1.6; font-size: 15px; }
-.oeuvre-page__statistiques, .oeuvre-page__avis { margin-bottom: 20px; }
-.oeuvre-page__note { margin: 0; font-size: 15px; }
-.oeuvre-page__sous-titre { margin: 20px 0 10px; font-family: 'Inter Titre', sans-serif; font-size: 18px; font-weight: 900; text-transform: uppercase; }
-.oeuvre-page__actions { display: flex; gap: 16px; align-items: center; margin: 6px 0 0; }
-.oeuvre-page__actions form { margin: 0; }
-.oeuvre-page__actions button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; font: inherit; }
+
+.oeuvre-page__tags {
+    padding: 0;
+}
+
+.oeuvre-page__infos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.oeuvre-page__infos>p {
+    margin: 0 0 14px;
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+.oeuvre-page__statistiques,
+.oeuvre-page__avis {
+    margin-bottom: 20px;
+}
+
+.oeuvre-page__note {
+    margin: 0;
+    font-size: 15px;
+}
+
+.oeuvre-page__sous-titre {
+    margin: 20px 0 10px;
+    font-family: 'Inter Titre', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.oeuvre-page__actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin: 6px 0 0;
+}
+
+.oeuvre-page__actions form {
+    margin: 0;
+}
+
+.oeuvre-page__actions button {
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+}
 
 /* Panneaux sous la fiche : commentaires et œuvres similaires, même verre dépoli que la fiche */
+/* Cible du lien « Écrire un commentaire » de la visite : marge pour ne pas passer sous l'en-tête collant */
+.oeuvre-page__commentaires { scroll-margin-top: 110px; }
+
 .oeuvre-panneau {
     padding: 32px;
     background: rgba(225, 216, 216, 0.641);
     border-radius: 18px;
 }
-.oeuvre-page__formulaire { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
+
+.oeuvre-page__formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 560px;
+}
+
 .oeuvre-page__formulaire input,
 .oeuvre-page__formulaire textarea {
     padding: 10px 12px;
@@ -75,8 +151,17 @@
     background: var(--blanc);
     font: inherit;
 }
-.oeuvre-page__formulaire textarea { min-height: 110px; resize: vertical; }
-.oeuvre-page__formulaire p { margin: 0; color: #8a1c1c; font-size: 14px; }
+
+.oeuvre-page__formulaire textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.oeuvre-page__formulaire p {
+    margin: 0;
+    color: #8a1c1c;
+    font-size: 14px;
+}
 
 /* Œuvres similaires */
 .oeuvres-similaires__liste {
@@ -87,21 +172,66 @@
     margin: 0;
     list-style: none;
 }
-.oeuvres-similaires__item a { display: block; color: var(--noir); text-decoration: none; font-weight: 700; }
-.oeuvres-similaires__item img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; margin-bottom: 8px; background: #000; }
-.oeuvres-similaires__raison { margin: 4px 0 0; font-size: 13px; color: var(--gris-texte); }
 
-/* Lecteur audio (œuvres sonores) */
-.lecteur-audio { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-.lecteur-audio__element { width: 100%; }
-
-@media (max-width: 760px) {
-    .oeuvre-panneau { padding: 20px; }
+.oeuvres-similaires__item a {
+    display: block;
+    color: var(--noir);
+    text-decoration: none;
+    font-weight: 700;
 }
 
-.oeuvre-page__avis { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
-.oeuvre-page__compteur { margin: 0; font-size: 14px; }
-.oeuvre-page__votes { display: flex; gap: 10px; }
+.oeuvres-similaires__item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    background: #000;
+}
+
+.oeuvres-similaires__raison {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--gris-texte);
+}
+
+/* Lecteur audio (œuvres sonores) */
+.lecteur-audio {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.lecteur-audio__element {
+    width: 100%;
+}
+
+@media (max-width: 760px) {
+    .oeuvre-panneau {
+        padding: 20px;
+    }
+}
+
+.oeuvre-page__avis {
+    display: flex;
+    flex-direction:
+        column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.oeuvre-page__compteur {
+    margin: 0;
+    font-size: 14px;
+}
+
+.oeuvre-page__votes {
+    display: flex;
+    gap: 10px;
+}
+
 .coeur-bouton {
     display: inline-flex;
     align-items: center;
@@ -116,7 +246,11 @@
     font-size: 16px;
     cursor: pointer;
 }
-.coeur-bouton[aria-pressed="true"] { background: var(--noir); color: var(--blanc); }
+
+.coeur-bouton[aria-pressed="true"] {
+    background: var(--noir);
+    color: var(--blanc);
+}
 
 .oeuvre-page__titre-section {
     margin: 0 0 12px;
@@ -125,9 +259,21 @@
     font-weight: 900;
     text-transform: uppercase;
 }
-.oeuvre-page__commentaire { padding: 10px 0; border-top: 1px solid var(--gris-trait); }
-.oeuvre-page__commentaire h3 { margin: 0 0 4px; font-size: 15px; }
-.oeuvre-page__commentaire p { margin: 0; }
+
+.oeuvre-page__commentaire {
+    padding: 10px 0;
+    border-top: 1px solid var(--gris-trait);
+}
+
+.oeuvre-page__commentaire h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.oeuvre-page__commentaire p {
+    margin: 0;
+}
+
 .oeuvre-page__retour {
     display: inline-flex;
     margin-top: 24px;
@@ -141,9 +287,16 @@
 }
 
 @media (max-width: 760px) {
-    .oeuvre-page { padding: 24px 20px 48px; }
-    .oeuvre-page__corps { grid-template-columns: 1fr; padding: 20px; }
+    .oeuvre-page {
+        padding: 24px 20px 48px;
+    }
+
+    .oeuvre-page__corps {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
 }
+
 .oeuvre-page__media video {
     display: block;
     width: 100%;
@@ -154,12 +307,36 @@
 }
 
 /* Page d'une œuvre : le fond de la salle est flouté derrière la page, comme la fiche */
-body:has(.oeuvre-page) > main { background: none; }
-body:has(.oeuvre-page) > main::before {
+body:has(.oeuvre-page)>main {
+    background: none;
+}
+
+body:has(.oeuvre-page)>main::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     background: url('../../images/fond-accueil.png') center bottom / contain no-repeat;
     filter: blur(6px);
+}
+
+/* Zone de gestion (admin) : boutons alignés, même style que le reste du site */
+.oeuvre-page__gestion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.oeuvre-page__gestion form {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.oeuvre-page__gestion .bouton {
+    text-decoration: none;
 }
