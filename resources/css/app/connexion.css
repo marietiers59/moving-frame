@@ -96,5 +96,7 @@
 
 
 @media (max-width: 760px) {
-    .site-header { padding: 12px 20px; }
+    .site-header {
+        padding: 12px 20px;
+    }
 }
