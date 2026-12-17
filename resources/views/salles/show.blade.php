@@ -4,23 +4,28 @@
     <x-visite-salle :salle="$salle" :oeuvres="$oeuvres">
         @include("partials.salles-nav")
 
-        {{-- Parcours : salles voisines, affichées de part et d'autre de la barre du bas --}}
-        <x-slot:precedentes>
-            @foreach($salle->precedentes->take(1) as $precedente)
-                <a class="btn-salles visite-salle-lien" href="{{ route('salles.show', $precedente) }}" aria-label="Salle précédente : {{ $precedente->nom }}">
-                    <svg class="visite-salle-lien__fleche" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                    <span class="visite-salle-lien__texte">Salle précédente ({{ $precedente->id }})</span>
-                </a>
-            @endforeach
-        </x-slot:precedentes>
+        {{-- Parcours : salles voisines, sous la liste des salles.
+             Numéro en chiffres romains : la police Bella des boutons n'a pas de chiffres. --}}
+        @php
+            $romain = function (int $n) {
+                $chiffres = ['M' => 1000, 'CM' => 900, 'D' => 500, 'CD' => 400, 'C' => 100, 'XC' => 90,
+                    'L' => 50, 'XL' => 40, 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1];
+                $texte = '';
+                foreach ($chiffres as $lettres => $valeur) {
+                    while ($n >= $valeur) {
+                        $texte .= $lettres;
+                        $n -= $valeur;
+                    }
+                }
 
-        <x-slot:suivantes>
-            @foreach($salle->suivantes->take(1) as $suivante)
-                <a class="btn-salles visite-salle-lien" href="{{ route('salles.show', $suivante) }}" aria-label="Salle suivante : {{ $suivante->nom }}">
-                    <svg class="visite-salle-lien__fleche" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    <span class="visite-salle-lien__texte">Salle suivante ({{ $suivante->id }})</span>
-                </a>
-            @endforeach
-        </x-slot:suivantes>
+                return $texte;
+            };
+        @endphp
+        @foreach($salle->precedentes->take(1) as $precedente)
+            <a class="btn-salles" href="{{ route('salles.show', $precedente) }}" aria-label="Salle précédente : {{ $precedente->nom }}">Salle précédente {{ $romain($precedente->id) }}</a>
+        @endforeach
+        @foreach($salle->suivantes->take(1) as $suivante)
+            <a class="btn-salles" href="{{ route('salles.show', $suivante) }}" aria-label="Salle suivante : {{ $suivante->nom }}">Salle suivante {{ $romain($suivante->id) }}</a>
+        @endforeach
     </x-visite-salle>
 @endsection
