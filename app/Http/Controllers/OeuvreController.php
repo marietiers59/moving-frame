@@ -158,7 +158,7 @@ class OeuvreController extends Controller
             'nom'         => 'required|string|max:100',
             'auteur'      => 'required|string|max:100',
             'description' => 'required|string',
-            'media'       => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'media'       => 'required|file|mimes:jpg,jpeg,png,webp,mp4|max:51200',
             'thumbnail'   => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
             'salle_id'    => 'nullable|integer|exists:salles,id',
             'coord_x'     => 'nullable|integer|min:0|required_with:salle_id',
@@ -210,7 +210,7 @@ class OeuvreController extends Controller
             'nom'         => 'required|string|max:100',
             'auteur'      => 'required|string|max:100',
             'description' => 'required|string',
-            'media'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'media'       => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4|max:51200',
             'thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
