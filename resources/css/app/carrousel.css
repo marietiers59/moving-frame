@@ -1,0 +1,167 @@
+/* ---------- Carrousel des résultats (remplace la grille .recherche-oeuvres__liste) ---------- */
+.carrousel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.recherche-oeuvres__liste {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 4px 2px 12px;
+    margin: 0;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--noir) transparent;
+}
+.recherche-oeuvres__liste::-webkit-scrollbar { height: 6px; }
+.recherche-oeuvres__liste::-webkit-scrollbar-thumb { background: var(--noir); border-radius: 6px; }
+.recherche-oeuvres__liste:focus-visible { outline: 2px solid var(--noir); outline-offset: 4px; border-radius: 18px; }
+
+/* 4 cartes visibles sur grand écran, 3, 2 puis 1 */
+.recherche-oeuvres__liste .carte-oeuvre {
+    flex: 0 0 calc((100% - 3 * 20px) / 4);
+    min-width: 0;
+    height: auto;
+    box-sizing: border-box;
+    scroll-snap-align: start;
+    /* fond plus opaque : la carte reste lisible sur l'image de fond du site */
+    background: rgba(240, 234, 234, 0.94);
+}
+@media (max-width: 1000px) { .recherche-oeuvres__liste .carte-oeuvre { flex-basis: calc((100% - 2 * 20px) / 3); } }
+@media (max-width: 760px)  { .recherche-oeuvres__liste .carte-oeuvre { flex-basis: calc((100% - 20px) / 2); } }
+@media (max-width: 480px)  { .recherche-oeuvres__liste .carte-oeuvre { flex-basis: 85%; } }
+
+.carrousel__fleche {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1.5px solid var(--noir);
+    border-radius: 50%;
+    background: var(--noir);
+    color: var(--blanc);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.carrousel__fleche:disabled { background: rgba(26, 26, 26, 0.35); border-color: transparent; cursor: default; }
+.carrousel__fleche:focus-visible { outline: 2px solid var(--noir); outline-offset: 3px; }
+
+.carrousel__points {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.carrousel__point {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 1.5px solid var(--noir);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+.carrousel__point[aria-current="true"] { background: var(--noir); }
+
+/* Sur mobile, on garde le glissé au doigt et on masque les flèches */
+@media (max-width: 760px) {
+    .carrousel__fleche { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recherche-oeuvres__liste { scroll-behavior: auto; }
+}
+
+/* ---------- Animations ---------- */
+
+/* Entrée échelonnée des cartes au chargement de la page */
+@keyframes carte-entree {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
+}
+.recherche-oeuvres__liste .carte-oeuvre {
+    animation: carte-entree 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease;
+}
+.recherche-oeuvres__liste .carte-oeuvre:nth-child(1)  { animation-delay: 0.00s; }
+.recherche-oeuvres__liste .carte-oeuvre:nth-child(2)  { animation-delay: 0.06s; }
+.recherche-oeuvres__liste .carte-oeuvre:nth-child(3)  { animation-delay: 0.12s; }
+.recherche-oeuvres__liste .carte-oeuvre:nth-child(4)  { animation-delay: 0.18s; }
+.recherche-oeuvres__liste .carte-oeuvre:nth-child(5)  { animation-delay: 0.24s; }
+.recherche-oeuvres__liste .carte-oeuvre:nth-child(6)  { animation-delay: 0.30s; }
+.recherche-oeuvres__liste .carte-oeuvre:nth-child(n+7) { animation-delay: 0.36s; }
+
+/* Survol : la carte se soulève, son ombre graphique apparaît */
+.recherche-oeuvres__liste .carte-oeuvre:hover,
+.recherche-oeuvres__liste .carte-oeuvre:focus-within {
+    transform: translateY(-6px);
+    box-shadow: 8px 8px 0 rgba(26, 26, 26, 0.85);
+}
+.carte-oeuvre__lien { overflow: hidden; border-radius: 12px; }
+.carte-oeuvre__vignette { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.recherche-oeuvres__liste .carte-oeuvre:hover .carte-oeuvre__vignette,
+.recherche-oeuvres__liste .carte-oeuvre:focus-within .carte-oeuvre__vignette { transform: scale(1.06); }
+
+/* Flèches et points */
+.carrousel__fleche { transition: transform 0.2s ease, background-color 0.2s ease; }
+.carrousel__fleche:not(:disabled):hover { transform: scale(1.1); }
+.carrousel__fleche:not(:disabled):active { transform: scale(0.94); }
+.carrousel__point { transition: background-color 0.3s ease, transform 0.3s ease; }
+.carrousel__point:hover { transform: scale(1.3); }
+.carrousel__point[aria-current="true"] { transform: scale(1.25); }
+
+/* Pas de mouvement pour les personnes qui le désactivent */
+@media (prefers-reduced-motion: reduce) {
+    .recherche-oeuvres__liste .carte-oeuvre,
+    .recherche-oeuvres__liste .carte-oeuvre:hover,
+    .carte-oeuvre__vignette,
+    .carrousel__fleche,
+    .carrousel__point {
+        animation: none;
+        transition: none;
+        transform: none;
+    }
+    .recherche-oeuvres__liste .carte-oeuvre:hover .carte-oeuvre__vignette { transform: none; }
+}
+
+/* Coverflow : la taille de chaque carte est gérée en JS (propriété scale) */
+.recherche-oeuvres__liste { position: relative; }
+.recherche-oeuvres__liste .carte-oeuvre {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease, scale 0.35s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .recherche-oeuvres__liste .carte-oeuvre { transition: none; }
+}
+
+
+/* ---------- Flèches : image exacte du cercle avec empreintes de pas ---------- */
+.carrousel__fleche {
+    width: 60px;
+    height: 60px;
+    padding: 0;
+    border: none;
+    background: none;
+}
+.carrousel__fleche img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.carrousel__fleche:not(.carrousel__fleche--prec) img { transform: scaleX(-1); }
+.carrousel__fleche:disabled { opacity: 0.35; background: none; }

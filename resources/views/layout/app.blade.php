@@ -35,7 +35,10 @@
     </div>
     <div class="site-header__compte">
         @auth
-            <a class="site-header__user" href="{{ route('profil.show') }}">{{ Auth::user()->name }}</a>
+            <a class="site-header__user" href="{{ route('profil.show') }}">
+                <img class="site-header__avatar" src="{{ Auth::user()->avatar ? Storage::url(Auth::user()->avatar) : Vite::asset('resources/images/no-profile-picture.png') }}" alt="" width="36" height="36">
+                <span>{{ Auth::user()->name }}</span>
+            </a>
             <form action="{{ route('logout') }}" method="post">
                 @csrf
                 {{-- Texte en français, comme le reste de la page (RGAA 8.7) --}}
