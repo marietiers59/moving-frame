@@ -61,6 +61,9 @@
 
 .admin__table-wrap { overflow-x: auto; }
 
+/* Débordement (#56) : la carte peut rétrécir, le tableau défile dans son cadre en dernier recours */
+.admin__carte { min-width: 0; }
+
 .admin__table {
     width: 100%;
     border-collapse: collapse;
@@ -121,3 +124,62 @@
 }
 
 .bouton--danger:hover { background: #6E1717; }
+
+/* Boutons d'une ligne du tableau : dans un bloc de la cellule, pour garder la cellule en table-cell */
+.admin__actions-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Tableaux d'administration, mobile first (#56) : sur téléphone, chaque ligne devient une fiche
+   et chaque cellule rappelle le titre de sa colonne (data-label) ; à partir de 760px, le tableau. */
+.admin__table thead {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.admin__table,
+.admin__table tbody,
+.admin__table tr,
+.admin__table td { display: block; }
+.admin__table tr { border-bottom: 1.5px solid var(--noir); }
+.admin__table tr:last-child { border-bottom: 0; }
+.admin__table td { border-bottom: 0; padding: 8px 14px; }
+.admin__table td:first-child { padding-top: 14px; }
+.admin__table td:last-child { padding-bottom: 14px; }
+.admin__table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-family: 'Inter Titre', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gris-texte);
+}
+
+@media (max-width: 479px) {
+    .admin__carte { padding: 28px 16px; }
+    .admin__titre { font-size: 28px; overflow-wrap: break-word; }
+}
+
+@media (min-width: 760px) {
+    .admin__table thead {
+        position: static;
+        width: auto; height: auto;
+        overflow: visible;
+        clip-path: none;
+        white-space: normal;
+    }
+    .admin__table { display: table; }
+    .admin__table thead { display: table-header-group; }
+    .admin__table tbody { display: table-row-group; }
+    .admin__table tr { display: table-row; border-bottom: 0; }
+    .admin__table td { display: table-cell; border-bottom: 1px solid rgba(26, 26, 26, .15); padding: 12px 14px; }
+    .admin__table td[data-label]::before { content: none; }
+}
