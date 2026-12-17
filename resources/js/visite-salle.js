@@ -41,7 +41,6 @@ function initVisite(racine) {
       <img class="fond" src="${donnees.mur}" alt="">
       <figure class="visite-tableau"><a href="${o.lien}"><img src="${o.image}" alt=""></a></figure>`;
     mur.querySelector(".visite-tableau img").alt = o.nom;
-    mur.querySelector(".visite-tableau").addEventListener("click", () => ouvrir(o));
 
     anneau.append(mur);
     murs.push(mur);
@@ -70,7 +69,7 @@ function initVisite(racine) {
     metaBarre.textContent = [courante.auteur, courante.date].filter(Boolean).join(", ");
   }
 
-  actionBarre.addEventListener("click", () => ouvrir(courante));
+  actionBarre.addEventListener("click", () => ouvrirZoom(courante));
 
   // La mascotte se tourne vers le mur suivant et sautille pendant la rotation
   const mascotte = racine.querySelector(".visite-mascotte");
@@ -87,7 +86,52 @@ function initVisite(racine) {
   const modale = document.createElement("dialog");
   modale.className = "visite-modale";
   racine.append(modale);
-  modale.addEventListener("click", e => { if (e.target === modale) modale.close(); });
+  modale.addEventListener("click", e => { if (e.target === modale) fermerZoom(); });
+
+  // Le tableau grossit jusqu'à devenir la vidéo de la fiche (View Transitions),
+  // et rapetisse sur le mur à la fermeture. Sans support, la fiche s'ouvre d'un coup.
+  const zoomPossible = document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tableauActif = () => racine.querySelector(".visite-mur.actif .visite-tableau img");
+  const nommer = (element, nom) => { if (element) element.style.viewTransitionName = nom; };
+
+  function ouvrirZoom(o) {
+    if (!zoomPossible) return ouvrir(o);
+    nommer(tableauActif(), "oeuvre-zoom");
+    document.startViewTransition(() => {
+      nommer(tableauActif(), "");
+      ouvrir(o);
+      nommer(modale.querySelector("video"), "oeuvre-zoom");
+    });
+  }
+
+  function fermerZoom() {
+    if (!zoomPossible || !modale.open) return modale.close();
+    document.startViewTransition(() => {
+      nommer(modale.querySelector("video"), "");
+      modale.close();
+      nommer(tableauActif(), "oeuvre-zoom");
+    }).finished.finally(() => nommer(tableauActif(), ""));
+  }
+  // Échap passe aussi par le zoom arrière
+  modale.addEventListener("cancel", e => { e.preventDefault(); fermerZoom(); });
+
+  // Clic sur le tableau : avec la perspective, le navigateur ne trouve pas le tableau sous
+  // la souris (le clic arrive sur la caméra). Le mur actif fait face, à plat : on calcule
+  // donc nous-mêmes la place du tableau, au centre et à 40 % de la hauteur de la scène.
+  function surLeTableau(e) {
+    const image = tableauActif();
+    if (!image) return false;
+    const s = scene.getBoundingClientRect();
+    const echelle = s.width / 640;
+    return Math.abs(e.clientX - (s.left + s.width / 2)) <= image.offsetWidth * echelle / 2
+        && Math.abs(e.clientY - (s.top + s.height * 0.4)) <= image.offsetHeight * echelle / 2;
+  }
+  scene.addEventListener("click", e => {
+    if (!surLeTableau(e)) return;
+    e.preventDefault(); // le lien du tableau reste pour le clavier
+    ouvrirZoom(courante);
+  });
+  scene.addEventListener("mousemove", e => scene.classList.toggle("sur-tableau", surLeTableau(e)));
 
   // Bouton de vote : icône FontAwesome (cœur ou cœur brisé) et son compteur
   function bouton(valeur, classe, compte, actif) {
@@ -119,7 +163,7 @@ function initVisite(racine) {
     fermer.className = "visite-modale-fermer";
     fermer.setAttribute("aria-label", "Fermer");
     fermer.textContent = "×";
-    fermer.addEventListener("click", () => modale.close());
+    fermer.addEventListener("click", () => fermerZoom());
     entete.append(titre, fermer);
 
     // Gauche : le lecteur vidéo, puis les votes et les commentaires dessous
