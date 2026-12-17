@@ -7,12 +7,18 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SalleController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\CommentaireController;
+use App\Models\Salle;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 
+// Page d'entrée (#55) : les salles servent à précharger la visite pendant la vidéo du logo
 Route::get('/', function () {
-    return view('entree', ['video' => file_exists(resource_path('images/entree/logo.mp4'))]);
+    $salles = Salle::with(['oeuvres' => fn ($requete) => $requete->where('valide', true)->orderBy('id')])
+        ->orderByDesc('entree')
+        ->get();
+
+    return view('entree', ['salles' => $salles]);
 })->name("entree");
 
 Route::get('/accueil', function () {

@@ -2,27 +2,312 @@
 
 namespace Database\Seeders;
 
-use App\Models\Auteur;
-use App\Models\Oeuvre;
-use App\Models\Salle;
-use Faker\Factory;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Seeder;
 
 class OeuvresSeeder extends Seeder {
     /**
-     * Run the database seeds.
+     * Les œuvres exposées. salle_id renvoie aux salles de SallesSeeder ; media_url et thumbnail_url sont relatifs au disque public.
      *
      * @return void
      */
     public function run() {
-        $faker = Factory::create('fr_FR');
-        $salle_ids = Salle::all()->pluck('id');
+        $oeuvres = [
+            [
+                'nom' => 'Space Invaders',
+                'media_url' => 'oeuvres/space-invaders.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/space-invaders.jpg',
+                'description' => 'Chaque envahisseur est animé avec seulement deux images qui alternent, comme des pattes qui battent. Détail célèbre : moins il reste d\'aliens à l\'écran, moins la machine a de calculs à faire, donc plus ils accélèrent. Une limite technique est devenue la tension du jeu. Les petits monstres pixelisés sont aujourd\'hui une icône de la culture numérique.',
+                'date_creation' => '1978-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 200,
+                'coord_y' => 300,
+                'valide' => 1,
+                'auteur' => 'Tomohiro Nishikado pour Taito',
+                'salle_id' => 1,
+                'theme' => 'Pixel art et jeu vidéo',
+            ],
+            [
+                'nom' => 'Pac-Man',
+                'media_url' => 'oeuvres/pac-man.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/pac-man.jpg',
+                'description' => 'Pac-Man est l\'un des premiers personnages de jeu vidéo pensés comme une mascotte. Sa bouche qui s\'ouvre et se ferme tient en trois images. Les quatre fantômes, Blinky, Pinky, Inky et Clyde, ont chacun leur façon de se déplacer : le mouvement sert ici à donner une personnalité. Le pixel ne décrit plus seulement un objet, il raconte un caractère.',
+                'date_creation' => '1980-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 900,
+                'coord_y' => 360,
+                'valide' => 1,
+                'auteur' => 'Toru Iwatani pour Namco',
+                'salle_id' => 1,
+                'theme' => 'Pixel art et jeu vidéo',
+            ],
+            [
+                'nom' => 'Super Mario Bros.',
+                'media_url' => 'oeuvres/super-mario-bros.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/super-mario-bros.jpg',
+                'description' => 'Mario tient dans une grille de 16 × 16 pixels. Sa moustache, sa casquette et sa salopette ne sont pas un caprice : avec si peu de points, il fallait une moustache pour lire le nez, une casquette pour éviter d\'animer des cheveux, des bras de couleur différente pour voir les mouvements. La contrainte technique a dessiné l\'un des personnages les plus connus du monde.',
+                'date_creation' => '1985-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 1800,
+                'coord_y' => 280,
+                'valide' => 1,
+                'auteur' => 'Shigeru Miyamoto pour Nintendo',
+                'salle_id' => 1,
+                'theme' => 'Pixel art et jeu vidéo',
+            ],
+            [
+                'nom' => 'Celeste',
+                'media_url' => 'oeuvres/celeste.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/celeste.jpg',
+                'description' => 'Quarante ans après Pong, les machines peuvent tout afficher, et pourtant des artistes choisissent encore le pixel. Celeste raconte l\'ascension d\'une montagne et, en filigrane, la lutte contre l\'anxiété. Ses petits sprites expressifs montrent que le pixel art n\'est plus une contrainte mais un choix esthétique, chargé de nostalgie et d\'émotion.',
+                'date_creation' => '2018-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 2500,
+                'coord_y' => 380,
+                'valide' => 1,
+                'auteur' => 'Maddy Thorson (création) et Pedro Medeiros (pixel art)',
+                'salle_id' => 1,
+                'theme' => 'Pixel art et jeu vidéo',
+            ],
+            [
+                'nom' => 'La Faim / Hunger',
+                'media_url' => 'oeuvres/la-faim.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/la-faim.jpg',
+                'description' => 'Peter Foldès dessine les images clés, et l\'ordinateur calcule seul les images intermédiaires : c\'est l\'interpolation, encore utilisée aujourd\'hui dans tous les logiciels d\'animation. Ses lignes se déforment et se transforment d\'un corps à l\'autre dans une fable sur la gourmandise. Le film reçoit le Prix du jury au Festival de Cannes 1974 et une nomination aux Oscars.',
+                'date_creation' => '1974-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 200,
+                'coord_y' => 300,
+                'valide' => 1,
+                'auteur' => 'Peter Foldès, Office national du film du Canada',
+                'salle_id' => 2,
+                'theme' => 'Animation 2D numérique',
+            ],
+            [
+                'nom' => 'Bernard et Bianca au pays des kangourous',
+                'media_url' => 'oeuvres/bernard-et-bianca.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/bernard-et-bianca.jpg',
+                'description' => 'C\'est le premier long métrage dont l\'encrage et la couleur sont entièrement réalisés à l\'ordinateur. Les dessins faits au crayon sont scannés puis colorisés numériquement avec le système CAPS, qui remplace les feuilles de celluloïd peintes à la main. Le public ne voit pas la différence, mais tout le métier vient de basculer : c\'est le vrai passage de la 2D Disney au numérique.',
+                'date_creation' => '1990-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 900,
+                'coord_y' => 360,
+                'valide' => 1,
+                'auteur' => 'Walt Disney Animation Studios, avec le système CAPS conçu avec Pixar',
+                'salle_id' => 2,
+                'theme' => 'Animation 2D numérique',
+            ],
+            [
+                'nom' => 'Paperman',
+                'media_url' => 'oeuvres/paperman.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/paperman.jpg',
+                'description' => 'Un employé de bureau tente d\'attirer l\'attention d\'une inconnue avec des avions en papier. Le décor et les personnages sont en 3D, mais les animateurs redessinent par-dessus des traits à la main grâce à un outil maison, Meander. Le noir et blanc donne l\'impression d\'un vieux film dessiné. Oscar du meilleur court métrage d\'animation en 2013.',
+                'date_creation' => '2012-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 1800,
+                'coord_y' => 280,
+                'valide' => 1,
+                'auteur' => 'John Kahrs, Walt Disney Animation Studios',
+                'salle_id' => 2,
+                'theme' => 'Animation 2D numérique',
+            ],
+            [
+                'nom' => 'Klaus',
+                'media_url' => 'oeuvres/klaus.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/klaus.jpg',
+                'description' => 'Klaus réinvente l\'origine du Père Noël dans un village nordique. Le film est dessiné en 2D traditionnelle, mais un logiciel ajoute ensuite lumière et volume sur chaque image, comme s\'il s\'agissait de 3D. Le résultat ressemble à une illustration de livre qui prend vie. Klaus remporte le BAFTA du meilleur film d\'animation en 2020.',
+                'date_creation' => '2019-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 2500,
+                'coord_y' => 380,
+                'valide' => 1,
+                'auteur' => 'Sergio Pablos, SPA Studios',
+                'salle_id' => 2,
+                'theme' => 'Animation 2D numérique',
+            ],
+            [
+                'nom' => 'J\'ai perdu mon corps',
+                'media_url' => 'oeuvres/jai-perdu-mon-corps.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/jai-perdu-mon-corps.jpg',
+                'description' => 'Une main coupée s\'échappe d\'un laboratoire parisien pour retrouver son corps. Pour obtenir des mouvements de caméra très libres, l\'équipe pose d\'abord les scènes en 3D dans Blender, puis les redessine en 2D par-dessus. Ce film français remporte le Cristal du long métrage au festival d\'Annecy 2019 et le César du meilleur film d\'animation en 2020.',
+                'date_creation' => '2019-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 3400,
+                'coord_y' => 300,
+                'valide' => 1,
+                'auteur' => 'Jérémy Clapin, Xilam',
+                'salle_id' => 2,
+                'theme' => 'Animation 2D numérique',
+            ],
+            [
+                'nom' => 'Toy Story',
+                'media_url' => 'oeuvres/toy-story.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/toy-story.jpg',
+                'description' => 'Premier long métrage entièrement réalisé en images de synthèse. Le choix des jouets n\'est pas un hasard : leurs surfaces lisses et brillantes étaient faciles à rendre en 3D, alors que les cheveux ou la peau humaine restaient très difficiles. Toy Story change l\'industrie : en quelques années, la plupart des grands studios abandonnent la 2D au profit de la 3D.',
+                'date_creation' => '1995-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 200,
+                'coord_y' => 300,
+                'valide' => 1,
+                'auteur' => 'John Lasseter, Pixar',
+                'salle_id' => 3,
+                'theme' => 'Images de synthèse',
+            ],
+            [
+                'nom' => 'Shrek',
+                'media_url' => 'oeuvres/shrek.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/shrek.jpg',
+                'description' => 'Shrek détourne les contes de fées avec humour, et pousse la technique : peau, vêtements, boue et flammes sont simulés de façon réaliste. Le film remporte le tout premier Oscar du meilleur film d\'animation, catégorie créée en 2002. Il montre que la 3D n\'est plus réservée à Pixar et qu\'elle peut aussi porter un ton irrévérencieux.',
+                'date_creation' => '2001-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 900,
+                'coord_y' => 360,
+                'valide' => 1,
+                'auteur' => 'Andrew Adamson et Vicky Jenson, DreamWorks / PDI',
+                'salle_id' => 3,
+                'theme' => 'Images de synthèse',
+            ],
+            [
+                'nom' => 'Happy Feet',
+                'media_url' => 'oeuvres/happy-feet.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/happy-feet.jpg',
+                'description' => 'Mumble, un manchot empereur, ne sait pas chanter mais danse à merveille. Pour ses claquettes, l\'équipe utilise la capture de mouvement : le danseur Savion Glover porte des capteurs, et ses pas sont transférés sur le personnage en 3D. C\'est l\'héritier direct de la rotoscopie de Prince of Persia (salle 1). Oscar du meilleur film d\'animation en 2007.',
+                'date_creation' => '2006-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 1800,
+                'coord_y' => 280,
+                'valide' => 1,
+                'auteur' => 'George Miller',
+                'salle_id' => 3,
+                'theme' => 'Images de synthèse',
+            ],
+            [
+                'nom' => 'Arcane',
+                'media_url' => 'oeuvres/arcane.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/arcane.jpg',
+                'description' => 'Série tirée du jeu League of Legends, Arcane est fabriquée en 3D, mais ses textures sont peintes à la main et ses effets sont ajoutés en 2D. On a l\'impression de regarder une peinture en mouvement. Produite par le studio français Fortiche, elle remporte en 2022 l\'Emmy Award du meilleur programme d\'animation. C\'est la preuve que 3D et dessin se mélangent désormais complètement.',
+                'date_creation' => '2021-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 2500,
+                'coord_y' => 380,
+                'valide' => 1,
+                'auteur' => 'studio Fortiche (France), pour Riot Games et Netflix',
+                'salle_id' => 3,
+                'theme' => 'Images de synthèse',
+            ],
+            [
+                'nom' => 'Catalog',
+                'media_url' => 'oeuvres/catalog.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/catalog.jpg',
+                'description' => 'John Whitney est souvent appelé le père de l\'animation par ordinateur. Avant les ordinateurs modernes, il recycle un calculateur militaire de visée pour piloter une caméra et tracer des formes géométriques en mouvement. Catalog rassemble ces effets : spirales, fleurs de lumière, motifs qui tournent. Le mouvement ne vient plus de la main de l\'artiste, mais d\'un calcul.',
+                'date_creation' => '1961-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 200,
+                'coord_y' => 300,
+                'valide' => 1,
+                'auteur' => 'John Whitney',
+                'salle_id' => 4,
+                'theme' => 'Art génératif',
+            ],
+            [
+                'nom' => 'Pixillation',
+                'media_url' => 'oeuvres/pixillation.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/pixillation.jpg',
+                'description' => 'Aux laboratoires Bell, Lillian Schwartz est l\'une des premières artistes à travailler directement avec un ordinateur. Pixillation mélange des images peintes à la main et des motifs de carrés colorés calculés par la machine, sur une musique électronique. Le film joue déjà avec le pixel comme matière artistique, bien avant le pixel art des jeux vidéo.',
+                'date_creation' => '1970-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 900,
+                'coord_y' => 360,
+                'valide' => 1,
+                'auteur' => 'Lillian Schwartz et Ken Knowlton, Bell Labs',
+                'salle_id' => 4,
+                'theme' => 'Art génératif',
+            ],
+            [
+                'nom' => 'L\'ensemble de Mandelbrot',
+                'media_url' => 'oeuvres/mandelbrot.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/mandelbrot.jpg',
+                'description' => 'Une seule formule mathématique, répétée à l\'infini, produit une forme d\'une complexité vertigineuse : c\'est une fractale. En zoomant, on découvre sans fin de nouveaux détails qui ressemblent à la forme de départ. Le mathématicien franco-américain Benoît Mandelbrot la rend visible grâce à l\'ordinateur. Les vidéos de zoom infini sur cette forme sont devenues un classique de l\'art numérique.',
+                'date_creation' => '1980-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 1800,
+                'coord_y' => 280,
+                'valide' => 1,
+                'auteur' => 'Benoît Mandelbrot',
+                'salle_id' => 4,
+                'theme' => 'Art génératif',
+            ],
+            [
+                'nom' => 'Boids',
+                'media_url' => 'oeuvres/boids.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/boids.jpg',
+                'description' => 'Comment animer une nuée de mille oiseaux ? Craig Reynolds donne à chaque « boid » trois règles simples : rester proche des autres, aller dans la même direction, ne pas se cogner. Aucun chef, et pourtant un vol collectif naturel apparaît. Cet algorithme est utilisé au cinéma dès 1992 pour les chauves-souris de Batman : le défi, et sert encore aujourd\'hui dans les jeux et les films.',
+                'date_creation' => '1986-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 2500,
+                'coord_y' => 380,
+                'valide' => 1,
+                'auteur' => 'Craig Reynolds',
+                'salle_id' => 4,
+                'theme' => 'Art génératif',
+            ],
+            [
+                'nom' => 'No Man\'s Sky',
+                'media_url' => 'oeuvres/no-mans-sky.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/no-mans-sky.jpg',
+                'description' => 'Plus de 18 trillions de planètes, avec leur relief, leurs plantes et leurs créatures : aucune n\'a été dessinée à la main. Tout est généré par des algorithmes à partir d\'un point de départ, comme une graine. Le joueur découvre des mondes que même les créateurs n\'ont jamais vus. C\'est la génération procédurale poussée à l\'extrême, et une transition parfaite vers les machines qui créent seules.',
+                'date_creation' => '2016-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 3400,
+                'coord_y' => 300,
+                'valide' => 1,
+                'auteur' => 'Hello Games',
+                'salle_id' => 4,
+                'theme' => 'Art génératif',
+            ],
+            [
+                'nom' => 'AARON',
+                'media_url' => 'oeuvres/aaron.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/aaron.jpg',
+                'description' => 'Le peintre Harold Cohen écrit pendant plus de quarante ans un programme, AARON, capable de dessiner seul des formes, des plantes puis des personnages. Cohen ne lui donne pas d\'images à copier, mais des règles sur la façon de composer un dessin. AARON est l\'un des tout premiers « artistes » artificiels, et pose déjà la question : qui est l\'auteur, le peintre ou le programme ?',
+                'date_creation' => '1973-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 200,
+                'coord_y' => 300,
+                'valide' => 1,
+                'auteur' => 'Harold Cohen',
+                'salle_id' => 5,
+                'theme' => 'Création par IA',
+            ],
+            [
+                'nom' => 'Sora',
+                'media_url' => 'oeuvres/sora.mp4',
+                'thumbnail_url' => 'oeuvres/thumbs/sora.jpg',
+                'description' => 'On écrit une phrase, et l\'IA produit une vidéo de quelques secondes : une rue de Tokyo sous la neige, un chien qui court dans l\'herbe. Avec Sora et ses concurrents, il n\'y a plus besoin de dessin, de modélisation ni de caméra. Ces outils fascinent et inquiètent à la fois : ils posent la question des droits d\'auteur, de la vérité des images et de l\'avenir des métiers de l\'animation.',
+                'date_creation' => '2024-01-01 00:00:00',
+                'style' => 'class="monStyle, autreStyle"',
+                'coord_x' => 900,
+                'coord_y' => 360,
+                'valide' => 1,
+                'auteur' => 'OpenAI',
+                'salle_id' => 5,
+                'theme' => 'Création par IA',
+            ],
+        ];
 
-        foreach ($salle_ids as $id) {
-            $nbOeuvres = $faker->numberBetween(2, 5);
-            // salle_id passé à la factory : sinon OeuvreFactory crée une nouvelle salle par œuvre
-            Oeuvre::factory($nbOeuvres)->create(['salle_id' => $id]);
+        foreach ($oeuvres as $oeuvre) {
+            DB::table('oeuvres')->insert($oeuvre + ['created_at' => now(), 'updated_at' => now()]);
+        }
+
+        // Vidéos et vignettes versionnées dans database/seeders/medias (storage/app/public est ignoré par git) :
+        // copiées sur le disque public, sauf si elles y sont déjà
+        foreach (File::allFiles(database_path('seeders/medias')) as $fichier) {
+            $chemin = str_replace('\\', '/', $fichier->getRelativePathname());
+            if (! Storage::disk('public')->exists($chemin)) {
+                Storage::disk('public')->put($chemin, $fichier->getContents());
+            }
         }
     }
 }

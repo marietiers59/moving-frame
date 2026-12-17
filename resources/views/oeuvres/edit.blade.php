@@ -39,6 +39,20 @@
             <input id="thumbnail" name="thumbnail" type="file" accept="image/jpeg,image/png,image/webp">
         </div>
 
+        <fieldset class="champ-tags">
+            <legend>Tags (facultatif)</legend>
+            @forelse($tags as $tag)
+                <p>
+                    <label>
+                        <input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, old('tags', $oeuvre->tags->pluck('id')->all())))>
+                        {{ $tag->intitule }}
+                    </label>
+                </p>
+            @empty
+                <p>Aucun tag n'existe encore.</p>
+            @endforelse
+        </fieldset>
+
         <button type="submit">Enregistrer les modifications</button>
     </form>
 @endsection

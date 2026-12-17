@@ -1,3 +1,5 @@
+import { COULEURS_SALLES, DUREE_RIDEAU, attendre, rideau, rouvrirArrivee } from "./rideau";
+
 let arretVisite = null;
 
 function initVisite(racine) {
@@ -45,7 +47,8 @@ function initVisite(racine) {
     mur.style.transform = `rotateY(${-f * angle}deg) translateZ(${-distance}px)`;
     mur.innerHTML = `
       <img class="fond" src="${donnees.mur}" alt="">
-      <figure class="visite-tableau"><a href="${o.lien}"><img src="${o.image}" alt=""></a></figure>`;
+      <figure class="visite-tableau"><a href="${o.lien}"><img src="${o.image}" alt=""></a></figure>
+      <button class="visite-pupitre" type="button" aria-label="Voir la fiche de l'œuvre"></button>`;
     mur.querySelector(".visite-tableau img").alt = o.nom;
 
     anneau.append(mur);
@@ -75,6 +78,12 @@ function initVisite(racine) {
   }
 
   actionBarre.addEventListener("click", () => ouvrirZoom(courante));
+  // Le bouton du pupitre (dessiné dans le décor du mur) ouvre aussi la fiche.
+  // Au clavier, le clic arrive sur le bouton ; à la souris, il passe par la scène (voir plus bas).
+  murs.forEach(mur => mur.querySelector(".visite-pupitre").addEventListener("click", e => {
+    e.stopPropagation();
+    ouvrirZoom(courante);
+  }));
 
   // La mascotte se tourne vers le mur suivant et sautille pendant la rotation
   const mascotte = racine.querySelector(".visite-mascotte");
@@ -131,12 +140,22 @@ function initVisite(racine) {
     return Math.abs(e.clientX - (s.left + s.width / 2)) <= image.offsetWidth * echelle / 2
         && Math.abs(e.clientY - (s.top + s.height * 0.4)) <= image.offsetHeight * echelle / 2;
   }
+  // Le pupitre est hors du centre : on se sert de sa boîte à l'écran, projetée par le navigateur
+  function surLePupitre(e) {
+    const pupitre = racine.querySelector(".visite-mur.actif .visite-pupitre");
+    if (!pupitre || !pupitre.offsetWidth) return false;
+    const r = pupitre.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  }
   scene.addEventListener("click", e => {
-    if (!surLeTableau(e)) return;
+    if (!surLeTableau(e) && !surLePupitre(e)) return;
     e.preventDefault(); // le lien du tableau reste pour le clavier
     ouvrirZoom(courante);
   });
-  scene.addEventListener("mousemove", e => scene.classList.toggle("sur-tableau", surLeTableau(e)));
+  scene.addEventListener("mousemove", e => {
+    scene.classList.toggle("sur-tableau", surLeTableau(e));
+    scene.classList.toggle("sur-pupitre", surLePupitre(e));
+  });
 
   // Bouton de vote : icône FontAwesome (cœur ou cœur brisé) et son compteur
   function bouton(valeur, classe, compte, actif) {
@@ -287,11 +306,43 @@ function initVisite(racine) {
       if (e.key === "ArrowLeft")  aller(-1);
       if (e.key === "ArrowRight") aller(1);
     }, { signal });
+
+    // Sur écran tactile, un glissement horizontal du doigt change de mur :
+    // vers la gauche pour l'œuvre suivante, vers la droite pour la précédente.
+    let depart = null;
+    scene.addEventListener("touchstart", e => {
+      depart = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true, signal });
+    // Un glissement horizontal ne doit pas faire défiler ni zoomer la page
+    scene.addEventListener("touchmove", e => {
+      if (!depart || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - depart.x;
+      const dy = e.touches[0].clientY - depart.y;
+      if (e.cancelable && Math.abs(dx) > Math.abs(dy)) e.preventDefault();
+    }, { passive: false, signal });
+    scene.addEventListener("touchend", e => {
+      if (!depart) return;
+      const dx = e.changedTouches[0].clientX - depart.x;
+      const dy = e.changedTouches[0].clientY - depart.y;
+      depart = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      e.preventDefault(); // pas de clic sur le tableau à la fin du glissement
+      aller(dx < 0 ? 1 : -1);
+    }, { signal });
   }
 
-  // La scène 640 × 440 remplit l'écran
+  // La scène 640 × 440 remplit l'écran, donc le mur peut dépasser de l'écran.
+  // --tableau est le facteur qui garde le tableau (240 × 160, centré à 40 % de la hauteur)
+  // dans la largeur visible, et entre l'en-tête (84 px) et la barre du bas (140 px)
+  // sur un téléphone tenu en largeur.
   function redimensionner() {
-    scene.style.setProperty("--scale", Math.max(innerWidth / 640, innerHeight / 440));
+    const largeur = document.documentElement.clientWidth;
+    const hauteur = innerHeight;
+    const echelle = Math.max(largeur / 640, hauteur / 440);
+    const parLargeur = (largeur - 48) / (240 * echelle);
+    const parHauteur = 2 * Math.min(hauteur * 0.4 - 84, hauteur * 0.6 - 140) / (160 * echelle);
+    scene.style.setProperty("--scale", echelle);
+    scene.style.setProperty("--tableau", Math.max(0.3, Math.min(1, parLargeur, parHauteur)));
   }
   addEventListener("resize", redimensionner, { signal });
   redimensionner();
@@ -304,24 +355,10 @@ function initVisite(racine) {
 }
 
 document.querySelectorAll(".visite").forEach(initVisite);
+if (document.querySelector(".visite")) rouvrirArrivee();
 
 // Changement de salle sans rechargement : le rideau se ferme pendant que la nouvelle
 // salle se télécharge, la visite est remplacée derrière, puis le rideau se rouvre.
-const COULEURS_SALLES = ["#77BB68", "#1295E5", "#64266F", "#323A83", "#77BB68"]; // couleurs des tickets
-const DUREE_RIDEAU = 650;
-const attendre = ms => new Promise(fin => setTimeout(fin, ms));
-
-function rideau(couleur, nom) {
-  const r = document.createElement("div");
-  r.className = "rideau";
-  r.style.setProperty("--couleur", couleur);
-  r.setAttribute("aria-hidden", "true");
-  r.innerHTML = '<div class="rideau__pan"></div><div class="rideau__pan"></div><p class="rideau__nom"></p>';
-  r.querySelector(".rideau__nom").textContent = nom;
-  document.body.append(r);
-  return r;
-}
-
 async function changerSalle(url, ajouterHistorique) {
   const tickets = [...document.querySelectorAll(".visite-salles .salle-ticket")];
   const lien = tickets.find(t => t.href === url);

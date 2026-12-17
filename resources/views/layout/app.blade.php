@@ -6,6 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="{{ Vite::asset('resources/images/favicon.ico') }}">
 
+    {{-- Arrivée depuis l'accueil (rideau.js) : la page reste couverte de la couleur du rideau
+         jusqu'à ce qu'il se rouvre ; au plus 2 s si la page n'est pas une salle --}}
+    <script>
+        (function () {
+            var couleur = sessionStorage.getItem('rideau-arrivee');
+            if (!couleur) return;
+            var html = document.documentElement;
+            html.classList.add('rideau-arrivee');
+            html.style.setProperty('--rideau-arrivee', couleur);
+            setTimeout(function () {
+                html.classList.remove('rideau-arrivee');
+                sessionStorage.removeItem('rideau-arrivee');
+            }, 2000);
+        })();
+    </script>
     @vite(["resources/css/normalize.css", 'resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -13,13 +28,20 @@
 {{-- Lien d'évitement (RGAA 12.7) : premier lien de la page, il permet de sauter l'en-tête au clavier --}}
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
-<header class="site-header">
+{{-- Sur écran étroit, le bouton Menu ouvre et ferme les liens et le compte (classe site-header--ouvert).
+     Échap ou un clic en dehors de l'en-tête referment le menu. --}}
+<header class="site-header" x-data="{ menuOuvert: false }" :class="{ 'site-header--ouvert': menuOuvert }"
+        @keydown.escape="menuOuvert = false" @click.outside="menuOuvert = false">
     <div class="site-header__gauche">
         {{-- Lien image : l'alternative de l'image donne le nom du lien (RGAA 6.1) --}}
         <a href="{{ route('accueil') }}" class="logo">
             <img src="{{ Vite::asset('resources/images/logo-icone-noir.png') }}" alt="MOVING FRAME, retour à l'accueil">
         </a>
-        <nav class="site-header__liens" aria-label="Menu principal">
+        <button class="site-header__bouton-menu" type="button" aria-controls="menu-principal menu-compte"
+                aria-expanded="false" :aria-expanded="menuOuvert.toString()" @click="menuOuvert = !menuOuvert">
+            Menu <i class="fa-solid fa-chevron-down site-header__fleche" aria-hidden="true"></i>
+        </button>
+        <nav class="site-header__liens" id="menu-principal" aria-label="Menu principal">
             <a href="{{ route('salles.visite') }}">La visite</a>
             <a href="{{ route('contact') }}">Contact</a>
             {{-- Recherche des œuvres (#27) --}}
@@ -33,7 +55,7 @@
             @endcan
         </nav>
     </div>
-    <div class="site-header__compte">
+    <div class="site-header__compte" id="menu-compte">
         @auth
             <a class="site-header__user" href="{{ route('profil.show') }}">
                 <img class="site-header__avatar" src="{{ Auth::user()->avatar ? Storage::url(Auth::user()->avatar) : Vite::asset('resources/images/no-profile-picture.png') }}" alt="" width="36" height="36">
