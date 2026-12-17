@@ -940,3 +940,16 @@ body:has(.visite) {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+
+/* Boutons de parcours sous la liste des salles : la police Bella n'a pas de chiffres */
+.visite-salles .btn-salles--parcours {
+  max-width: 200px;
+  min-height: 40px;
+  padding: 6px 12px;
+  font-family: 'Inter Titre', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}

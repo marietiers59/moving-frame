@@ -50,5 +50,5 @@ test('la page de la salle a pour titre le nom de la salle et mène aux salles su
         ->assertOk()
         ->assertSee('<h1 class="visite-barre__salle">Animation 2D</h1>', false)
         ->assertSee(route('salles.show', $suivante))
-        ->assertSee('Salle suivante');
+        ->assertSee('Animation 3D');
 });
