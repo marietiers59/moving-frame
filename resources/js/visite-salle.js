@@ -72,9 +72,15 @@ function initVisite(racine) {
 
   actionBarre.addEventListener("click", () => ouvrir(courante));
 
+  // La mascotte se tourne vers le mur suivant et sautille pendant la rotation
+  const mascotte = racine.querySelector(".visite-mascotte");
   function aller(sens) {
     pas += sens;
     afficher();
+    mascotte.classList.toggle("vers-gauche", sens < 0);
+    mascotte.classList.remove("marche");
+    void mascotte.offsetWidth; // relance l'animation même si on clique pendant qu'elle joue
+    mascotte.classList.add("marche");
   }
 
   // Cartel de musée : vidéo de l'œuvre et fiche (titre, auteur, date, texte)
