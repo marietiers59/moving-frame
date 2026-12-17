@@ -4,6 +4,7 @@ import lecteurAudio from './lecteur-audio';
 import apercuPlan from './apercu-plan';
 import './carrousel';
 import './eclaboussure';
+import './rideau-accueil';
 import entree from './entree';
 
 export const assets = import.meta.glob([
