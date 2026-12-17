@@ -98,3 +98,11 @@
 @media (max-width: 760px) {
     .site-header { padding: 12px 20px; }
 }
+
+/* Débordement sur téléphone (#56) : la carte et ses champs suivent la largeur de l'écran */
+.auth__carte { min-width: 0; }
+.champ__input { min-width: 0; width: 100%; }
+@media (max-width: 479px) {
+    .auth__carte { padding: 28px 20px; }
+    .auth__titre { font-size: 32px; overflow-wrap: break-word; }
+}

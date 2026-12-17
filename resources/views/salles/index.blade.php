@@ -30,11 +30,11 @@
                     <tbody>
                     @foreach ($salles as $salle)
                         <tr>
-                            <td><a href="{{ route('salles.show', $salle) }}">{{ $salle->nom }}</a></td>
-                            <td>{{ $salle->theme }}</td>
-                            <td>{{ $salle->entree ? 'Oui' : 'Non' }}</td>
-                            <td>{{ $salle->editable ? 'Oui' : 'Non' }}</td>
-                            <td class="admin__actions">
+                            <td data-label="Nom"><a href="{{ route('salles.show', $salle) }}">{{ $salle->nom }}</a></td>
+                            <td data-label="Thème">{{ $salle->theme }}</td>
+                            <td data-label="Entrée">{{ $salle->entree ? 'Oui' : 'Non' }}</td>
+                            <td data-label="Éditable">{{ $salle->editable ? 'Oui' : 'Non' }}</td>
+                            <td data-label="Actions"><div class="admin__actions-ligne">
                                 @can('update', $salle)
                                     <a class="bouton bouton--petit bouton--secondaire" href="{{ route('salles.edit', $salle) }}" aria-label="Modifier la salle {{ $salle->nom }}">Modifier</a>
                                 @endcan
@@ -63,7 +63,7 @@
                                     {{-- Glisser-déposer des œuvres sur le plan (#29) --}}
                                     <a class="bouton bouton--petit bouton--secondaire" href="{{ route('salles.placement', $salle) }}" aria-label="Placer les œuvres de la salle {{ $salle->nom }}">Placer les œuvres</a>
                                 @endcan
-                            </td>
+                            </div></td>
                         </tr>
                     @endforeach
                     </tbody>

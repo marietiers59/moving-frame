@@ -108,3 +108,8 @@
 @media (max-width: 760px) {
     .recherche-oeuvres { padding: 24px 20px 48px; }
 }
+
+/* Débordement sur téléphone (#56) : le titre tient dans l'écran */
+@media (max-width: 479px) {
+    .recherche-oeuvres__titre { padding: 18px 20px; font-size: 28px; overflow-wrap: break-word; }
+}

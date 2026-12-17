@@ -31,9 +31,12 @@ body::before {
     background: #1295E5 url('../../images/fond-accueil.png') center bottom / cover no-repeat;
 }
 
+/* En colonne : les blocs de la page s'empilent ; ceux qui ont flex: 1 prennent toujours toute la place */
 body > main {
     flex: 1;
     display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
 a { color: var(--noir); }
@@ -52,3 +55,6 @@ a { color: var(--noir); }
     background: var(--noir);
     color: var(--blanc);
 }
+
+/* Débordement (#56) : aucun champ de formulaire ni média plus large que l'écran */
+input, select, textarea, img, video { max-width: 100%; }

@@ -26,9 +26,9 @@
                         <tbody>
                         @foreach ($tags as $tag)
                             <tr>
-                                <td>{{ $tag->intitule }}</td>
-                                <td>{{ $tag->oeuvres_count }}</td>
-                                <td class="admin__actions">
+                                <td data-label="Intitulé">{{ $tag->intitule }}</td>
+                                <td data-label="Œuvres">{{ $tag->oeuvres_count }}</td>
+                                <td data-label="Actions"><div class="admin__actions-ligne">
                                     <a class="bouton bouton--petit" href="{{ route('tags.edit', $tag) }}">Modifier</a>
                                     <form method="POST" action="{{ route('tags.destroy', $tag) }}"
                                           onsubmit="return confirm('Supprimer ce tag ?');">
@@ -36,7 +36,7 @@
                                         @method('DELETE')
                                         <button class="bouton bouton--petit bouton--danger" type="submit">Supprimer</button>
                                     </form>
-                                </td>
+                                </div></td>
                             </tr>
                         @endforeach
                         </tbody>
