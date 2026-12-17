@@ -59,6 +59,33 @@ body:has(.visite) { overflow: hidden; }
   max-height: calc(160px * var(--tableau, 1));
 }
 
+/* Lien « Voir la fiche » écrit sur le pupitre du décor (mur.png, 8000 × 5000, affiché à
+   0,088 et rogné de 32px de chaque côté). Le pupitre est à gauche du mur : il n'est visible
+   que sur un écran au moins carré et assez haut, sinon le bouton reste dans la barre du bas. */
+.visite-pupitre {
+  display: none;
+  position: absolute;
+  left: 128.4px; top: 216px;
+  width: 24.5px; height: 26.2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: skewX(9deg);
+  color: var(--noir);
+  font-family: 'Bella', sans-serif;
+  font-size: 5.4px;
+  line-height: 1.05;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.visite-pupitre:hover, .visite-pupitre:focus-visible { text-decoration: underline; }
+.visite-scene.sur-pupitre { cursor: pointer; }
+
+@media (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  .visite-pupitre { display: block; }
+  .visite-barre__action { display: none; }
+}
+
 /* Rideau de théâtre entre deux salles (visite-salle.js), aux couleurs du ticket */
 .rideau {
   position: fixed; inset: 0; z-index: 200;

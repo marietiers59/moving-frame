@@ -45,7 +45,8 @@ function initVisite(racine) {
     mur.style.transform = `rotateY(${-f * angle}deg) translateZ(${-distance}px)`;
     mur.innerHTML = `
       <img class="fond" src="${donnees.mur}" alt="">
-      <figure class="visite-tableau"><a href="${o.lien}"><img src="${o.image}" alt=""></a></figure>`;
+      <figure class="visite-tableau"><a href="${o.lien}"><img src="${o.image}" alt=""></a></figure>
+      <button class="visite-pupitre" type="button">Voir la fiche</button>`;
     mur.querySelector(".visite-tableau img").alt = o.nom;
 
     anneau.append(mur);
@@ -75,6 +76,12 @@ function initVisite(racine) {
   }
 
   actionBarre.addEventListener("click", () => ouvrirZoom(courante));
+  // Le bouton du pupitre (dessiné dans le décor du mur) ouvre aussi la fiche.
+  // Au clavier, le clic arrive sur le bouton ; à la souris, il passe par la scène (voir plus bas).
+  murs.forEach(mur => mur.querySelector(".visite-pupitre").addEventListener("click", e => {
+    e.stopPropagation();
+    ouvrirZoom(courante);
+  }));
 
   // La mascotte se tourne vers le mur suivant et sautille pendant la rotation
   const mascotte = racine.querySelector(".visite-mascotte");
@@ -131,12 +138,22 @@ function initVisite(racine) {
     return Math.abs(e.clientX - (s.left + s.width / 2)) <= image.offsetWidth * echelle / 2
         && Math.abs(e.clientY - (s.top + s.height * 0.4)) <= image.offsetHeight * echelle / 2;
   }
+  // Le pupitre est hors du centre : on se sert de sa boîte à l'écran, projetée par le navigateur
+  function surLePupitre(e) {
+    const pupitre = racine.querySelector(".visite-mur.actif .visite-pupitre");
+    if (!pupitre || !pupitre.offsetWidth) return false;
+    const r = pupitre.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  }
   scene.addEventListener("click", e => {
-    if (!surLeTableau(e)) return;
+    if (!surLeTableau(e) && !surLePupitre(e)) return;
     e.preventDefault(); // le lien du tableau reste pour le clavier
     ouvrirZoom(courante);
   });
-  scene.addEventListener("mousemove", e => scene.classList.toggle("sur-tableau", surLeTableau(e)));
+  scene.addEventListener("mousemove", e => {
+    scene.classList.toggle("sur-tableau", surLeTableau(e));
+    scene.classList.toggle("sur-pupitre", surLePupitre(e));
+  });
 
   // Bouton de vote : icône FontAwesome (cœur ou cœur brisé) et son compteur
   function bouton(valeur, classe, compte, actif) {
