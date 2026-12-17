@@ -1,0 +1,114 @@
+/* ---------- En-tête ---------- */
+.site-header {
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 48px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+/* ---------- Barre du haut collée en haut de l'écran ---------- */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    max-width: none;
+    width: min(1180px, calc(100% - 32px));
+    margin: 8px auto 0;
+    padding: 8px 8px 8px 16px;
+    background: rgba(243, 239, 228, .72);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    justify-content: space-between;
+}
+
+.site-header__gauche,
+.site-header__compte {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+}
+
+.site-header__compte { gap: 22px; }
+
+.logo { margin-right: 0; }
+
+.site-header .logo img { height: 36px; width: auto; display: block; }
+
+.site-header__liens { display: flex; gap: 28px; }
+
+.site-header__liens a,
+.site-header__lien {
+    font-family: 'Bella', sans-serif;
+    font-size: 15px;
+    text-transform: uppercase;
+    color: var(--noir);
+    text-decoration: none;
+}
+
+.site-header__liens a:hover,
+.site-header__lien:hover { text-decoration: underline; }
+
+.site-header .btn-login {
+    min-height: 34px;
+    padding: 0 16px;
+    font-family: 'Bella', sans-serif;
+    font-size: 15px;
+    border-radius: 12px;
+}
+
+.site-header form { margin: 0; }
+
+.site-header__user {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--noir);
+}
+
+.btn-login {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 26px;
+    background: var(--noir);
+    color: var(--blanc);
+    border: 0;
+    border-radius: 12px;
+    font-family: 'Bella', sans-serif;
+    font-size: 18px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.btn-login:hover {
+    background: #333333;
+    color: var(--blanc);
+}
+
+.accueil {
+    flex: 1;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 48px 48px 72px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 64px;
+}
+
+.intro {
+    flex: 1 1 480px;
+    min-width: 0;
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}

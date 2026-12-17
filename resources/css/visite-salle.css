@@ -4,7 +4,7 @@
 .visite {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 50;   /* sous l'en-tête du site (z-index 100) */
   overflow: hidden;
   background: #0d0b09;
   font-family: var(--police, system-ui, sans-serif);
@@ -48,62 +48,192 @@ body:has(.visite) { overflow: hidden; }
   left: 50%; top: 40%;
   transform: translate(-50%, -50%);
   margin: 0;
-  padding: 6px;
-  background: #b8913f;
 }
 .visite-tableau img {
   display: block;
   max-width: 240px; max-height: 160px;
-  border: 3px solid #f6f1e4;
 }
 
-/* Interface par-dessus la scène */
-.visite-hud {
-  position: fixed; z-index: 1010;
-  background: rgba(13, 11, 9, .75);
-  color: #f4efe6;
+/* Fiche d'œuvre : même DA que l'accueil (fond beige, Inter Titre, Bella, boutons noirs) */
+.visite-modale {
+  width: min(900px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: rgba(225, 216, 216, .96);
+  color: #1A1A1A;
+  font-family: 'Inter', system-ui, sans-serif;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
 }
-.visite-titre {
-  top: 14px; left: 50%; transform: translateX(-50%);
-  padding: 8px 20px; border-radius: 10px; text-align: center;
+.visite-modale::backdrop {
+  background: rgba(18, 149, 229, .35);
+  backdrop-filter: blur(6px);
 }
-.visite-titre h1 { margin: 0; font-size: 20px; }
-.visite-titre p  { margin: 4px 0 0; font-size: 13px; }
-
-.visite-quitter {
-  top: 14px; left: 14px;
-  padding: 8px 14px; border-radius: 8px;
-  color: #f4efe6; text-decoration: none; font-size: 14px;
+.visite-modale[open] { position: fixed; inset: 0; margin: auto; }
+.visite-modale-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px;
+  border-bottom: 1.5px solid #1A1A1A;
+}
+.visite-modale-titre {
+  margin: 0;
+  font-family: 'Inter Titre', sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.visite-modale-fermer {
+  width: 44px; height: 44px;
+  border: 1.5px solid #1A1A1A;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.visite-modale-fermer:hover { background: #1A1A1A; color: #FFFFFF; }
+.visite-modale-corps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  padding: 28px;
+}
+.visite-modale-media img,
+.visite-modale-media video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #000;
+}
+.visite-modale-bouton {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #1A1A1A;
+  color: #FFFFFF;
+  font-family: 'Bella', sans-serif;
+  font-size: 16px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .15s;
+}
+.visite-modale-bouton:hover { background: #333333; }
+.visite-modale-bouton[aria-pressed="true"] { background: #FFFFFF; color: #1A1A1A; outline: 2px solid #1A1A1A; }
+.visite-modale-auteur { margin: 0 0 12px; font-style: italic; color: #555555; }
+.visite-modale-texte { margin: 0; line-height: 1.6; font-size: 15px; }
+.visite-modale-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+.visite-modale-pied span {
+  padding: 4px 10px;
+  border: 1.5px solid #1A1A1A;
+  border-radius: 12px;
 }
 
 /* Les pas, posés sur le parquet */
-.visite-pas {
-  position: fixed; z-index: 1010;
-  bottom: 20px;
-  width: 140px;
-  aspect-ratio: 726 / 270;
-  padding: 0; border: 0; background: none;
-  color: #6d2173;
+/* Barre de navigation : pilule translucide au bas de la salle, comme les cartes de l'accueil */
+.visite-barre {
+  position: fixed; z-index: 60;
+  left: 50%; bottom: 20px;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 32px));
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 12px;
+  background: rgba(225, 216, 216, .641);
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--noir);
+}
+.visite-barre[hidden] { display: none; }
+.visite-barre__infos {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 2px;
+  padding-left: 6px;
+}
+/* Pagination : petit encadré centré au-dessus de la barre */
+.visite-barre__salle {
+  position: absolute; left: 50%; bottom: calc(100% + 40px);
+  transform: translateX(-50%);
+  font-family: 'Inter Titre', sans-serif; font-weight: 900;
+  font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--noir);
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgba(225, 216, 216, .9);
+}
+.visite-barre__compteur {
+  position: absolute; left: 50%; bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  background: #FFFFFF;
+  border-radius: 8px;
+  font-size: 13px; font-weight: 700; letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.visite-barre__nom {
+  font-family: 'Inter Titre', sans-serif; font-weight: 900; text-transform: uppercase;
+  font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.visite-barre__meta { font-size: 13px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visite-barre__action {
+  flex: none;
+  min-height: 44px; padding: 0 20px;
+  border: 0; border-radius: 12px;
+  background: var(--noir); color: var(--blanc);
+  font-family: 'Bella', sans-serif; font-size: 16px; text-transform: uppercase;
   cursor: pointer;
 }
-.visite-pas.gauche { left: 20px; }
-.visite-pas.droite { right: 20px; }
+.visite-barre__action:hover, .visite-barre__action:focus-visible { background: #333333; }
+
+/* Poignées rondes de part et d'autre : les pas de l'ancienne version, dans un disque */
+.visite-pas {
+  flex: none;
+  width: 56px; height: 56px;
+  padding: 12px;
+  border: 1.5px solid var(--noir); border-radius: 50%;
+  background: var(--blanc);
+  color: var(--noir);
+  cursor: pointer;
+}
 .visite-pas.gauche svg { transform: scaleX(-1); }
 .visite-pas svg { display: block; width: 100%; height: 100%; }
-.visite-pas:hover, .visite-pas:focus-visible { color: #a13aab; }
+.visite-pas:hover, .visite-pas:focus-visible { background: #EDEDED; }
 .visite-pas[hidden] { display: none; }
+
+@media (max-width: 600px) {
+  .visite-barre__meta { display: none; }
+  .visite-barre__action { padding: 0 14px; font-size: 14px; }
+  .visite-pas { width: 46px; height: 46px; padding: 9px; }
+}
 
 /* Liens vers les autres salles : tickets à droite, comme sur l'accueil */
 .visite-salles {
-  position: fixed; z-index: 1010;
+  position: fixed; z-index: 60;
   top: 50%; right: 48px;
   transform: translateY(-50%);
   max-height: calc(100vh - 200px);
   overflow-y: auto;
+  /* marge : le ticket actif se décale vers la gauche et ne doit pas être rogné */
+  padding: 12px 16px 12px 24px;
   display: flex; flex-direction: column; align-items: flex-end; gap: 16px;
 }
 .visite-salles .salles { padding: 0; }
-.visite-salles .btn-salles { align-self: flex-end; margin-top: 0; }
 
 @media (max-width: 760px) {
   .visite-salles {
@@ -113,3 +243,44 @@ body:has(.visite) { overflow: hidden; }
   }
   .visite-salles .salle-ticket img { width: 80px; }
 }
+
+/* Votes en cœurs et commentaires, sous la vidéo */
+.visite-modale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.visite-modale-compteur { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.visite-modale-coeur {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #1A1A1A;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+}
+.visite-modale-coeur[aria-pressed="true"] { background: #1A1A1A; color: #FFFFFF; }
+.visite-modale-lien {
+  margin-left: auto;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #1A1A1A;
+  color: #FFFFFF;
+  font-family: 'Bella', sans-serif;
+  font-size: 15px;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.visite-modale-lien:hover { background: #333333; }
+.visite-modale-commentaire { padding: 8px 0; border-top: 1px solid #BDBDBD; }
+.visite-modale-commentaire h4 { margin: 0 0 4px; font-size: 14px; }
+.visite-modale-commentaire p { margin: 0; }
+.visite-modale h3 { margin: 22px 0 8px; font-family: 'Inter Titre', sans-serif; font-size: 20px; font-weight: 900; text-transform: uppercase; }

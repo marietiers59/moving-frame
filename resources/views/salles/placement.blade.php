@@ -1,4 +1,4 @@
-@extends("layout.app", ['title' => 'Placer les œuvres · ' . $salle->nom])
+@extends("layout.app", ['title' => 'Placer les œuvres, ' . $salle->nom])
 
 @section("contenu")
     {{--

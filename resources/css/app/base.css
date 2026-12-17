@@ -1,0 +1,54 @@
+
+:root {
+    --noir: #1A1A1A;
+    --gris-fonce: #5E5E5E;
+    --gris-texte: #555555;
+    --gris-clair: #DCDCDC;
+    --gris-trait: #BDBDBD;
+    --blanc: #FFFFFF;
+    --police: 'Inter', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #1295E5;
+    color: var(--noir);
+    font-family: var(--police);
+}
+
+/* Fond de l'accueil : fixé à la fenêtre, il couvre toute la hauteur et
+   n'est plus coupé par le footer qui suit le contenu. */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #1295E5 url('../../images/fond-accueil.png') center bottom / cover no-repeat;
+}
+
+body > main {
+    flex: 1;
+    display: flex;
+}
+
+a { color: var(--noir); }
+
+/* Lien d'évitement : invisible, il apparaît seulement quand le clavier lui donne le focus */
+.lien-evitement {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+}
+.lien-evitement:focus {
+    left: 12px;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--noir);
+    color: var(--blanc);
+}

@@ -1,0 +1,45 @@
+.erreur {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 20px 12vh;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+/* La 404 remplace le fond du site par l'illustration */
+body:has(.erreur) {
+    background: #1A1A1A url('../../images/page404.jpg') center top / cover no-repeat;
+}
+body:has(.erreur) > main { background: none; }
+body:has(.erreur)::before { display: none; }
+body:has(.erreur) .site-footer { display: none; }
+
+.erreur__carte {
+    width: 100%;
+    max-width: 250px;
+    padding: 24px 22px;
+    margin-left: 2vw;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(225, 216, 216, 0.641);
+    border-radius: 18px;
+    backdrop-filter: blur(10px);
+}
+
+.erreur__titre {
+    margin: 0;
+    font-family: 'Inter Titre', sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.erreur__texte { margin: 0; line-height: 1.6; }
+
+/* Lien d'administration visible seulement pour le rôle ADMIN */
+.site-header__admin { margin-right: 12px; text-decoration: none; }

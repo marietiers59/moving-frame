@@ -1,0 +1,28 @@
+.page {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 20px 72px;
+}
+
+.page__carte {
+    width: 100%;
+    max-width: 720px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: rgba(225, 216, 216, 0.641);
+    border-radius: 18px;
+    backdrop-filter: blur(10px);
+    line-height: 1.6;
+}
+
+.page__titre {
+    margin: 0 0 8px;
+    font-family: 'Inter Titre', sans-serif;
+    font-size: 40px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
