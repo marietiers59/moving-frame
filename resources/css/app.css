@@ -1,3 +1,10 @@
+/* Tailwind CSS (imposé par le sujet) : thème et utilitaires seulement, sans le reset
+   « preflight », pour ne pas modifier les styles existants. Les couches de Tailwind
+   passent après les règles hors couche ci-dessous. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
 @import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
 @import '@fortawesome/fontawesome-free/css/solid.min.css';
 @import '@fortawesome/fontawesome-free/css/regular.min.css';
