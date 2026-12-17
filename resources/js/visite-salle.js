@@ -312,15 +312,18 @@ function initVisite(racine) {
     }, { signal });
   }
 
-  // La scène 640 × 440 remplit l'écran. Sur un écran en hauteur (téléphone), elle est
-  // agrandie pour la hauteur, donc le mur dépasse à gauche et à droite : --tableau est le
-  // facteur qui ramène le tableau dans la largeur visible, marges comprises.
+  // La scène 640 × 440 remplit l'écran, donc le mur peut dépasser de l'écran.
+  // --tableau est le facteur qui garde le tableau (240 × 160, centré à 40 % de la hauteur)
+  // dans la largeur visible, et entre l'en-tête (84 px) et la barre du bas (140 px)
+  // sur un téléphone tenu en largeur.
   function redimensionner() {
     const largeur = document.documentElement.clientWidth;
     const hauteur = innerHeight;
     const echelle = Math.max(largeur / 640, hauteur / 440);
+    const parLargeur = (largeur - 48) / (240 * echelle);
+    const parHauteur = 2 * Math.min(hauteur * 0.4 - 84, hauteur * 0.6 - 140) / (160 * echelle);
     scene.style.setProperty("--scale", echelle);
-    scene.style.setProperty("--tableau", Math.min(1, (largeur - 48) / (240 * echelle)));
+    scene.style.setProperty("--tableau", Math.max(0.3, Math.min(1, parLargeur, parHauteur)));
   }
   addEventListener("resize", redimensionner, { signal });
   redimensionner();

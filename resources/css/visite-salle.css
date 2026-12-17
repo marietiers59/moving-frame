@@ -407,3 +407,19 @@ body:has(.visite) { overflow: hidden; }
 .visite-modale-commentaire h4 { margin: 0 0 4px; font-size: 14px; }
 .visite-modale-commentaire p { margin: 0; }
 .visite-modale h3 { margin: 22px 0 8px; font-family: 'Inter Titre', sans-serif; font-size: 20px; font-weight: 900; text-transform: uppercase; }
+
+/* Téléphone tenu en largeur : peu de hauteur, les tickets passent en colonne à droite
+   et la mascotte s'efface pour laisser voir le tableau */
+@media (orientation: landscape) and (max-height: 500px) {
+  .visite-mascotte { display: none; }
+  .visite-salles {
+    top: 84px; bottom: 96px; left: auto; right: 0;
+    overflow-x: visible; overflow-y: auto;
+    padding: 4px 12px 4px 16px;
+    flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .visite-salles .salles__liste { flex-direction: column; gap: 6px; }
+  .visite-salles .salle-ticket img { width: 64px; }
+  .visite-salles .btn-salles { min-height: 36px; padding: 0 10px; font-size: 11px; }
+  .visite-barre__salle { bottom: calc(100% + 34px); }
+}
