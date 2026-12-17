@@ -42,11 +42,14 @@
 
 .site-header__liens a,
 .site-header__lien {
-    font-family: 'Bella', sans-serif;
+    font-family: 'Inter Titre', sans-serif;
     font-size: 15px;
     text-transform: uppercase;
     color: var(--noir);
     text-decoration: none;
+}
+.site-header__lien {
+    font-family: 'Bella', sans-serif;
 }
 
 .site-header__liens a:hover,
@@ -55,7 +58,7 @@
 .site-header .btn-login {
     min-height: 34px;
     padding: 0 16px;
-    font-family: 'Bella', sans-serif;
+    font-family: 'Inter Titre', sans-serif;
     font-size: 15px;
     border-radius: 12px;
 }
@@ -78,7 +81,7 @@
     color: var(--blanc);
     border: 0;
     border-radius: 12px;
-    font-family: 'Bella', sans-serif;
+    font-family: 'Inter Titre', sans-serif;
     font-size: 18px;
     text-transform: uppercase;
     text-decoration: none;

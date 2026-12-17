@@ -31,7 +31,7 @@
     border-radius: 18px;
 }
 .recherche-oeuvres__champ { display: flex; flex-direction: column; gap: 6px; margin: 0; }
-.recherche-oeuvres__champ label { font-family: 'Bella', sans-serif; text-transform: uppercase; font-size: 14px; }
+.recherche-oeuvres__champ label { font-family: 'Inter Titre', sans-serif; text-transform: uppercase; font-size: 14px; }
 .recherche-oeuvres__champ input,
 .recherche-oeuvres__champ select {
     padding: 10px 12px;
@@ -82,7 +82,7 @@
     border-radius: 12px;
     background: var(--noir);
     color: var(--blanc);
-    font-family: 'Bella', sans-serif;
+    font-family: 'Inter Titre', sans-serif;
     text-transform: uppercase;
     text-decoration: none;
 }
