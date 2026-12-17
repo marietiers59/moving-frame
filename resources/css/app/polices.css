@@ -51,3 +51,19 @@
     background: #333333;
     color: var(--blanc);
 }
+
+/* Accueil : deux boutons côte à côte */
+.intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+.intro__actions .btn-salles { margin-top: 0; }
+.btn-salles--secondaire {
+    background: var(--blanc);
+    color: var(--noir);
+    border: 1.5px solid var(--noir);
+}
+.btn-salles--secondaire:hover { background: #EDEDED; }

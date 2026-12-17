@@ -26,13 +26,13 @@ class ParcoursController extends Controller
         Gate::authorize('update', $salle);
 
         $data = $request->validate([
-            'suivantes'   => 'array',
+            'suivantes' => 'array',
             'suivantes.*' => ['integer', 'exists:salles,id', Rule::notIn([$salle->id])],
         ]);
 
         $salle->suivantes()->sync($data['suivantes'] ?? []);
 
         return redirect()->route('salles.index')
-            ->with('success', 'Parcours de la salle « ' . $salle->nom . ' » mis à jour.');
+            ->with('success', 'Parcours de la salle « '.$salle->nom.' » mis à jour.');
     }
 }

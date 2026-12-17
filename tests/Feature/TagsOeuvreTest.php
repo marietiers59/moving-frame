@@ -34,7 +34,7 @@ function champsOeuvreTags(array $autres = []): array
     ], $autres);
 }
 
-test("les formulaires de création et de modification proposent les tags existants", function () {
+test('les formulaires de création et de modification proposent les tags existants', function () {
     $this->actingAs($this->commissaire)->get(route('oeuvres.create'))
         ->assertOk()
         ->assertSee('name="tags[]"', false)
@@ -50,7 +50,7 @@ test("les formulaires de création et de modification proposent les tags existan
         ->assertDontSee('value="'.$this->ia->id.'" checked', false);
 });
 
-test("une œuvre créée reçoit les tags cochés", function () {
+test('une œuvre créée reçoit les tags cochés', function () {
     $this->actingAs($this->commissaire)->post(route('oeuvres.store'), champsOeuvreTags([
         'tags' => [$this->stopMotion->id, $this->ia->id],
     ]))->assertRedirect();
@@ -59,14 +59,14 @@ test("une œuvre créée reçoit les tags cochés", function () {
         ->toBe(collect([$this->stopMotion->id, $this->ia->id])->sort()->values()->all());
 });
 
-test("une œuvre peut être créée sans tag", function () {
+test('une œuvre peut être créée sans tag', function () {
     $this->actingAs($this->commissaire)->post(route('oeuvres.store'), champsOeuvreTags())
         ->assertRedirect();
 
     expect(Oeuvre::sole()->tags)->toHaveCount(0);
 });
 
-test("un tag inexistant est refusé", function () {
+test('un tag inexistant est refusé', function () {
     $this->actingAs($this->commissaire)->post(route('oeuvres.store'), champsOeuvreTags([
         'tags' => [9999],
     ]))->assertSessionHasErrors('tags.0');

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>{{ isset($title) ? $title . ' - MOVING FRAME' : 'MOVING FRAME - L\'animation à l\'ère du numérique' }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="{{ Vite::asset('resources/images/favicon.ico') }}">
 
     {{-- Arrivée depuis l'accueil (rideau.js) : la page reste couverte de la couleur du rideau

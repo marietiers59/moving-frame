@@ -23,13 +23,13 @@
         <div class="oeuvre-page__infos">
             <p class="oeuvre-page__auteur">{{ $oeuvre->auteur }}</p>
             {{-- Une œuvre peut ne plus avoir de salle si la sienne a été supprimée (#49) --}}
-            <p class="oeuvre-page__meta">Thème : {{ $oeuvre->salle?->theme ?? 'aucune salle pour le moment' }}</p>
+            <p class="oeuvre-page__meta">Thème : {{ $oeuvre->theme ?? $oeuvre->salle?->theme ?? 'non renseigné' }}</p>
             <p class="oeuvre-page__texte">{{ $oeuvre->description }}</p>
 
             {{-- Gestion de l'œuvre : modifier (#20), exposer ou retirer (#21), supprimer (#22) --}}
             <div class="oeuvre-page__gestion">
                 @can('update', $oeuvre)
-                    <a class="oeuvre-page__modifier" href="{{ route('oeuvres.edit', $oeuvre) }}">Modifier l'œuvre</a>
+                    <a class="bouton bouton--secondaire oeuvre-page__modifier" href="{{ route('oeuvres.edit', $oeuvre) }}">Modifier l'œuvre</a>
                 @endcan
 
                 @if (is_null($oeuvre->salle_id) && $salles->isNotEmpty())
@@ -53,7 +53,7 @@
                         <input id="coord_x" name="coord_x" type="number" min="0" value="{{ old('coord_x') }}" required>
                         <label for="coord_y">Coordonnée Y</label>
                         <input id="coord_y" name="coord_y" type="number" min="0" value="{{ old('coord_y') }}" required>
-                        <button type="submit">Exposer dans la salle</button>
+                        <button class="bouton" type="submit">Exposer dans la salle</button>
                     </form>
                 @endif
 
@@ -61,7 +61,7 @@
                     <form class="oeuvre-page__retirer" action="{{ route('oeuvres.retirer', $oeuvre) }}" method="POST">
                         @csrf
                         @method('PATCH')
-                        <button type="submit">Retirer de la salle</button>
+                        <button class="bouton bouton--secondaire" type="submit">Retirer de la salle</button>
                     </form>
                 @endcan
 
@@ -70,7 +70,7 @@
                           onsubmit="return confirm('Voulez-vous vraiment supprimer cette œuvre ? Cette action est irréversible.');">
                         @csrf
                         @method('DELETE')
-                        <button type="submit">Supprimer l'œuvre</button>
+                        <button class="bouton bouton--danger" type="submit">Supprimer l'œuvre</button>
                     </form>
                 @endcan
             </div>
@@ -123,7 +123,7 @@
         </div>
     </div>
 
-    <section class="oeuvre-panneau" aria-labelledby="titre-commentaires">
+    <section id="commentaires" class="oeuvre-panneau oeuvre-page__commentaires" aria-labelledby="titre-commentaires">
         <h2 class="oeuvre-page__titre-section" id="titre-commentaires">Commentaires</h2>
 
         @forelse ($oeuvre->commentaires as $commentaire)

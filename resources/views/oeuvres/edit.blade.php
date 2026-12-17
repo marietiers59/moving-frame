@@ -32,7 +32,7 @@
 
         <div>
             <label for="media">Média (laisser vide pour conserver l'actuel)</label>
-            <input id="media" name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4">        </div>
+            <input id="media" name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,audio/mpeg,audio/ogg,audio/wav,audio/mp4,.mp3,.ogg,.wav,.m4a">        </div>
 
         <div>
             <label for="thumbnail">Miniature (laisser vide pour conserver l'actuelle)</label>

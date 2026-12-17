@@ -50,10 +50,7 @@ class PlacementController extends Controller
             'coord_y' => 'required|integer|min:0|max:100000',
         ]);
 
-        // Oeuvre n'a pas de $fillable : on affecte les deux colonnes une à une
-        $oeuvre->coord_x = $data['coord_x'];
-        $oeuvre->coord_y = $data['coord_y'];
-        $oeuvre->save();
+        $oeuvre->update($data);
 
         return response()->json([
             'id' => $oeuvre->id,
