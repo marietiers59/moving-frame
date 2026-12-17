@@ -123,7 +123,7 @@
         </div>
     </div>
 
-    <section class="oeuvre-panneau" aria-labelledby="titre-commentaires">
+    <section id="commentaires" class="oeuvre-panneau oeuvre-page__commentaires" aria-labelledby="titre-commentaires">
         <h2 class="oeuvre-page__titre-section" id="titre-commentaires">Commentaires</h2>
 
         @forelse ($oeuvre->commentaires as $commentaire)
