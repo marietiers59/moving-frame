@@ -5,7 +5,13 @@
 Musée virtuel réalisé en trois jours lors du **Marathon du web 2026** (IUT de Lens, BUT 2e année, 15 au 17 décembre 2026), par l'équipe Poupoune.
 Le visiteur entre dans un musée dessiné, passe le guichet, puis parcourt cinq salles consacrées à l'évolution de l'animation : pixel art et jeu vidéo, dessin numérique, images de synthèse, art génératif et création par IA.
 
-![Accueil du musée](docs/captures/accueil.png)
+<p align="center">
+  <a href="https://moving-frame.vercel.app/"><img src="https://img.shields.io/badge/Visiter_le_mus%C3%A9e-en_ligne-0a96e6?style=for-the-badge" alt="Visiter le musée en ligne" height="44"></a>
+</p>
+
+> Démo en ligne : la version finale de l'équipe, telle que rendue, avec le vrai contenu du musée. Elle repart à neuf régulièrement : vos essais (comptes, commentaires, likes) n'y restent pas.
+
+[![Accueil du musée](docs/captures/accueil.png)](https://moving-frame.vercel.app/)
 
 ## Fonctionnalités
 
