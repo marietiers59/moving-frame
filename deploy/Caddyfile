@@ -1,0 +1,14 @@
+{
+	frankenphp
+	admin off
+	auto_https off
+}
+
+:{$PORT:80} {
+	root * /app/public
+	encode zstd br gzip
+	php_server {
+		# Vercel gère le HTTPS devant le conteneur : Laravel doit écrire des liens https://.
+		env HTTPS {$DEMO_HTTPS:on}
+	}
+}
